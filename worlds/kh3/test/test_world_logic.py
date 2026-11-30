@@ -3383,6 +3383,8 @@ class TestKH3DefaultStylesanity(TestKH3StylesanityOn):
 
 
 class TestKH3StylePoolReplacement(KH3TestBase):
+    options = {"kh02_enabled": 1}
+
     def test_extra_styles_preserve_keyblades_with_generated_upgrades(self) -> None:
         # Force the non-filler replacement path and make it consume all eligible
         # useful items, rather than depending on random selection in a full seed.

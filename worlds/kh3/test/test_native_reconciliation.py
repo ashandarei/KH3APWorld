@@ -1,15 +1,60 @@
 import json
 import threading
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
 
+from .. import ExternalBridge
 from ..bridge_support.files import atomic_write_json
 from ..bridge_support.native_reconciliation import state
 from ..ExternalBridge import SaveFilesBackend
 from ..ExternalBridge import BridgeRuntimeStatusWriter
 from .test_saved_receipts import applied, session_at
+
+
+def test_bridge_status_skips_unchanged_updates_after_a_minute(tmp_path, monkeypatch):
+    session = session_at(tmp_path)
+    process = {"running": True, "pid": 777}
+    process_status = Mock(side_effect=lambda name: dict(process))
+    monkeypatch.setattr(ExternalBridge, "get_process_status", process_status)
+    monkeypatch.setattr(ExternalBridge, "KH3_PROCESS_STATUS_CACHE_SECONDS", 5)
+    monkeypatch.setattr(ExternalBridge, "transport_for", lambda path: None)
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    elapsed = 0.0
+    monkeypatch.setattr(ExternalBridge, "datetime", SimpleNamespace(now=lambda tz: start + timedelta(seconds=elapsed)))
+    monkeypatch.setattr(ExternalBridge, "time", SimpleNamespace(monotonic=lambda: elapsed))
+    write = Mock(wraps=atomic_write_json)
+    monkeypatch.setattr(ExternalBridge, "atomic_write_json", write)
+    writer = BridgeRuntimeStatusWriter(session, "test")
+
+    writer.mark_starting()
+    writer.mark_running()
+    writer.heartbeat("watching_native_channels")
+    assert [call.args[1]["status"] for call in write.call_args_list] == ["starting", "running", "running"]
+    before = session.load_bridge_runtime_status()
+    for elapsed in (1.0, 10.0, 20.0, 61.0):
+        writer.heartbeat("watching_native_channels")
+    assert write.call_count == 3
+    assert process_status.call_count == 4
+    assert session.load_bridge_runtime_status() == before
+
+    elapsed += 5
+    process.update(running=False, pid=None)
+    writer.heartbeat("watching_native_channels")
+    assert write.call_count == 4
+    assert session.load_bridge_runtime_status()["kh3_process_running"] is False
+
+    elapsed += 5
+    process.update(running=True, pid=778)
+    writer.heartbeat("watching_native_channels")
+    assert write.call_count == 5
+    assert session.load_bridge_runtime_status()["kh3_process_pid"] == 778
+
+    writer.mark_error("pipe failed")
+    writer.mark_stopped()
+    assert [call.args[1]["status"] for call in write.call_args_list[-2:]] == ["error", "stopped"]
 
 
 @pytest.mark.parametrize("connected,expected", [(True, 312), (False, None)])

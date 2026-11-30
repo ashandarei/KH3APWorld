@@ -7,9 +7,9 @@ class TestCharacterStyles(KH3TestBase):
     def test_styles_follow_stylesanity_and_enabled_allies(self):
         cases = (
             ({"stylesanity": 0}, set()),
-            ({"stylesanity": 1}, set(CHARACTER_STYLE_ITEM_NAMES)),
+            ({"stylesanity": 1, "kh02_enabled": 1}, set(CHARACTER_STYLE_ITEM_NAMES)),
             ({"stylesanity": 1, "ally_characters": 0}, set()),
-            ({"stylesanity": 1, "kh02_enabled": 0}, {SEVEN_WISHES_UNLOCK_ITEM}),
+            ({"stylesanity": 1}, {SEVEN_WISHES_UNLOCK_ITEM}),
         )
         for options, expected in cases:
             with self.subTest(options=options):
@@ -30,7 +30,7 @@ class TestCharacterStyles(KH3TestBase):
             for stylesanity in (0, 1):
                 with self.subTest(option=option, stylesanity=stylesanity):
                     mw = setup_multiworld(type(self.world), steps=("generate_early",), seed=360,
-                                          options={"stylesanity": stylesanity,
+                                          options={"stylesanity": stylesanity, "kh02_enabled": 1,
                                                    option: {name: 1 for name in CHARACTER_STYLE_ITEM_NAMES}})
                     world = mw.worlds[self.player]
                     # Match Main's precollection before create_items.

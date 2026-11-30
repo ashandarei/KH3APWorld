@@ -47,9 +47,6 @@ _get_process_status_windows_api = _process_status._get_process_status_windows_ap
 
 KH3_PROCESS_NAME = os.environ.get("KH3_PROCESS_NAME", "KINGDOM HEARTS III.exe")
 KH3_PROCESS_STATUS_CACHE_SECONDS = float(os.environ.get("KH3_PROCESS_STATUS_CACHE_SECONDS", "5"))
-KH3_BRIDGE_STATUS_HEARTBEAT_INTERVAL_SECONDS = float(
-    os.environ.get("KH3_BRIDGE_STATUS_HEARTBEAT_INTERVAL_SECONDS", "10")
-)
 GARDEN_OF_ASSEMBLAGE_RUNTIME_MAP_NAMES = ("GoA_01", "GoA_02")
 
 
@@ -124,7 +121,6 @@ class BridgeRuntimeStatusWriter:
         self._kh3_process_status: dict[str, Any] = {"running": False}
         self._kh3_process_status_checked_at: datetime | None = None
         self._last_write_signature: str | None = None
-        self._last_write_monotonic = 0.0
 
     def _get_cached_kh3_process_status(self) -> dict[str, Any]:
         now = datetime.now(timezone.utc)
@@ -163,12 +159,7 @@ class BridgeRuntimeStatusWriter:
             sort_keys=True,
             separators=(",", ":"),
         )
-        now = time.monotonic()
-        if (
-            not force
-            and signature == self._last_write_signature
-            and now - self._last_write_monotonic < KH3_BRIDGE_STATUS_HEARTBEAT_INTERVAL_SECONDS
-        ):
+        if not force and signature == self._last_write_signature:
             return
         atomic_write_json(
             self.path,
@@ -192,7 +183,6 @@ class BridgeRuntimeStatusWriter:
             },
         )
         self._last_write_signature = signature
-        self._last_write_monotonic = now
 
     def mark_starting(self) -> None:
         self._write("starting", force=True)
@@ -201,6 +191,7 @@ class BridgeRuntimeStatusWriter:
         self._write("running", force=True)
 
     def heartbeat(self, message: str | None = None) -> None:
+        """Observe current process and bridge state and publish any change."""
         self._write("running", message)
 
     def mark_stopped(self) -> None:

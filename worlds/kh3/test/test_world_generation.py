@@ -1408,7 +1408,8 @@ battle_level_mode: "{battle}"
             self.world.item_name_to_id[ULTIMA_WEAPON_ITEM_NAME],
         )
         for item_name in CONTROLLER_UNLOCK_ITEM_NAMES:
-            if item_name in {"Unlock: Airstep", "Unlock: Style Change", *WORLD_WALL_RUN_ITEMS.values()}:
+            if item_name in {"Unlock: Airstep", "Unlock: Style Change", SPELLWEAVER_UNLOCK_ITEM,
+                             *WORLD_WALL_RUN_ITEMS.values()}:
                 self.assertNotIn(item_name, item_pool_names)
             else:
                 self.assertIn(item_name, item_pool_names)

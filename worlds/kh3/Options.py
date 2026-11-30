@@ -777,7 +777,7 @@ class AllyCharacters(DefaultOnToggle):
     display_name = "Ally Characters"
 
 
-class KH02Enabled(DefaultOnToggle):
+class KH02Enabled(Toggle):
     """Enable the 0.2 chapter, including its 40 chest and 8 boss checks.
     Requires 0.2 from Kingdom Hearts 2.8 on Steam or Epic Games Store.
     Off disables all 0.2 content, including challenges, and keeps the normal

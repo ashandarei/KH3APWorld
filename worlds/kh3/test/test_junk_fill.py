@@ -17,6 +17,7 @@ class TestJunkFill(TestCase):
             "olympus_pool", "arendelle_pool", "kingdom_of_corona_pool",
             "san_fransokyo_pool", "monstropolis_pool", "toy_box_pool",
         ), "junk")
+        options["kh02_enabled"] = 1
         for seed in (2026112903, 2026112904):
             with self.subTest(seed=seed):
                 multiworld = setup_multiworld(KH3World, seed=seed, options=options)

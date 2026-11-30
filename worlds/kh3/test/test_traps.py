@@ -100,6 +100,7 @@ class TestKH3TrapGenerationDisabled(KH3TestBase):
 
 class TestKH3TrapGenerationFull(KH3TestBase):
     options = {
+        "kh02_enabled": 1,
         "remind_pool": KH3LocationPoolMode.option_junk,
         "trap_percentage": 100,
     }

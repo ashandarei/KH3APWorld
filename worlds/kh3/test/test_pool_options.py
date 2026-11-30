@@ -70,8 +70,8 @@ class TestRewardPoolOptions(TestCase):
         self.assertNotIn("minigames_pool", settings)
         self.assertEqual({name for name in settings if name.startswith("kh02_")},
                          {"kh02_enabled", "kh02_challenges"})
-        for name in ("kh02_enabled", "kh02_challenges"):
-            self.assertEqual(settings[name], {"false": 0, "true": 50})
+        self.assertEqual(settings["kh02_enabled"], {"false": 50, "true": 0})
+        self.assertEqual(settings["kh02_challenges"], {"false": 0, "true": 50})
         for removed in ("extra_movement", "moogle_workshop_pool", "junk_photo_missions",
                         "default_critical_abilities", "default_bonus_critical_abilities"):
             self.assertNotIn(removed, settings)

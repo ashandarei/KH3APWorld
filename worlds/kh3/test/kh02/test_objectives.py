@@ -131,14 +131,12 @@ class TestKH02World(KH3TestBase):
                         self.assertEqual(len(self.multiworld.itempool),
                                          len(self.multiworld.get_unfilled_locations(self.player)))
 
-    def test_enabled_with_challenges_by_default(self):
+    def test_chapter_disabled_by_default(self):
         from ...Options import KH3Options
 
-        self.assertEqual(Counter(row["type"] for row in self.world.active_locations
-                                 if row["type"] in KH02_LOCATION_TYPES),
-                         {"kh02_chest": 40, "kh02_boss": 8, "kh02_objective": 50})
+        self.assertFalse(any(row["type"] in KH02_LOCATION_TYPES for row in self.world.active_locations))
         runtime = self.world.build_runtime_slot_data()
-        self.assertEqual({key: runtime[key] for key in ENABLED}, ENABLED)
+        self.assertEqual({key: runtime[key] for key in ENABLED}, {"kh02_enabled": 0, "kh02_challenges": 1})
         self.assertEqual({key for key in KH3Options.type_hints if key.startswith("kh02_")}, set(ENABLED))
 
     def test_master_switch_and_optional_challenges_balance_items(self):
