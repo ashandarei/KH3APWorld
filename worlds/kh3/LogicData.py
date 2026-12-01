@@ -827,6 +827,8 @@ for _event, _spots in {
     "EVENT_KEYBLADE_004": (
         "RA_02_PF_017", "RA_02_PF_018", "RA_02_PF_019", "RA_02_PF_020",
     ),
+    # Use Arendelle completion for the late Treescape route for ingredient 010. Will fix later with better logic, but its fine for now
+    "EVENT_KEYBLADE_007": ("FZ_01_PF_010",),
 }.items():
     for _spot_id in _spots:
         _key = ("IngredientSpot", _spot_id)
