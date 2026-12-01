@@ -267,6 +267,7 @@ class TestIngredientSpots(KH3WorldIntegrityMixin, KH3TestBase):
             "EVENT_KEYBLADE_001": ("HE_03_F_018", "HE_03_PF_001", "HE_03_PF_003",
                                     "HE_03_PF_014", "HE_03_PF_015", "HE_03_PF_024", "HE_03_PF_025"),
             "EVENT_KEYBLADE_004": ("RA_02_PF_017", "RA_02_PF_018", "RA_02_PF_019", "RA_02_PF_020"),
+            "EVENT_KEYBLADE_007": ("FZ_01_PF_010",),
         }.items():
             event = self.get_location_by_source("Event", event_id)
             for spot_id in spots:
