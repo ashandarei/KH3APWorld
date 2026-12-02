@@ -113,16 +113,21 @@ class KH3SeedImportService:
         save_dir_override: Path | str | None,
         active_save_seed_id: str | None,
         active_save_run_id: str | None,
+        reconnect_run: KH3RunInfo | None = None,
         progress: ProgressCallback | None = None,
     ) -> tuple[tuple[str, ...], str | None, str | None]:
         save_dir = self._activated_save_dir(save_dir_override)
         associated_seed_id = SeedGuardService.extract_seed_id(active_save_seed_id)
         associated_run_id = str(active_save_run_id or "").strip() or None
-        if not associated_seed_id and not associated_run_id:
-            # Launch-time container preparation has no connected client handoff.
+        if not associated_run_id and (not associated_seed_id or reconnect_run is not None):
+            # A reconnect may supply only a seed. Prefer the folder's recorded profile
+            # for that seed over inferring an owner from the last activation.
             scope = SeedGuardService.save_seed_scope_key(save_dir)
             record = SeedGuardService.stored_save_associations().get(scope, {})
-            associated_seed_id = record.get("seed_id")
+            stored_seed_id = record.get("seed_id")
+            if associated_seed_id and stored_seed_id and associated_seed_id != stored_seed_id:
+                raise KH3SeedImportError("The KH3 save folder's seed changed during reconnect. Reconnect to try again.")
+            associated_seed_id = stored_seed_id or associated_seed_id
             associated_run_id = record.get("run_id")
 
         if associated_run_id:
@@ -144,6 +149,9 @@ class KH3SeedImportService:
                     associated_run.seed_id,
                 )
             return (), associated_run.seed_id, associated_run.run_id
+
+        if reconnect_run is not None and associated_seed_id in {None, reconnect_run.seed_id}:
+            return (), reconnect_run.seed_id, reconnect_run.run_id
 
         if associated_seed_id:
             matching_runs = [
@@ -204,14 +212,21 @@ class KH3SeedImportService:
             raise KH3SeedImportError("The installed pak no longer matches the connected seed and player.")
         if self.run_manager.installed_pak_count() != 1 or pak_path.resolve().parent != self.mods_dir:
             raise KH3SeedImportError("Automatic activation requires exactly one installed seed pak.")
+        # Enrollment can create or bind a profile. Establish prior activation before doing that.
+        reconnect_run = self.run_manager.last_activated_run_for_connection(
+            expected_seed_id, expected_slot, server_address, connection_slot_name,
+        )
         enrollment = self.run_manager.ensure_pak_managed(
             pak_path, expected_seed_id=expected_seed_id, server_address=server_address,
             connection_slot_name=connection_slot_name, room_url=room_url,
         )
+        if reconnect_run is not None and enrollment.run.run_id != reconnect_run.run_id:
+            raise KH3SeedImportError("The KH3 connection profile changed during reconnect. Reconnect to try again.")
         warnings, save_seed, save_run = self._preserve_unidentified_active_saves(
             save_dir_override=save_dir_override,
             active_save_seed_id=active_save_seed_id,
             active_save_run_id=active_save_run_id,
+            reconnect_run=reconnect_run,
         )
         # Without a configured backup handler, retain ownership so activation
         # fails closed rather than assigning unknown saves to the copied pak.

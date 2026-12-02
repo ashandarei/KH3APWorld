@@ -4073,6 +4073,7 @@ class TestKH3ClientStatus(unittest.TestCase):
             connected_seed_name="AP_85269139745991038903",
             ignore_unverified_warning=False,
             last_warning="old save warning",
+            reconnect_run_id=None,
         )
         self.assertEqual(ctx.last_pak_status_warning, "new pak warning")
         self.assertEqual(ctx.last_save_seed_status_warning, "new save warning")

@@ -7,8 +7,12 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+import Utils
+
 from ..Client import KH3Context
 from ..client_support.run_manager import KH3RunManagerService
+from ..client_support.save_management import vanilla_save_backup_dir
+from ..client_support.save_service import SaveManagementService
 from ..client_support.seed_import_service import KH3SeedImportError, KH3SeedImportService, KH3SeedPreparationResult
 from ..client_support.seed_policy_service import KH3_MINIMUM_SEED_PAK_SIZE_BYTES
 
@@ -48,6 +52,123 @@ def write_pak(directory, seed):
     path = directory / f"pakchunk9-Sora-randomizer-AP_{seed}-1_99_P.pak"
     path.write_bytes(b"P" * KH3_MINIMUM_SEED_PAK_SIZE_BYTES)
     return path
+
+
+@pytest.fixture
+def returning_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(Utils.user_path, "cached_path", str(tmp_path), raising=False)
+    monkeypatch.setattr(Utils.persistent_load, "storage", None, raising=False)
+    manager = KH3RunManagerService(
+        run_root=tmp_path / "runs", bridge_root=tmp_path / "bridge", mods_dir=tmp_path / "mods",
+        save_dir=tmp_path / "SaveGames", process_running=lambda: False, platform="egs",
+    )
+    run = manager.import_pak(write_pak(tmp_path / "downloads", OLD),
+                             server_address="localhost:38281", connection_slot_name="Sora")
+    manager.activate(run.run_id)
+    slot = manager.save_dir / "kh3sv2/data/KHIII_slot1.bin"
+    slot.parent.mkdir(parents=True)
+    slot.write_bytes(b"live progress")
+    return manager, manager.get_run(run.run_id), slot
+
+
+@pytest.mark.parametrize("has_snapshot", [False, True])
+def test_reconnecting_keeps_live_slot_after_preferences_lose_owner(returning_run, tmp_path, has_snapshot):
+    manager, run, slot = returning_run
+    snapshot = run.save_snapshot_dir / slot.relative_to(manager.save_dir)
+    if has_snapshot:
+        snapshot.parent.mkdir(parents=True)
+        snapshot.write_bytes(b"older progress")
+    preserve = Mock(side_effect=AssertionError("reconnect tried to archive the live save"))
+    service = KH3SeedImportService(
+        run_manager=manager, mods_dir=manager.mods_dir, generated_root=tmp_path / "generated",
+        process_running=lambda: False, unidentified_save_preparer=preserve,
+    )
+    result = service.activate_installed_run_for_connection(
+        run.installed_pak_path, expected_seed_id=OLD, expected_slot=1, server_address="localhost:38282",
+        connection_slot_name="Sora", room_url=None, save_dir_override=manager.save_dir,
+        active_save_seed_id=None, active_save_run_id=None,
+    )
+    assert result.installed_run.run_id == run.run_id
+    assert slot.read_bytes() == b"live progress"
+    preserve.assert_not_called()
+    if has_snapshot:
+        assert snapshot.read_bytes() == b"older progress"
+    else:
+        assert not snapshot.exists()
+
+
+@pytest.fixture
+def reconnecting_client(returning_run):
+    manager, _, _ = returning_run
+    ctx = KH3Context.__new__(KH3Context)
+    ctx.seed_name, ctx.slot, ctx.auth = OLD, 1, "Sora"
+    ctx.server_address = "ws://localhost:38282"
+    ctx.bridge_save_dir = manager.save_dir
+    ctx.save_dir_override = True
+    ctx._get_run_manager_service = lambda: manager
+    return ctx
+
+
+def test_connected_guard_repairs_ownership_with_game_already_running(returning_run, reconnecting_client, monkeypatch):
+    manager, run, slot = returning_run
+    ctx = reconnecting_client
+    monkeypatch.setattr(ctx._client_api, "is_process_running", lambda _: True)
+    assert ctx.refresh_save_seed_guard(reconnecting=True)
+    assert ctx.save_run_association_for_dir(manager.save_dir) == run.run_id
+    assert ctx.refresh_save_seed_guard()
+    assert slot.read_bytes() == b"live progress"
+
+
+@pytest.mark.parametrize("different", ["no_marker", "hostname", "login"])
+def test_reconnect_without_matching_activation_preserves_unidentified_saves(
+    returning_run, reconnecting_client, different, tmp_path,
+):
+    manager, run, slot = returning_run
+    ctx = reconnecting_client
+    if different == "no_marker":
+        manager._active_run_path.unlink()
+    elif different == "hostname":
+        ctx.server_address = "other.example:38282"
+    else:
+        ctx.auth = "AnotherLogin"
+    assert not ctx.refresh_save_seed_guard(reconnecting=True)
+    saves = SaveManagementService(ctx, process_running=lambda: False)
+    service = KH3SeedImportService(
+        run_manager=manager, mods_dir=manager.mods_dir, generated_root=tmp_path / "generated",
+        process_running=lambda: False,
+        unidentified_save_preparer=saves.preserve_unidentified_saves_before_ap_install,
+    )
+    service.activate_installed_run_for_connection(
+        run.installed_pak_path, expected_seed_id=OLD, expected_slot=1, server_address=ctx.server_address,
+        connection_slot_name=ctx.auth, room_url=None, save_dir_override=manager.save_dir,
+        active_save_seed_id=None, active_save_run_id=None,
+    )
+    assert not slot.exists()
+    archived_slot = vanilla_save_backup_dir(manager.save_dir) / slot.relative_to(manager.save_dir)
+    assert archived_slot.read_bytes() == b"live progress"
+
+
+@pytest.mark.parametrize("owner_seed", [OLD, NEW])
+def test_reconnect_respects_another_recorded_owner(returning_run, reconnecting_client, tmp_path, owner_seed):
+    manager, target, slot = returning_run
+    ctx = reconnecting_client
+    owner = manager.import_pak(write_pak(tmp_path / "downloads", owner_seed),
+                               server_address="other.example:38281", connection_slot_name="Sora")
+    ctx.store_save_seed_associations_for_targets([manager.save_dir], owner_seed, run_id=owner.run_id)
+    assert not ctx.refresh_save_seed_guard(reconnecting=True)
+    assert ctx.save_run_association_for_dir(manager.save_dir) == owner.run_id
+    service = KH3SeedImportService(
+        run_manager=manager, mods_dir=manager.mods_dir, generated_root=tmp_path / "generated",
+        process_running=lambda: False,
+    )
+    result = service.activate_installed_run_for_connection(
+        target.installed_pak_path, expected_seed_id=OLD, expected_slot=1, server_address=ctx.server_address,
+        connection_slot_name=ctx.auth, room_url=None, save_dir_override=manager.save_dir,
+        active_save_seed_id=owner_seed, active_save_run_id=None,
+    )
+    assert result.installed_run.run_id == target.run_id
+    assert not slot.exists()
+    assert (owner.save_snapshot_dir / slot.relative_to(manager.save_dir)).read_bytes() == b"live progress"
 
 
 @pytest.mark.parametrize("known_owner", [False, True])
@@ -104,6 +225,7 @@ def test_auto_activation_stops_before_switch_on_failure(tmp_path, failure):
     manager = Mock()
     manager.pak_identity.return_value = SimpleNamespace(seed_id=NEW, player=2 if failure == "wrong_player" else 1)
     manager.installed_pak_count.return_value = 1
+    manager.last_activated_run_for_connection.return_value = None
     manager.list_runs.return_value = []
     backup = Mock(return_value={"errors": ["backup failed"]})
     service = KH3SeedImportService(
@@ -196,12 +318,14 @@ def test_connection_guard_schedules_one_auto_activation(tmp_path, monkeypatch, r
     ctx.update_death_link = AsyncMock()
     ctx.is_installed_pak_compatible = Mock(return_value=True)
     ctx.refresh_save_seed_guard = Mock(return_value=False)
+    ctx.last_save_seed_status_warning = "Mismatch"
     ctx.build_save_seed_status = Mock(return_value="Mismatch")
     ctx._auto_activate_connected_kh3_run_action = AsyncMock()
     monkeypatch.setattr(client_module, "is_process_running", lambda _: running)
     tasks = []
     monkeypatch.setattr(client_module.Utils, "async_start", lambda coro, **kw: (tasks.append(kw["name"]), coro.close()))
     ctx._finish_connected_kh3_setup({})
+    ctx.refresh_save_seed_guard.assert_called_once_with(reconnecting=True)
     assert ("KH3ConnectedRunActivation" in tasks) == scheduled
     assert ctx.disconnect_for_seed_guard.call_count == (0 if scheduled else 1)
     assert not ctx.kh3_check_reporting_enabled
