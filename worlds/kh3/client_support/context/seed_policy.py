@@ -309,16 +309,23 @@ class ClientSeedPolicyMixin:
             return f"Ignored by setting: {decision.status}"
         return decision.status
 
-    def refresh_save_seed_guard(self) -> bool:
-        if getattr(self, "kh3_pending_save_restore", ""):
+    def refresh_save_seed_guard(self, *, reconnecting: bool = False) -> bool:
+        if pending := getattr(self, "kh3_pending_save_restore", ""):
             self.save_seed_mismatch_active = True
+            self.last_save_seed_status_warning = pending
             return False
+        reconnect_run = None
+        if reconnecting:
+            reconnect_run = self._get_run_manager_service().last_activated_run_for_connection(
+                self.expected_seed_id(), self.slot, self.server_address, self.auth,
+            )
         result = self._get_seed_policy_service().refresh_save_seed_guard(
             restart_required_seed=getattr(self, "kh3_restart_required_seed_id", None),
             offline_seed_name=getattr(self, "offline_seed_name", None),
             connected_seed_name=self.seed_name,
             ignore_unverified_warning=getattr(self, "ignore_unverified_save_seed_warnings", False),
             last_warning=getattr(self, "last_save_seed_status_warning", ""),
+            reconnect_run_id=reconnect_run.run_id if reconnect_run else None,
         )
         self.save_seed_mismatch_active = result.mismatch
         self.last_save_seed_status_warning = result.warning

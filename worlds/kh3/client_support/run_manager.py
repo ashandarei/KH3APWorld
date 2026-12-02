@@ -942,6 +942,25 @@ class KH3RunManagerService:
             bridge_dir_name=run.bridge_dir_name,
         )
 
+    def last_activated_run_for_connection(
+        self, seed_id: str | None, player: int | None, server_address: str | None, slot_name: str | None,
+    ) -> KH3RunInfo | None:
+        """Match a reconnect to an explicit activation of the currently installed pak."""
+        affinity = kh3_run_connection_affinity(server_address, slot_name)
+        if not affinity:
+            return None
+        run = next((run for run in self.list_runs() if run.active and run.managed), None)
+        # Inventory also calls a lone matching pak active when it has never been activated.
+        if (
+            run is None
+            or run.seed_id != seed_id
+            or run.player != player
+            or kh3_run_connection_affinity(run.server_address, run.effective_slot_name) != affinity
+            or self._read_active_run_id() != run.run_id
+        ):
+            return None
+        return run
+
     def restore_installed_backup_if_empty(
         self, remember_owner: Callable[[KH3RunInfo, Path], None], *, expected_run_id: str | None = None,
     ) -> int:

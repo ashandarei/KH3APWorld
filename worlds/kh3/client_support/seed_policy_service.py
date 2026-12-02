@@ -223,6 +223,7 @@ class SeedPolicyService:
         *,
         restart_required_seed: str | None,
         offline_seed_name: str | None,
+        reconnect_run_id: str | None = None,
     ) -> SaveSeedDecision:
         expected_seed = self.seed_guard.expected_seed_id()
         if not expected_seed:
@@ -256,7 +257,7 @@ class SeedPolicyService:
         if offline_seed and offline_seed != expected_seed:
             status = f"Mismatch: active KH3 saves may be for {offline_seed}, expected {expected_seed}"
             return SaveSeedDecision(expected_seed, status, True, next_restart_seed, targets)
-        status = self._associated_save_status(expected_seed, active_targets)
+        status = self._associated_save_status(expected_seed, active_targets, reconnect_run_id)
         return SaveSeedDecision(
             expected_seed,
             status,
@@ -265,7 +266,9 @@ class SeedPolicyService:
             targets,
         )
 
-    def _associated_save_status(self, expected_seed: str, active_targets: tuple[Path, ...]) -> str:
+    def _associated_save_status(
+        self, expected_seed: str, active_targets: tuple[Path, ...], reconnect_run_id: str | None,
+    ) -> str:
         persistent_kh3 = self.load_persistent_kh3()
         include_scope = len(active_targets) > 1
         for target in active_targets:
@@ -276,6 +279,11 @@ class SeedPolicyService:
                     f"Mismatch: active KH3 saves{scope_text} were last associated with "
                     f"{persisted_seed}, expected {expected_seed}"
                 )
+            if reconnect_run_id:
+                owner = self.seed_guard.save_run_association_for_dir(target, persistent_kh3)
+                if owner and owner != reconnect_run_id:
+                    return f"Mismatch: active KH3 saves{scope_text} belong to run {owner}, expected {reconnect_run_id}"
+                continue
             if not persisted_seed:
                 return (
                     f"Unverified: active KH3 saves{scope_text} are not associated with a seed yet; "
@@ -296,10 +304,12 @@ class SeedPolicyService:
         connected_seed_name: str | None,
         ignore_unverified_warning: bool = False,
         last_warning: str,
+        reconnect_run_id: str | None = None,
     ) -> SaveGuardResult:
         decision = self.build_save_seed_decision(
             restart_required_seed=restart_required_seed,
             offline_seed_name=offline_seed_name,
+            reconnect_run_id=reconnect_run_id,
         )
         if (
             ignore_unverified_warning
@@ -334,7 +344,9 @@ class SeedPolicyService:
             )
 
         if decision.expected_seed:
-            self.seed_guard.store_save_seed_associations_for_targets(list(decision.targets), decision.expected_seed)
+            self.seed_guard.store_save_seed_associations_for_targets(
+                list(decision.targets), decision.expected_seed, run_id=reconnect_run_id,
+            )
             offline_seed_name = connected_seed_name or offline_seed_name
         return SaveGuardResult(
             True,
