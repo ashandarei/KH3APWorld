@@ -43,7 +43,6 @@ class SaveCleanupPlan:
     moves: tuple[PlannedMove, ...] = ()
     deletes: tuple[Path, ...] = ()
     kept_files: tuple[Path, ...] = ()
-    dirs_to_remove: tuple[Path, ...] = ()
     remove_root: bool = False
     errors: tuple[str, ...] = ()
 
@@ -57,8 +56,6 @@ class SaveRestorePlan:
     backup_dir: Path
     current_cleanup: SaveCleanupPlan | None = None
     restores: tuple[PlannedMove, ...] = ()
-    deletes: tuple[Path, ...] = ()
-    dirs_to_remove: tuple[Path, ...] = ()
     remove_backup_root: bool = False
     errors: tuple[str, ...] = ()
 
@@ -289,7 +286,6 @@ def plan_delete_save_files(
         moves=tuple(moves),
         deletes=tuple(deletes),
         kept_files=inventory.kept,
-        dirs_to_remove=inventory.directories,
         remove_root=not preserve_root,
     )
 
@@ -405,7 +401,6 @@ def plan_backup_vanilla_save_files(save_dir: Path) -> SaveCleanupPlan:
         archive_dir=backup_dir,
         moves=tuple(moves),
         kept_files=inventory.kept,
-        dirs_to_remove=inventory.directories,
     )
 
 
@@ -447,7 +442,6 @@ def plan_restore_vanilla_save_files(save_dir: Path, *, now: datetime | None = No
             "empty",
             save_dir,
             backup_dir,
-            dirs_to_remove=inventory.directories,
             remove_backup_root=True,
         )
     current_cleanup = plan_delete_save_files(
@@ -463,7 +457,6 @@ def plan_restore_vanilla_save_files(save_dir: Path, *, now: datetime | None = No
         backup_dir,
         current_cleanup=current_cleanup,
         restores=restores,
-        dirs_to_remove=inventory.directories,
         remove_backup_root=True,
     )
 
@@ -531,7 +524,6 @@ def execute_vanilla_save_restore_plan(plan: SaveRestorePlan) -> dict[str, Any]:
                 "archived_current_files": current_result["archived_files"],
                 "archive_dir": current_result["archive_dir"], "errors": errors}
     restored_files = 0
-    removed_files = 0
     removed_dirs = int(current_result.get("removed_dirs", 0))
     for move in plan.restores:
         try:
@@ -552,7 +544,7 @@ def execute_vanilla_save_restore_plan(plan: SaveRestorePlan) -> dict[str, Any]:
         "save_dir": str(plan.save_dir),
         "backup_dir": str(plan.backup_dir),
         "restored_files": restored_files,
-        "removed_files": removed_files,
+        "removed_files": 0,
         "removed_dirs": removed_dirs,
         "archived_current_files": int(current_result.get("archived_files", 0)),
         "archive_dir": current_result.get("archive_dir"),

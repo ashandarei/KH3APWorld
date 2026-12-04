@@ -853,5 +853,3 @@ for _entry in ADVERSARIES:
         LOCATION_LOGIC_DEPENDENCIES[("Adversary", _entry["id"])] = require_all_locations(
             ("Event", "EVENT_KEYBLADE_002"))
 validate_location_dependency_cycles(LOCATION_LOGIC_DEPENDENCIES)
-
-ALL_LOGIC_RULES = CHEST_LOGIC_RULES + VICTORY_BONUS_LOGIC_RULES + EVENT_LOGIC_RULES

@@ -1,24 +1,13 @@
-"""Archipelago network custody and readonly native DeathLink status."""
+"""Archipelago network custody for DeathLink requests."""
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypedDict
+from typing import Any
 
-from .runtime_snapshots import native_process_pid
 from .store import BridgeStore
 from .time import UtcClock, system_utc_now, utc_now
 
 NETWORK_FILE = "deathlink_network_state.json"
-
-
-class DeathLinkStatePayload(TypedDict, total=False):
-    """Readonly DLL-owned runtime status."""
-    ready: bool
-    active: bool
-    awaiting_apply: bool
-    recovery_pending: bool
-    request_id: str
-    reason: str
 
 
 class DeathLinkService:
@@ -91,21 +80,3 @@ class DeathLinkService:
             state["sent_ids"] = [*state["sent_ids"], identity][-4096:]
             self.store.write_json(NETWORK_FILE, state)
         return state
-
-    def native_state(self):
-        try:
-            from ..transport.pipe_transport import transport_for
-        except ImportError:
-            return None
-        transport = transport_for(self.store.root / "runtime_deathlink_state.json")
-        payload = transport.read_view("runtime_deathlink_state.json") if transport else None
-        if not isinstance(payload, dict):
-            return None
-        identity = self.identity()
-        runtime = self.store.read_optional_json("bridge_runtime_status.json") or {}
-        if (payload.get("schema") != "kh3ap.deathlink_state.v1" or payload.get("owner") != "dll"
-                or type(payload.get("process_id")) is not int or payload["process_id"] <= 0
-                or payload["process_id"] != native_process_pid(runtime)
-                or any(payload.get(k) != v for k, v in identity.items())):
-            return None
-        return payload

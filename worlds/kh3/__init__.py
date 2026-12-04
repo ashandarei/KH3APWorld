@@ -88,11 +88,9 @@ from .Data import (
     uses_replace_location_pool,
     validate_locations,
 )
-from .WallRun import WALL_RUN, WORLD_WALL_RUN_ITEMS
 from .Data import (
     PROGRESSIVE_KEYBLADE_LEVEL_INDIVIDUAL_ITEM_NAMES as PROGRESSIVE_KEYBLADE_LEVEL_INDIVIDUAL_ITEM_NAMES,
 )
-from .WallRun import WALL_RUN, WORLD_WALL_RUN_ITEMS
 from .Data import (
     PROOF_ITEMS as PROOF_ITEMS,
 )

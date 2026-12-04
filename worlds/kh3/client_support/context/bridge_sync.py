@@ -137,7 +137,6 @@ class ClientBridgeSyncMixin:
             self._client_api.ObservationResetInput(
                 bridge_dir=self.bridge_dir,
                 reason=reason,
-                checked_locations=self.checked_locations,
                 locations_checked=self.locations_checked,
                 location_id_to_bridge_key=self.location_id_to_bridge_key,
                 goal_complete=goal_complete,
@@ -154,7 +153,6 @@ class ClientBridgeSyncMixin:
             self._client_api.ObservationResetInput(
                 bridge_dir=self.bridge_dir,
                 reason=reason,
-                checked_locations=getattr(self, "checked_locations", set()),
                 locations_checked=getattr(self, "locations_checked", set()),
                 location_id_to_bridge_key=self.location_id_to_bridge_key,
             )

@@ -59,10 +59,6 @@ def enemy_rules(root):
     return rules
 
 
-def compatible_category(source, candidate):
-    return source == candidate or source == "flying" and candidate == "ground"
-
-
 def endgame(name):
     return any(part in name for part in ("Replica Xehanort", "Armored Xehanort", "Master Xehanort "))
 
@@ -112,7 +108,7 @@ def boss_class(pawn):
 
 
 
-def add_runtime_settings(root: Path, seed, config, metadata):
+def add_runtime_settings(root: Path, config, metadata):
     """Export seed/options only. The DLL owns all encounter mapping generation."""
     pools, exceptions = config.get("pools", {}), config.get("exceptions", {})
     blocked = resolve_boss_blacklist(config.get("boss_blacklist", ()))

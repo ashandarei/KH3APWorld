@@ -18,7 +18,6 @@ class ClientPresentationMixin:
 
     def _create_status_snapshot_service(self) -> ClientStatusSnapshotService:
         return self._client_api.ClientStatusSnapshotService(
-            presenter=self._get_client_status_presenter(),
             protocol_payload_reader=self._load_bridge_payload,
             sidecar_payload_reader=self._load_bridge_sidecar_payload,
             latest_save_load_reader=lambda: (self._load_bridge_sidecar_payload("runtime_reconciliation_state.json") or {}).get("last_save_load_event"),

@@ -35,18 +35,6 @@ class ClientRuntimeMixin:
             allow_hash=True,
         )
 
-    def has_goa_mod(self) -> bool:
-        present = self.kh3_mods_dir.is_dir() and any(self.kh3_mods_dir.glob(self._client_api.KH3_GOA_MOD_PATTERN))
-        return (
-            self._get_runtime_artifact_service()
-            .summarize_artifacts(
-                self._client_api.ArtifactStatusInput(
-                    goa_present=present,
-                )
-            )
-            .goa_present
-        )
-
     def backup_vanilla_saves_before_ap_install(self) -> None:
         self._get_save_management_service().backup_vanilla_saves_before_ap_install()
 
@@ -216,7 +204,6 @@ class ClientRuntimeMixin:
                 mods=lambda: self.kh3_mods_dir,
                 saves=lambda: self.bridge_save_dir,
                 probe_directory=lambda: self.probe_config_path.parent,
-                write_bridge=self.write_bridge_files,
                 delete_sidecar=self._delete_bridge_file,
                 install_runtime=self._install_kh3_runtime_files,
                 invalidate_goa=lambda: self._get_client_status_presenter().invalidate_goa_status_cache(),

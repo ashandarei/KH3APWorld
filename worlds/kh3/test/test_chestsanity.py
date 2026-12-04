@@ -7,8 +7,8 @@ from unittest import TestCase
 from BaseClasses import CollectionState
 from NetUtils import convert_to_base_types
 
-from ..Data import PORTAL_KEYBLADE_ITEM_NAMES, WORLD_LOCATION_POOL_OPTIONS, uses_junk_chests
-from ..KeybladeChests import KEYBLADE_CHEST_FIELDS, assign_keyblade_chests, native_chest_keyblade
+from ..Data import PORTAL_KEYBLADE_ITEM_NAMES, PORTAL_KEYBLADE_REGION_LOCKS, WORLD_LOCATION_POOL_OPTIONS, uses_junk_chests
+from ..KeybladeChests import KEYBLADE_CHEST_FIELDS, assign_keyblade_chests
 from ..LogicData import SHARED_SKEIN_CHESTS
 from ..MelodyOfMemory import select_music_chests
 from ..Options import KH3LocationPoolMode
@@ -215,8 +215,11 @@ class TestCharacterDoorChestsanity(KH3TestBase):
     options = {"chestsanity": 1, "portal_unlocks": "party_members"}
 
     def test_native_world_keyblade_still_gates_the_chest(self):
-        row = next(r for r in self.world.active_locations
-                   if r.get("keyblade_chest_keyblade") and r["keyblade_chest_keyblade"] == native_chest_keyblade(r))
+        row = next(
+            row for row in self.world.active_locations
+            if row.get("keyblade_chest_keyblade")
+            and row["keyblade_chest_keyblade"] == PORTAL_KEYBLADE_REGION_LOCKS.get(row["world"])
+        )
         name = row["keyblade_chest_keyblade"]
         state = CollectionState(self.multiworld)
         while state.has(name, self.player):

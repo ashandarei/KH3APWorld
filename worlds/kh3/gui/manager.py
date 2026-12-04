@@ -272,13 +272,13 @@ class KH3Manager:
     def show_run_switch_warning(self):
         self.spawn(self.form("Close KH3 Before Switching Runs", "Close KINGDOM HEARTS III, then activate the run again."))
 
-    def show_seed_guard_recovery(self, *, status, seed_id, slot_name):
+    def show_seed_guard_recovery(self, *, status):
         if self.closed or getattr(self, "seed_recovery_pending", False):
             return
         self.seed_recovery_pending = True
-        self.spawn(self._show_seed_guard_recovery(status, seed_id, slot_name))
+        self.spawn(self._show_seed_guard_recovery(status))
 
-    async def _show_seed_guard_recovery(self, status, seed_id, slot_name):
+    async def _show_seed_guard_recovery(self, status):
         try:
             await self.form(
                 "Automatic Run Activation Paused",

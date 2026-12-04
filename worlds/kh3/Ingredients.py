@@ -19,8 +19,6 @@ INGREDIENT_NAMES = (
 )
 INGREDIENTS_BY_ID = {f"FST_ITEM{index:02d}": name for index, name in enumerate(INGREDIENT_NAMES, 1)}
 INGREDIENT_SOURCE_TABLE = "Ingredient"
-INGREDIENT_STATE_FILE = "runtime_ingredient_state.json"
-INGREDIENT_STATE_SCHEMA = "kh3ap.runtime_ingredient_state.v1"
 INGREDIENT_WORLD_SOURCES = json.loads(read_package_text(
     "data/ingredient_sources.json", module_file=__file__))["ingredients"]
 INGREDIENT_SPOTS = json.loads(read_package_text(

@@ -40,9 +40,6 @@ def placed_music_chest(placement_id: str, song_id: int, difficulty: int) -> dict
     return row
 
 
-MOM_DIFFICULTIES = ("Beginner", "Standard", "Proud")
-
-
 def song_location_name(song: dict) -> str:
     return f"Melody of Memory - {song['name']} ({song['series']}) Clear"
 
@@ -60,21 +57,6 @@ def song_location(song_id: int, difficulty: int) -> dict:
         "mom_song_id": song_id, "mom_song_name": song["name"],
         "mom_series": song["series"], "mom_difficulty": difficulty,
     }
-
-
-def select_song_locations(rng, count: int, difficulty: int, slot_data: dict | None = None) -> list[dict]:
-    if slot_data is not None:
-        # UT must reconstruct the actual seed's subset, regardless of its RNG.
-        rows = [row for row in slot_data.get("bridge", {}).get("locations", [])
-                if row.get("type") == "melody_of_memory"]
-        ids = [row.get("mom_song_id") for row in rows]
-        if (len(ids) != count or any(type(i) is not int or i not in MOM_SONG_BY_ID for i in ids)
-                or len(set(ids)) != len(ids)
-                or any(row.get("mom_difficulty") != difficulty for row in rows)):
-            raise ValueError("Invalid Melody of Memory checks in tracker slot data.")
-    else:
-        ids = rng.sample(sorted(MOM_SONG_BY_ID), count) if count else []
-    return [song_location(i, difficulty) for i in sorted(ids)]
 
 
 def select_music_chests(rng, locations: list[dict], count: int, convert: int,
@@ -105,7 +87,7 @@ def select_music_chests(rng, locations: list[dict], count: int, convert: int,
             raise ValueError("Invalid additional chest placements in tracker slot data.")
         if placed:
             placement_ids = [r.get("music_chest_placement_id") for r in placed]
-            if (len(placed) != count or len(set(placement_ids)) != count
+            if (len(set(placement_ids)) != count
                     or any(i not in MUSIC_CHEST_BY_ID for i in placement_ids)
                     or any(type(r.get("mom_song_id")) is not int or r["mom_song_id"] not in eligible for r in placed)):
                 raise ValueError("Invalid additional chest placements in tracker slot data.")

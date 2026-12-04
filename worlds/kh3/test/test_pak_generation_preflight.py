@@ -20,7 +20,7 @@ class PakGenerationPreflightTest(unittest.TestCase):
         self.assertEqual(tools["randomizer"]["implementation"], "python")
         self.assertEqual(tools["pak"]["implementation"], "python")
 
-    def test_invalid_inputs_fail_before_tool_setup_or_workspace_changes(self) -> None:
+    def test_invalid_inputs_fail_before_workspace_setup(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for suffix, generate in (
@@ -31,10 +31,10 @@ class PakGenerationPreflightTest(unittest.TestCase):
                     source = root / f"truncated{suffix}"
                     source.write_bytes(b"not a zip")
                     output = root / f"output{suffix}"
-                    with patch.object(PakGenerator, "ensure_kh3_generation_tools_available") as tools:
+                    with patch.object(PakGenerator, "prepare_randomizer_root") as prepare:
                         with self.assertRaises(PakGenerator.KH3PakGenerationError):
                             generate(source, output_dir=output)
-                    tools.assert_not_called()
+                    prepare.assert_not_called()
                     self.assertFalse(output.exists())
 
     def test_invalid_container_manifest_is_a_player_actionable_error(self) -> None:

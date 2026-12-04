@@ -47,45 +47,6 @@ def _read_text_with_retries(
     raise last_error
 
 
-def read_text_tail_lines(
-    path: Path,
-    *,
-    max_lines: int,
-    chunk_size: int = 64 * 1024,
-) -> tuple[str, ...]:
-    """Read the final text lines without loading the complete file."""
-
-    if max_lines <= 0:
-        return ()
-    if chunk_size <= 0:
-        raise ValueError("chunk_size must be positive")
-
-    if path.name in HISTORIES:
-        return history_for(path.parent).lines(path.name, max_lines)
-
-    transport = transport_for(path)
-    if transport:
-        return transport.lines(path.name, max_lines)
-
-    chunks: list[bytes] = []
-    newline_count = 0
-    with path.open("rb") as source:
-        source.seek(0, os.SEEK_END)
-        position = source.tell()
-        while position > 0 and newline_count <= max_lines:
-            read_size = min(chunk_size, position)
-            position -= read_size
-            source.seek(position)
-            chunk = source.read(read_size)
-            if not chunk:
-                break
-            chunks.append(chunk)
-            newline_count += chunk.count(b"\n")
-
-    text = b"".join(reversed(chunks)).decode("utf-8", errors="replace")
-    return tuple(text.splitlines()[-max_lines:])
-
-
 def atomic_write_json(
     path: Path,
     payload: dict[str, Any] | list[Any],
@@ -216,43 +177,6 @@ def append_json_line(path: Path, payload: dict[str, Any]) -> None:
         jsonl_file.write("\n")
 
 
-def load_json_lines(
-    path: Path,
-    *,
-    optional: bool = True,
-    ignore_invalid: bool = True,
-) -> list[dict[str, Any]]:
-    """Read JSON objects from a JSONL file using bridge retry behavior."""
-    if path.name in HISTORIES:
-        return [json.loads(line) for line in history_for(path.parent).lines(path.name)]
-    transport = transport_for(path)
-    if transport:
-        return [json.loads(line) for line in transport.lines(path.name)]
-    try:
-        lines = _read_text_with_retries(path).splitlines()
-    except FileNotFoundError:
-        if optional:
-            return []
-        raise
-
-    payloads: list[dict[str, Any]] = []
-    for line in lines:
-        if not line.strip():
-            continue
-        try:
-            payload = json.loads(line)
-        except json.JSONDecodeError:
-            if ignore_invalid:
-                continue
-            raise
-        if not isinstance(payload, dict):
-            if ignore_invalid:
-                continue
-            raise ValueError(f"JSONL entry in {path} is not a JSON object.")
-        payloads.append(payload)
-    return payloads
-
-
 def file_signature(path: Path) -> tuple[int, int] | tuple[None, None]:
     """Return the bridge polling signature used for one optional file."""
     transport = transport_for(path) or state_for(path)
@@ -265,7 +189,7 @@ def file_signature(path: Path) -> tuple[int, int] | tuple[None, None]:
     return (stat.st_mtime_ns, stat.st_size)
 
 
-def safe_unlink(path: Path, *, missing_ok: bool = True) -> bool:
+def safe_unlink(path: Path) -> bool:
     """Delete an optional bridge file without surfacing races or lock errors."""
     transport = transport_for(path)
     if transport:

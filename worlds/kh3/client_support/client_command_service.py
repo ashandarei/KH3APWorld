@@ -14,7 +14,6 @@ class ClientCommandKind(str, Enum):
     """Commands accepted at the production bridge and GUI boundary."""
 
     SAY = "say"
-    RESYNC_BRIDGE_FILES = "resync_bridge_files"
     OPEN_BRIDGE_DIRECTORY = "open_bridge_directory"
     OPEN_KH3_MODS_DIRECTORY = "open_kh3_mods_directory"
     OPEN_KH3_DIRECTORY = "open_kh3_directory"
@@ -32,7 +31,6 @@ class ClientCommandActionKind(str, Enum):
     SEND_SAY = "send_say"
     ACKNOWLEDGE = "acknowledge"
     DELETE_COMMAND_FILE = "delete_command_file"
-    WRITE_BRIDGE_FILES = "write_bridge_files"
     OPEN_BRIDGE_DIRECTORY = "open_bridge_directory"
     OPEN_KH3_MODS_DIRECTORY = "open_kh3_mods_directory"
     OPEN_KH3_DIRECTORY = "open_kh3_directory"
@@ -56,13 +54,6 @@ _FACADE_ACTION_KIND_BY_COMMAND = {
     ClientCommandKind.DOWNLOAD_GOA_MOD: ClientCommandActionKind.DOWNLOAD_GOA_MOD,
     ClientCommandKind.EXPORT_DEBUG_BUNDLE: ClientCommandActionKind.EXPORT_DEBUG_BUNDLE,
 }
-
-
-@dataclass(frozen=True)
-class ClientCommandIdentity:
-    """The stable sequence identity used by the existing one-shot protocol."""
-
-    sequence: int
 
 
 @dataclass(frozen=True)
@@ -96,13 +87,8 @@ class ClientCommandAction:
 class ClientCommandPlan:
     """Immutable validation and dispatch result for a client command."""
 
-    identity: ClientCommandIdentity | None = None
-    command: ClientCommandKind | None = None
     actions: tuple[ClientCommandAction, ...] = ()
 
-    @property
-    def acknowledged(self) -> bool:
-        return any(action.kind is ClientCommandActionKind.ACKNOWLEDGE for action in self.actions)
 
 class ClientCommandService:
     """Load, validate, deduplicate, and plan KH3 client commands."""
@@ -129,23 +115,19 @@ class ClientCommandService:
         except (TypeError, ValueError):
             return ClientCommandPlan()
 
-        identity = ClientCommandIdentity(sequence)
         if sequence <= source.last_processed_sequence:
-            return ClientCommandPlan(identity=identity)
+            return ClientCommandPlan()
 
         command_text = str(payload.get("cmd") or "").strip().lower()
         text = str(payload.get("text") or "").strip()
         if command_text != ClientCommandKind.SAY.value or not text:
             return ClientCommandPlan(
-                identity=identity,
                 actions=ClientCommandService._acknowledgement_actions(sequence),
             )
         if not source.ap_connected:
-            return ClientCommandPlan(identity=identity, command=ClientCommandKind.SAY)
+            return ClientCommandPlan()
 
         return ClientCommandPlan(
-            identity=identity,
-            command=ClientCommandKind.SAY,
             actions=(
                 ClientCommandAction(ClientCommandActionKind.SEND_SAY, text=text),
                 ClientCommandAction(
@@ -171,9 +153,7 @@ class ClientCommandService:
     ) -> ClientCommandPlan:
         """Plan a command invoked through an existing KH3Context/GUI entrypoint."""
 
-        if command is ClientCommandKind.RESYNC_BRIDGE_FILES:
-            actions = ClientCommandService._plan_resync(source)
-        elif command is ClientCommandKind.OPEN_BRIDGE_DIRECTORY:
+        if command is ClientCommandKind.OPEN_BRIDGE_DIRECTORY:
             actions = ClientCommandService._plan_open_bridge(source)
         elif command is ClientCommandKind.OPEN_PROBE_CONFIG_DIRECTORY and not source.probe_configured:
             actions = (
@@ -194,21 +174,7 @@ class ClientCommandService:
             )
         else:
             actions = (ClientCommandAction(_FACADE_ACTION_KIND_BY_COMMAND[command]),)
-        return ClientCommandPlan(command=command, actions=actions)
-
-    @staticmethod
-    def _plan_resync(source: FacadeCommandInput) -> tuple[ClientCommandAction, ...]:
-        if not source.bridge_initialized:
-            return (
-                ClientCommandAction(
-                    ClientCommandActionKind.LOG_INFO,
-                    text="KH3 bridge directory is not initialized yet.",
-                ),
-            )
-        return (
-            ClientCommandAction(ClientCommandActionKind.WRITE_BRIDGE_FILES),
-            ClientCommandAction(ClientCommandActionKind.LOG_INFO, text="Rewrote KH3 bridge files."),
-        )
+        return ClientCommandPlan(actions=actions)
 
     @staticmethod
     def _plan_open_bridge(source: FacadeCommandInput) -> tuple[ClientCommandAction, ...]:
@@ -227,7 +193,6 @@ __all__ = [
     "BridgeCommandInput",
     "ClientCommandAction",
     "ClientCommandActionKind",
-    "ClientCommandIdentity",
     "ClientCommandKind",
     "ClientCommandPlan",
     "ClientCommandService",

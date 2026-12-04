@@ -9,33 +9,28 @@ from .widgets import Tooltip
 class DebugView(View):
     def __init__(self, app, frame):
         super().__init__(app, frame)
-        self.labels = {}
-        for key, title in (
-            ("slots", "Saves"),
-            ("highest_ap_index", "Highest AP Index"),
-            ("item_counts", "Received / Pending / Applied"),
-            ("special_battle_mode", "Special Battle"),
-        ):
-            row = self.row()
-            ttk.Label(row, text=title, width=30).pack(side="left", pady=4)
-            if key == "slots":
-                self.slots = ttk.Frame(row)
-                self.slots.pack(side="left")
-            else:
-                self.labels[key] = ttk.Label(row, text="-")
-                self.labels[key].pack(side="left", fill="x", expand=key != "item_counts")
-                if key == "item_counts":
-                    self.counts_tooltip = Tooltip(self.labels[key],
-                        "Left to right: Received / Pending / Applied.\n"
-                        "Received: items received from Archipelago.\n"
-                        "Pending: items waiting to be applied in KH3.\n"
-                        "Applied: items recorded as applied by KH3.")
+        self.slots = ttk.Frame(self._status_row("Saves"))
+        self.slots.pack(side="left")
+        self.highest_ap_index = ttk.Label(self._status_row("Highest AP Index"), text="-")
+        self.highest_ap_index.pack(side="left", fill="x", expand=True)
+        self.item_counts = ttk.Label(self._status_row("Received / Pending / Applied"), text="-")
+        self.item_counts.pack(side="left", fill="x")
+        self.counts_tooltip = Tooltip(self.item_counts,
+            "Left to right: Received / Pending / Applied.\n"
+            "Received: items received from Archipelago.\n"
+            "Pending: items waiting to be applied in KH3.\n"
+            "Applied: items recorded as applied by KH3.")
         self.slot_signature = None
+
+    def _status_row(self, title):
+        row = self.row()
+        ttk.Label(row, text=title, width=30).pack(side="left", pady=4)
+        return row
 
     async def refresh(self):
         snapshot = self.ctx._get_status_snapshot_service().build_snapshot()
-        for key, label in self.labels.items():
-            label.configure(text=snapshot.value_for(key))
+        self.highest_ap_index.configure(text=snapshot.highest_ap_index)
+        self.item_counts.configure(text=snapshot.item_counts)
         signature = tuple((s.text, s.is_current, s.is_last_loaded, s.tooltip) for s in snapshot.replay_slots)
         if signature != self.slot_signature:
             self.slot_signature = signature

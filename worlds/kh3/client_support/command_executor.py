@@ -25,7 +25,6 @@ class CommandExecutionCallbacks:
     mods: Callable[[], Path]
     saves: Callable[[], Path]
     probe_directory: Callable[[], Path]
-    write_bridge: Callable[[], object]
     delete_sidecar: Callable[[str], None]
     install_runtime: Callable[[], None]
     invalidate_goa: Callable[[], None]
@@ -74,7 +73,6 @@ class ClientCommandExecutor:
             open_path(path(), description=description, create_directory=True)
             return
         callback = {
-            Kind.WRITE_BRIDGE_FILES: self._client.write_bridge,
             Kind.INSTALL_KH3_RUNTIME: self._client.install_runtime,
             Kind.EXPORT_DEBUG_BUNDLE: self._client.export_debug,
         }.get(kind)

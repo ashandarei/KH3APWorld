@@ -1,5 +1,5 @@
 from BaseClasses import ItemClassification
-from ..Data import CHARACTER_STYLE_ITEM_NAMES, SPELLWEAVER_UNLOCK_ITEM, SEVEN_WISHES_UNLOCK_ITEM
+from ..Data import CHARACTER_STYLE_ITEM_NAMES, SEVEN_WISHES_UNLOCK_ITEM
 from . import KH3TestBase
 
 

@@ -34,7 +34,7 @@ if (tuple(SHIPS_BY_ZONE) != REGIONS or not ZONE_UNLOCK_BLUEPRINTS <= SHIP_BLUEPR
     raise ValueError('Each space zone must have one distinct ship blueprint that unlocks only that zone')
 LANDING_WORLDS = ('Olympus', 'Twilight Town', 'Toy Box', 'Kingdom of Corona',
                   'Arendelle', 'Monstropolis', 'San Fransokyo', 'The Caribbean', 'Keyblade Graveyard')
-BOSS_MISSIONS = {row['boss_mission']: row['id'] for row in CATALOG['battles'] if row['boss_mission'] is not None}
+BOSS_MISSIONS = frozenset(row['boss_mission'] for row in CATALOG['battles'] if row['boss_mission'] is not None)
 # Space nodes are already unlocked; waypoint/world discovery is not an AP activity.
 # Keep native catalog entries and IDs intact for seeds generated before retirement.
 RETIRED_EXPLORATION_MISSIONS = frozenset(range(1, 7))
@@ -77,10 +77,6 @@ def _locations():
 SPACE_LOCATIONS = tuple(dict(row, world='Space', source_table='GummiSpace', type='space',
                              primary_item_name='', vanilla_item_name='') for row in _locations())
 SPACE_LOCATION_IDS = {row['name']: SPACE_LOCATION_ID_BASE + row['offset'] for row in SPACE_LOCATIONS}
-SPACE_BY_SOURCE = {row['source_id']: row for row in SPACE_LOCATIONS}
-KNOWN_SPACE_SOURCES = frozenset(SPACE_BY_SOURCE) | {
-    f'mission_{mid:02}' for mid in RETIRED_EXPLORATION_MISSIONS
-}
 
 
 def space_locations(enabled: bool, *, include_grindy_space_missions: bool = False,
@@ -92,15 +88,6 @@ def space_locations(enabled: bool, *, include_grindy_space_missions: bool = Fals
             and (include_space_superbosses or row.get('boss_mission') not in SUPERBOSS_MISSION_IDS)
             and (row.get('mission_id') != 45 or
                  (include_grindy_space_missions and include_space_superbosses))]
-
-
-def completed_space_keys(missions=(), battles=(), spheres=()) -> list[str]:
-    """Expand authoritative native activity IDs; retries never add new IDs."""
-    mission_ids, battle_ids, sphere_ids = set(missions), set(battles), set(spheres)
-    battle_ids.update(BOSS_MISSIONS[mid] for mid in mission_ids if mid in BOSS_MISSIONS)
-    return [f'GummiSpace:{row["source_id"]}' for row in SPACE_LOCATIONS
-            if row.get('mission_id') in mission_ids or row.get('battle_id') in battle_ids
-            or row.get('sphere_id') in sphere_ids]
 
 
 def set_space_rules(world):

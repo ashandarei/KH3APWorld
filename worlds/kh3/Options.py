@@ -109,64 +109,6 @@ RUNTIME_SLOT_OPTION_NAMES = (
 )
 
 
-RANDOMIZER_POOL_OPTION_NAMES = (
-    "olympus_pool",
-    "twilight_town_pool",
-    "toy_box_pool",
-    "kingdom_of_corona_pool",
-    "monstropolis_pool",
-    "hundred_acre_wood_pool",
-    "arendelle_pool",
-    "san_fransokyo_pool",
-    "the_caribbean_pool",
-    "keyblade_graveyard_pool",
-    "remind_pool",
-    "dark_world_pool",
-    "unreality_pool",
-    "equipment_abilities_pool",
-    "data_battle_rewards_pool",
-    "synthesis_pool",
-    "photo_missions_pool",
-    "keyblade_upgrade_rewards_pool",
-    "fullcourse_abilities_pool",
-    "lucky_emblems_pool",
-    "flantastic_flans_pool",
-    "verum_rex_pool",
-    "festival_dance_pool",
-    "frozen_slider_pool",
-    "flash_tracer_course_a_pool",
-    "flash_tracer_course_b_pool",
-    "battlegates_pool",
-    "base_sora_stats_pool",
-    "level_up_stats_pool",
-    "keyblade_enhance_stats_pool",
-    "equipment_stats_pool",
-    "food_effect_stats_pool",
-    "enemies_pool",
-    "bosses_pool",
-    "party_members_pool",
-)
-
-RANDOMIZER_EXCEPTION_OPTION_NAMES = (
-    "default_base_abilities",
-    "junk_classic_kingdom_reward",
-    "junk_golden_herc_rewards",
-    "allow_all_stats",
-    "allow_negative_stats",
-    "default_data_battles",
-    "default_end_game_battles",
-    "default_yozora_battle",
-    "enemy_chaos",
-    "party_chaos",
-)
-
-RANDOMIZER_LIMITER_OPTION_NAMES = (
-    "level_up_limit",
-    "lucky_emblem_limit",
-    "moogle_synthesis_limit",
-    "exp_multiplier",
-)
-
 RANDOMIZER_POOL_NAMES = {
     "olympus_pool": "Olympus",
     "twilight_town_pool": "Twilight Town",

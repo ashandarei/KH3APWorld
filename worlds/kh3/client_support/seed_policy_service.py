@@ -16,8 +16,6 @@ KH3_MINIMUM_SEED_PAK_SIZE_BYTES = 5 * 1024
 class InstalledPakDecision:
     """Compatibility result for the expected seed and installed player paks."""
 
-    expected_seed: str | None
-    installed_seeds: tuple[str, ...]
     status: str
     compatible: bool
 
@@ -51,14 +49,6 @@ class SaveGuardResult:
     warning: str
     restart_required_seed: str | None
     offline_seed_name: str | None
-
-
-@dataclass(frozen=True)
-class DisconnectPolicyResult:
-    """State consequences of a seed-guard disconnect."""
-
-    restart_required_seed: str | None
-    disconnect_scheduled: bool
 
 
 @dataclass(frozen=True)
@@ -115,39 +105,28 @@ class SeedPolicyService:
     def installed_pak_decision(self) -> InstalledPakDecision:
         expected_seed = self.seed_guard.expected_seed_id()
         if not expected_seed:
-            return InstalledPakDecision(None, (), "-", True)
+            return InstalledPakDecision("-", True)
         if not self.mods_dir().exists():
-            return InstalledPakDecision(expected_seed, (), f"Mods dir missing; expected {expected_seed}", False)
+            return InstalledPakDecision(f"Mods dir missing; expected {expected_seed}", False)
 
         installed_paks = self.installed_paks()
-        installed_seeds = tuple(sorted({pak["seed"] for pak in installed_paks}))
-        undersized_paks = self._undersized_seed_paks(installed_paks)
-        if not installed_seeds:
-            status = f"Missing AP pak for {expected_seed}"
-        elif len(installed_paks) > 1:
-            status = f"Multiple AP seed paks installed ({len(installed_paks)}); expected {expected_seed}"
-        elif undersized_paks:
-            pak, size = undersized_paks[0]
-            status = (
-                f"Invalid: {pak['name']} is only {size} bytes; "
-                f"minimum is {KH3_MINIMUM_SEED_PAK_SIZE_BYTES} bytes"
+        if not installed_paks:
+            return InstalledPakDecision(f"Missing AP pak for {expected_seed}", False)
+        if len(installed_paks) > 1:
+            return InstalledPakDecision(
+                f"Multiple AP seed paks installed ({len(installed_paks)}); expected {expected_seed}", False,
             )
-        else:
-            stale_seeds = tuple(seed for seed in installed_seeds if seed != expected_seed)
-            if expected_seed in installed_seeds and not stale_seeds:
-                status = f"OK {expected_seed}"
-            elif expected_seed in installed_seeds:
-                status = f"OK {expected_seed}; stale {', '.join(stale_seeds)}"
-            else:
-                status = f"Mismatch: installed {', '.join(installed_seeds)}, expected {expected_seed}"
-        return InstalledPakDecision(
-            expected_seed,
-            installed_seeds,
-            status,
-            len(installed_paks) == 1
-            and installed_seeds == (expected_seed,)
-            and not undersized_paks,
-        )
+
+        pak = installed_paks[0]
+        size = self._undersized_pak_size(pak)
+        if size is not None:
+            return InstalledPakDecision(
+                f"Invalid: {pak['name']} is only {size} bytes; minimum is {KH3_MINIMUM_SEED_PAK_SIZE_BYTES} bytes",
+                False,
+            )
+        if pak["seed"] != expected_seed:
+            return InstalledPakDecision(f"Mismatch: installed {pak['seed']}, expected {expected_seed}", False)
+        return InstalledPakDecision(f"OK {expected_seed}", True)
 
     def guard_installed_pak_before_connect(
         self,
@@ -164,8 +143,7 @@ class SeedPolicyService:
         installed_paks: list[dict[str, Any]],
     ) -> str:
         if len(installed_paks) == 1:
-            undersized_paks = self._undersized_seed_paks(installed_paks)
-            if not undersized_paks:
+            if self._undersized_pak_size(installed_paks[0]) is None:
                 return ""
             return (
                 "The seed file had an error in generating. Please regenerate the seed file. "
@@ -180,16 +158,9 @@ class SeedPolicyService:
         )
 
     @classmethod
-    def _undersized_seed_paks(
-        cls,
-        installed_paks: list[dict[str, Any]],
-    ) -> list[tuple[dict[str, Any], int]]:
-        undersized: list[tuple[dict[str, Any], int]] = []
-        for pak in installed_paks:
-            size = cls._installed_pak_size(pak)
-            if size is not None and size < KH3_MINIMUM_SEED_PAK_SIZE_BYTES:
-                undersized.append((pak, size))
-        return undersized
+    def _undersized_pak_size(cls, pak: dict[str, Any]) -> int | None:
+        size = cls._installed_pak_size(pak)
+        return size if size is not None and size < KH3_MINIMUM_SEED_PAK_SIZE_BYTES else None
 
     @staticmethod
     def _installed_pak_size(pak: dict[str, Any]) -> int | None:
@@ -362,14 +333,13 @@ class SeedPolicyService:
         reason: str,
         status: str,
         *,
-        restart_required_seed: str | None,
         set_restart_required_seed: Callable[[str | None], None],
         stop_bridge: Callable[[], None],
         clear_locations: Callable[[], None],
         reset_observations: Callable[[str], None],
         write_bridge_files: Callable[[], None],
         schedule_disconnect: Callable[[], bool],
-    ) -> DisconnectPolicyResult:
+    ) -> None:
         self.log_warning(
             "Disconnecting from Archipelago because KH3 seed guard blocked this connection: %s. %s",
             reason,
@@ -382,16 +352,13 @@ class SeedPolicyService:
                 "the running game can still emit runtime checks from the previous save."
             )
         if expected_seed:
-            restart_required_seed = expected_seed
             set_restart_required_seed(expected_seed)
         stop_bridge()
         clear_locations()
         reset_observations(f"seed_guard_blocked:{reason}")
         write_bridge_files()
-        scheduled = schedule_disconnect()
-        if not scheduled:
+        if not schedule_disconnect():
             self.log_info("KH3 seed guard could not schedule auto-disconnect because no asyncio loop is running.")
-        return DisconnectPolicyResult(restart_required_seed, scheduled)
 
     def observe_room_seed(
         self,
@@ -450,7 +417,6 @@ class SeedPolicyService:
 
 
 __all__ = [
-    "DisconnectPolicyResult",
     "InstalledPakDecision",
     "PakGuardResult",
     "SaveDirectoryDecision",

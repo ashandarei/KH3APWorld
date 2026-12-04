@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from ..bridge_support import diagnostic_history as history
-from ..bridge_support.files import append_json_line, load_json_lines, read_text_tail_lines
+from ..bridge_support.files import append_json_line
 from ..bridge_support.observability import append_runtime_item_latency_trace_event
 from ..transport.pipe_transport import ACK, SET, register, unregister
 
@@ -47,10 +47,10 @@ def test_native_events_ack_and_dedupe_without_open_stat_or_fsync(tmp_path, monke
             guards.setattr("os.fsync", Mock(side_effect=AssertionError("disk flush")))
             for _ in range(2):
                 pipe.accept([(SET, name, 7, b'{"state_class":"GameOver"}')])
-            assert len(pipe.lines(name)) == 1
+            assert [json.loads(line) for line in pipe.lines(name)] == [
+                {"state_class": "GameOver", "_pipe_receipt": [123, 7]}
+            ]
             assert pipe.acks == [(ACK, name, 7, b"")] * 2
-            assert load_json_lines(tmp_path / name)[0]["state_class"] == "GameOver"
-            assert read_text_tail_lines(tmp_path / name, max_lines=1) == pipe.lines(name)
     finally:
         unregister(pipe)
 

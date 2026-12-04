@@ -19,7 +19,7 @@ from ..Data import (
     CLASSIC_KINGDOM_ALL_GAMES_LOCATION_NAME,
     CLASSIC_KINGDOM_ALL_GAMES_SOURCE_ID,
     CLASSIC_KINGDOM_APPENDED_NATIVE_ITEM_NAMES,
-    CLASSIC_KINGDOM_GAME_IDS,
+    CLASSIC_KINGDOM_GAME_NAMES_BY_ID,
     CLASSIC_KINGDOM_HIGH_SCORE_CHECK_KIND,
     CLASSIC_KINGDOM_HIGH_SCORE_SOURCE_TABLE,
     CLASSIC_KINGDOM_NATIVE_ITEM_RUNTIME_TOKEN_BY_NAME,
@@ -160,7 +160,7 @@ class TestClassicKingdomChecks(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertEqual(len(locations), 24)  # 23 optional + existing aggregate reward.
         self.assertEqual(
             {location["source_id"] for location in high_score_checks},
-            set(CLASSIC_KINGDOM_GAME_IDS),
+            set(CLASSIC_KINGDOM_GAME_NAMES_BY_ID),
         )
         self.assertTrue(
             all(location["source_table"] == CLASSIC_KINGDOM_HIGH_SCORE_SOURCE_TABLE for location in high_score_checks)
@@ -260,7 +260,7 @@ class TestClassicKingdomChecks(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertEqual(len(CLASSIC_KINGDOM_UNLOCK_ITEM_NAMES_BY_GAME_ID), 23)
         self.assertEqual(
             set(CLASSIC_KINGDOM_UNLOCK_ITEM_NAMES_BY_GAME_ID),
-            set(CLASSIC_KINGDOM_GAME_IDS),
+            set(CLASSIC_KINGDOM_GAME_NAMES_BY_ID),
         )
         for game_id, item_name in CLASSIC_KINGDOM_UNLOCK_ITEM_NAMES_BY_GAME_ID.items():
             with self.subTest(game_id=game_id, item_name=item_name):

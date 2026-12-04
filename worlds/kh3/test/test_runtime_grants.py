@@ -549,7 +549,7 @@ class TestKH3RuntimeItemGrantPayload(KH3RuntimeGrantTestCase):
             ctx.last_processed_game_state_seq = 0
             ctx.save_seed_mismatch_active = False
             seed_policy = Mock()
-            seed_policy.installed_pak_decision.return_value = InstalledPakDecision(None, (), "-", True)
+            seed_policy.installed_pak_decision.return_value = InstalledPakDecision("-", True)
             ctx._get_seed_policy_service = lambda: seed_policy
             ctx.build_save_seed_status = lambda: "-"
 

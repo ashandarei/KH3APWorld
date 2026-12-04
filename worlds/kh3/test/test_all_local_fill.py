@@ -65,7 +65,7 @@ class TestAllLocalFill(TestCase):
         strict.progress_type = LocationProgressType.EXCLUDED
         foreign = {loc: loc.item_rule for loc in mw.get_locations(2)}
         with patch.object(mw, "get_unfilled_locations", wraps=mw.get_unfilled_locations) as unfilled:
-            self.assertEqual(reserve_all_local_locations(mw), {1: 2})
+            reserve_all_local_locations(mw)
         unfilled.assert_called_once_with(1)
         fire, potion = mw.itempool[:2]
         self.assertTrue(normal.item_rule(fire))
@@ -79,13 +79,13 @@ class TestAllLocalFill(TestCase):
         mw = self.make_world()
         mw.worlds[1].options.local_items.value = {'Magic: Fire'}
         before = [loc.item_rule for loc in mw.get_locations()]
-        self.assertEqual(reserve_all_local_locations(mw), {})
+        reserve_all_local_locations(mw)
         self.assertEqual(before, [loc.item_rule for loc in mw.get_locations()])
         self.assertTrue(next(iter(mw.get_locations(1))).item_rule(mw.itempool[-1]))
 
     def test_spare_capacity_stays_open_for_foreign_or_linked_items(self):
         mw = self.make_world(local_names=('Magic: Fire',))
-        self.assertEqual(reserve_all_local_locations(mw), {})
+        reserve_all_local_locations(mw)
         self.assertTrue(all(loc.item_rule(mw.itempool[-1]) for loc in mw.get_locations(1)))
 
     def test_already_placed_local_items_are_not_counted_twice(self):
@@ -98,9 +98,11 @@ class TestAllLocalFill(TestCase):
             with self.subTest(retained=retained):
                 if not retained:
                     mw.itempool.remove(placed.item)
-                self.assertEqual(reserve_all_local_locations(mw), {1: 1})
+                reserve_all_local_locations(mw)
                 self.assertIs(placed.item_rule, old_rule)
                 self.assertIs(placed.item.location, placed)
+                remaining, = mw.get_unfilled_locations(1)
+                self.assertFalse(remaining.item_rule(mw.itempool[-1]))
 
     def test_conflicting_import_reports_insufficient_capacity_without_rule_changes(self):
         mw = self.make_world()

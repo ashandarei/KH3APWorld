@@ -177,15 +177,16 @@ def test_native_failure_is_visible_and_legacy_death_logs_are_not_inputs(harness)
     assert not (h.root / "runtime_item_grant.priority.json").exists()
 
 
-def test_bridge_facade_only_submits_network_intents_and_reads_native_fence(harness):
+def test_bridge_facade_submits_network_intents(harness):
     h = harness
     bridge = KH3BridgeSession(h.root)
     result = bridge.queue_deathlink_game_over({"time": 1234.5, "source": "Riku"})
     assert result == {"status": "submitted", "request_id": "deathlink-gameover-1234500"}
     assert not (h.root / "runtime_deathlink_state.json").exists()
     h.publish(active=True, awaiting_apply=True, reason="deathlink_game_over_apply_pending")
-    transition = bridge.deathlink_game_over_transition_status()
-    assert transition["active"] and transition["awaiting_apply"]
+    h.poll()
+    control = h.transport.read("runtime_deathlink_control.json")
+    assert control["incoming"][0]["request_id"] == result["request_id"]
     assert not (h.root / "runtime_item_grant.priority.json").exists()
 
 

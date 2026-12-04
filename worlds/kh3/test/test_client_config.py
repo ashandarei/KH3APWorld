@@ -3160,45 +3160,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
         download.assert_not_called()
 
 
-    def test_pak_generator_rejects_incomplete_pak_output(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            work_dir = Path(temp_dir)
-            seed = "AP_18694758094464816395-5-rederbkh3"
-            pak_path = work_dir / "pakchunk9-rederbkh3-randomizer-AP_18694758094464816395-5_99_P.pak"
-            pak_path.write_bytes(b"x" * 872)
-
-            with self.assertRaises(PakGenerator.KH3PakGenerationError) as raised:
-                PakGenerator.select_generated_pak(work_dir, seed, "rederbkh3")
-
-        self.assertIn("incomplete pak", str(raised.exception))
-        self.assertIn("872 bytes", str(raised.exception))
-
-    def test_pak_generator_accepts_output_at_minimum_size(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            work_dir = Path(temp_dir)
-            seed = "AP_18694758094464816395-5-rederbkh3"
-            pak_path = work_dir / "pakchunk9-rederbkh3-randomizer-AP_18694758094464816395-5_99_P.pak"
-            pak_path.write_bytes(b"x" * PakGenerator.KH3_MINIMUM_GENERATED_PAK_SIZE_BYTES)
-
-            selected = PakGenerator.select_generated_pak(work_dir, seed, "rederbkh3")
-
-        self.assertEqual(selected, pak_path)
-
-    def test_pak_generator_removes_stale_matching_output_before_generation(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            work_dir = Path(temp_dir)
-            seed = "AP_18694758094464816395-5-rederbkh3"
-            stale_path = work_dir / "pakchunk9-rederbkh3-randomizer-AP_18694758094464816395-5_99_P.pak"
-            unrelated_path = work_dir / "pakchunk9-other-randomizer-AP_99999999999999999999-1_99_P.pak"
-            stale_path.write_bytes(b"stale")
-            unrelated_path.write_bytes(b"keep")
-
-            PakGenerator.remove_existing_pak_candidates(work_dir, seed)
-
-            self.assertFalse(stale_path.exists())
-            self.assertTrue(unrelated_path.exists())
-
-
     def test_runtime_installer_installs_release_and_bundle_files(self) -> None:
         with TemporaryDirectory() as temp_dir:
             temp_root = Path(temp_dir)

@@ -36,7 +36,7 @@ def native():
 
 def settings(seed="AP_123-1-NativeTest", exceptions=None, blacklist=()):
     metadata = dict(seed=seed, slot=1, slot_name="NativeTest", slot_data={})
-    add_runtime_settings(TEMPLATES, seed, {"exceptions": exceptions or {}, "boss_blacklist": blacklist}, metadata)
+    add_runtime_settings(TEMPLATES, {"exceptions": exceptions or {}, "boss_blacklist": blacklist}, metadata)
     return runtime_documents(metadata)["runtime_seed_settings.json"]
 
 

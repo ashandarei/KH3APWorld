@@ -41,27 +41,6 @@ class RuntimeArtifactPlan:
 
 
 @dataclass(frozen=True, slots=True)
-class ArtifactStatusInput:
-    """Already-observed install facts used to derive compatibility summaries."""
-
-    goa_status: Mapping[str, Any] | None = None
-    goa_present: bool = False
-    seed_pak_present: bool = False
-    runtime_status: Mapping[str, Any] | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class InstalledArtifactSummary:
-    """Presence/currentness decisions for all KH3 AP install artifact families."""
-
-    goa_present: bool
-    goa_current: bool
-    seed_pak_present: bool
-    runtime_artifacts_present: bool
-    install_artifacts_present: bool
-
-
-@dataclass(frozen=True, slots=True)
 class ProbeConfigPathInput:
     """Inputs preserving explicit-path precedence across KH3 root changes."""
 
@@ -104,31 +83,8 @@ class VanillaRestoreResult:
     errors: tuple[str, ...]
 
 
-_RUNTIME_ARTIFACT_KEYS = (
-    "probe_dll_installed",
-    "probe_config_installed",
-    "probe_mod_enabled",
-    "probe_single_layout_ready",
-)
-
-
 class RuntimeArtifactService:
     """Plan and normalize runtime artifact, uninstall, and probe operations."""
-
-    @staticmethod
-    def summarize_artifacts(source: ArtifactStatusInput) -> InstalledArtifactSummary:
-        runtime_present = bool(
-            source.runtime_status and any(source.runtime_status.get(key) for key in _RUNTIME_ARTIFACT_KEYS)
-        )
-        goa_current = bool(source.goa_status and source.goa_status.get("status") == "current")
-        install_present = source.goa_present or source.seed_pak_present or runtime_present
-        return InstalledArtifactSummary(
-            goa_present=source.goa_present,
-            goa_current=goa_current,
-            seed_pak_present=source.seed_pak_present,
-            runtime_artifacts_present=runtime_present,
-            install_artifacts_present=install_present,
-        )
 
     @staticmethod
     def select_probe_config_path(source: ProbeConfigPathInput) -> Path | None:
@@ -326,8 +282,6 @@ class RuntimeArtifactService:
 
 
 __all__ = [
-    "ArtifactStatusInput",
-    "InstalledArtifactSummary",
     "ProbeConfigPathInput",
     "ProbeConfigurationInput",
     "RuntimeArtifactAction",

@@ -186,7 +186,7 @@ def test_connection_close_publishes_offline_status_without_another_event():
     asyncio.run(run())
 
 
-def test_deathlink_reads_native_recovery_after_client_consumes_pipe_ack():
+def test_pipe_exposes_native_recovery_after_client_consumes_deathlink_ack():
     with TemporaryDirectory() as directory:
         root = Path(directory)
         (root / "slot_data.json").write_text(json.dumps({**build_slot_data([]),
@@ -212,8 +212,7 @@ def test_deathlink_reads_native_recovery_after_client_consumes_pipe_ack():
                       "slot": 1, "process_id": 123, "ready": True, "active": True, "awaiting_apply": False,
                       "recovery_pending": True, "request_id": "deathlink-test", "status": "applied"}
             transport.accept([(SET, "runtime_deathlink_state.json", 2, json.dumps(native).encode())])
-            state = session.deathlink_game_over_transition_status()
-            assert state["active"] and state["recovery_pending"] and not state["awaiting_apply"]
+            assert transport.read_view("runtime_deathlink_state.json") == native
             assert not (root / "runtime_deathlink_state.json").exists()
         finally:
             unregister(transport)
