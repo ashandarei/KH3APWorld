@@ -4,9 +4,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from rule_builder.options import OptionFilter
-from rule_builder.rules import And, Has, HasAny, HasFromListUnique, NestedRule, Or, True_
+from rule_builder.rules import And, HasFromListUnique, NestedRule, Or, True_
 
-from .CharacterUnlocks import CHARACTER_MOVEMENT_ITEM_NAMES, CHARACTER_UNLOCK_ITEM_NAMES
 from .Logic import CountedRequirement, requirement_clause_item_names
 
 
@@ -47,13 +46,6 @@ def requirement_rule(requirement_routes, starting_item_names=frozenset(), region
             names -= starting_item_names
             if count <= 0:
                 clauses.append(True_())
-            elif names & CHARACTER_MOVEMENT_ITEM_NAMES:
-                # Count movement capabilities.
-                ally = HasAny(*CHARACTER_UNLOCK_ITEM_NAMES)
-                clauses.append(CountRules(*(
-                    Has(name) | ally if name in CHARACTER_MOVEMENT_ITEM_NAMES else Has(name)
-                    for name in sorted(names)
-                ), count=count, label="required abilities"))
             else:
                 clauses.append(HasFromListUnique(*names, count=count))
         # Empty routes are satisfied; Rule Builder's bare And() resolves false.

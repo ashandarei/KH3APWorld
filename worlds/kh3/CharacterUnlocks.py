@@ -12,7 +12,6 @@ CHARACTER_UNLOCK_ITEM_ALIASES = {
     f"PC: {item_name.removeprefix('Playable Character: ')}": item_name
     for item_name in CHARACTER_UNLOCK_ITEM_NAMES
 }
-CHARACTER_MOVEMENT_ITEM_NAMES = frozenset({"Ability: Doubleflight", "Ability: Air Slide"})
 CHARACTER_UNLOCK_LOCATION_ID_BASE = 0x4B4D3600
 DATA_BATTLE_COMPLETION_SOURCE_KEYS = tuple(("Event", f"EVENT_DATAB_{index:03}") for index in range(1, 14))
 ROXAS_REQUIRED_KEYBLADES = ("Oblivion", "Oathkeeper")
