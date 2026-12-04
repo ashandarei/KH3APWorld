@@ -18,7 +18,6 @@ from ..bridge_support.models import (
     ReconciliationDecision,
     ReconciliationOutcome,
     parse_game_state_payload,
-    serialize_game_state_payload,
 )
 from ..bridge_support.paths import (
     BRIDGE_NOTIFICATIONS_FILE,
@@ -282,8 +281,8 @@ class TestBridgeFoundations(unittest.TestCase):
             "last_newly_reported_at_utc": "2026-07-09T12:00:00+00:00",
         }
 
-        self.assertEqual(serialize_game_state_payload(parse_game_state_payload(legacy)), legacy)
-        self.assertEqual(serialize_game_state_payload(parse_game_state_payload(current)), current)
+        self.assertEqual(parse_game_state_payload(legacy), legacy)
+        self.assertEqual(parse_game_state_payload(current), current)
 
     def test_payload_parsers_reject_invalid_boundary_data(self) -> None:
         invalid_payloads = (

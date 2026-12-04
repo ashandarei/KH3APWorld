@@ -102,19 +102,6 @@ def validate_location_dependency_cycles(
         visit(source_key)
 
 
-def unknown_location_dependency_source_keys(
-    dependencies: dict[SourceKey, LocationDependency],
-    valid_source_keys: Iterable[SourceKey],
-) -> set[SourceKey]:
-    valid = set(valid_source_keys)
-    referenced = set(dependencies)
-    referenced.update(
-        source_key
-        for dependency in dependencies.values()
-        for source_key in dependency.source_keys
-    )
-    return referenced.difference(valid)
-
 MAGIC_UNLOCK_ITEM = "Unlock: Magic"
 LINKS_UNLOCK_ITEM = "Unlock: Links"
 
@@ -392,39 +379,3 @@ def compile_logic_rules(rules: Iterable[LogicRule]) -> dict[SourceKey, Requireme
             requirements[source_key] = routes
 
     return requirements
-
-
-def requirement_item_names(requirement_maps: Iterable[dict[SourceKey, RequirementAlternatives]]) -> frozenset[str]:
-    return frozenset(
-        item_name
-        for requirement_map in requirement_maps
-        for routes in requirement_map.values()
-        for route in routes
-        for requirement in route
-        for item_name in requirement_clause_item_names(requirement)
-    )
-
-
-def unknown_requirement_item_names(
-    requirement_maps: Iterable[dict[SourceKey, RequirementAlternatives]],
-    valid_item_names: Iterable[str],
-) -> set[str]:
-    valid = set(valid_item_names)
-    return {
-        item_name
-        for item_name in requirement_item_names(requirement_maps)
-        if item_name not in valid
-    }
-
-
-def unknown_requirement_source_keys(
-    requirement_maps: Iterable[dict[SourceKey, RequirementAlternatives]],
-    valid_source_keys: Iterable[SourceKey],
-) -> set[SourceKey]:
-    valid = set(valid_source_keys)
-    return {
-        source_key
-        for requirement_map in requirement_maps
-        for source_key in requirement_map
-        if source_key not in valid
-    }

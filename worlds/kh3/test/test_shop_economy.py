@@ -11,7 +11,6 @@ from worlds.kh1 import KH1World
 
 from .. import KH3World
 from ..Data import (
-    BAD_STATUS_TRAP_ITEM_NAMES,
     LARGE_MUNNY_POUCH_ITEM_NAME,
     LARGE_MUNNY_POUCH_MUNNY_AMOUNT,
     MUNNY_POUCH_ITEM_NAME,
@@ -202,7 +201,7 @@ class TestMoogleShopClassificationPrices(KH3TestBase):
             "Potion",
             "Ability: Thunder Boost",
             "Proof of Promises",
-            BAD_STATUS_TRAP_ITEM_NAMES[0],
+            "Sneeze Trap",
         )
         shop_locations = sorted(
             (

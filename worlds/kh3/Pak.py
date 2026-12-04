@@ -130,7 +130,6 @@ class PakReader:
                 raise PakError("Encrypted pak indexes are unsupported")
             if index_size > MAX_INDEX_SIZE or offset + index_size != size - FOOTER.size:
                 raise PakError("Invalid pak index bounds")
-            self.index_offset = offset
             stream.seek(offset)
             index_data = _read(stream, index_size)
         if hashlib.sha1(index_data).digest() != digest:

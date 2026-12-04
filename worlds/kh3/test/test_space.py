@@ -33,7 +33,6 @@ from ..Space import (
     SPACE_PARTS,
     SPACE_TOKENS,
     ZONE_UNLOCK_BLUEPRINTS,
-    completed_space_keys,
 )
 from . import KH3TestBase
 
@@ -82,14 +81,18 @@ class TestSpaceProtocol(TestCase):
                 self.assertEqual(classify_item(name), ItemClassification.filler)
 
     def test_boss_clear_and_commendation_are_the_same_three_checks(self):
-        expected = {f'GummiSpace:gm_02_Battle_17_{i}' for i in (1, 2, 3)}
-        self.assertEqual(set(completed_space_keys(missions=[13, 13])), expected)
-        self.assertEqual(set(completed_space_keys(missions=[13], battles=['gm_02_Battle_17'])), expected)
-        self.assertEqual(completed_space_keys(battles=['gm_01_Battle_01']), ['GummiSpace:gm_01_Battle_01_1'])
-        self.assertEqual(completed_space_keys(spheres=[0, 0]), ['GummiSpace:sphere_00'])
+        boss_checks = [row for row in SPACE_LOCATIONS if row.get("boss_mission") == 13]
+        battle_checks = [row for row in SPACE_LOCATIONS if row.get("battle_id") == "gm_02_Battle_17"]
+        self.assertEqual(boss_checks, battle_checks)
+        self.assertCountEqual([row["source_id"] for row in boss_checks],
+                              [f"gm_02_Battle_17_{i}" for i in (1, 2, 3)])
+        self.assertFalse(any(row.get("mission_id") == 13 for row in SPACE_LOCATIONS))
+        self.assertEqual([row["source_id"] for row in SPACE_LOCATIONS if row.get("battle_id") == "gm_01_Battle_01"],
+                         ["gm_01_Battle_01_1"])
+        self.assertEqual([row["source_id"] for row in SPACE_LOCATIONS if row.get("sphere_id") == 0], ["sphere_00"])
 
     def test_exploration_missions_are_retired_without_shifting_other_ids(self):
-        self.assertEqual(completed_space_keys(missions=range(1, 7)), [])
+        self.assertFalse(any(row.get("mission_id") in range(1, 7) for row in SPACE_LOCATIONS))
         for name in ('Traveler', 'Master Traveler', 'Ultimate Traveler',
                      'World Seeker', 'Master World Seeker', 'Ultimate World Seeker'):
             self.assertNotIn('Space - ' + name, location_name_to_id)

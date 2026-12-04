@@ -82,6 +82,10 @@ def test_export_cli_checks_content_and_preserves_matching_output(tmp_path):
     payload = json.loads(original)
     assert set(payload) == {"schema", "catalog", "chests", "chest_journal", "randomization", "limits", "ui"}
     assert payload["schema"] == "kh3ap.runtime_inputs.v2"
+    assert {
+        "tokens": ["ETresVictoryBonusKind::HP_UP10", "ETresVictoryBonusKind::MELEM_CURE"],
+        "source_id": "Vbonus_040",
+    } in payload["catalog"]["vbonus_bundles"]
     assert payload["chest_journal"]
     assert all(set(row) == {"id", "name", "world", "description", "requires_map_source"}
                for row in payload["chest_journal"])

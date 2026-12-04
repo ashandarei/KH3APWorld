@@ -79,7 +79,6 @@ from ..client_support.replay_slot_presentation import (
 )
 from ..client_support.run_manager import KH3RunConnectionProfile
 from ..client_support.runtime_artifact_service import (
-    ArtifactStatusInput,
     ProbeConfigPathInput,
     ProbeConfigurationInput,
     RuntimeArtifactActionKind,
@@ -330,22 +329,8 @@ class TestClientTransportService(unittest.TestCase):
 
 
 class TestRuntimeArtifactService(unittest.TestCase):
-    def test_artifact_and_probe_plans_are_typed_immutable_and_preserve_precedence(self) -> None:
+    def test_probe_plans_preserve_config_path_precedence(self) -> None:
         service = RuntimeArtifactService()
-        summary = service.summarize_artifacts(ArtifactStatusInput(
-            goa_status={"status": "current"},
-            goa_present=True,
-            seed_pak_present=False,
-            runtime_status={"probe_config_installed": True},
-        ))
-
-        self.assertTrue(summary.goa_present)
-        self.assertTrue(summary.goa_current)
-        self.assertTrue(summary.runtime_artifacts_present)
-        self.assertTrue(summary.install_artifacts_present)
-        with self.assertRaises(FrozenInstanceError):
-            summary.goa_present = False
-
         explicit = Path.cwd() / "explicit" / "config.lua"
         discovered = Path.cwd() / "discovered" / "config.lua"
         self.assertEqual(
@@ -427,11 +412,6 @@ class TestRuntimeArtifactService(unittest.TestCase):
             mods_dir = root / "mods"
             bridge_dir.mkdir()
             mods_dir.mkdir()
-            goa_path = mods_dir / "pakchunk99-GardenOfAssemblageRandomizer_99_P.pak"
-            seed_path = mods_dir / "pakchunk9-Player-randomizer-AP_12345678901234567890-1_99_P.pak"
-            goa_path.write_bytes(b"goa")
-            seed_path.write_bytes(b"seed")
-
             ctx = KH3Context.__new__(KH3Context)
             ctx.kh3_dir = root
             ctx.kh3_mods_dir = mods_dir
@@ -449,8 +429,6 @@ class TestRuntimeArtifactService(unittest.TestCase):
                 ctx.configure_probe_for_current_bridge()
             write_config.assert_called_once_with(ctx.probe_config_path, bridge_dir)
             service.plan_probe_configuration.assert_called_once()
-
-            self.assertTrue(ctx.has_goa_mod())
 
             effects: list[str] = []
             ctx.disable_steam_cloud_during_patch_game = lambda: effects.append("cloud") or True

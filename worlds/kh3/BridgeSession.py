@@ -68,14 +68,10 @@ class KH3BridgeSession:
             self.store,
             clock=clock,
         )
-        self.defer_initialization = defer_initialization
         self._initialized = False
         self._initializing = False
         self._slot_data: dict[str, Any] | None = None
         self._location_index = None
-        self._location_by_key: dict[str, dict[str, Any]] = {}
-        self._location_by_name: dict[str, dict[str, Any]] = {}
-        self._location_by_source: dict[tuple[str, str], dict[str, Any]] = {}
         self._runtime_grant_profile_signatures: set[str] = set()
         self._runtime_grant_profile_seq = 0
         if not defer_initialization:
@@ -106,9 +102,6 @@ class KH3BridgeSession:
             self._slot_data = self._core.slot_data
             self._location_index = self._core.locations
             assert self._location_index is not None
-            self._location_by_key = self._location_index.by_key
-            self._location_by_name = self._location_index.by_name
-            self._location_by_source = self._location_index.by_source
             self._initialized = True
         except Exception:
             self._initialized = False
@@ -256,17 +249,6 @@ class KH3BridgeSession:
 
     def queue_deathlink_game_over(self, data: dict[str, Any], *, manual: bool = False) -> dict[str, Any]:
         return self._deathlink.queue(data, manual=manual)
-
-    def deathlink_game_over_transition_status(self) -> dict[str, Any]:
-        """Readonly native request/recovery status; gameplay fencing lives in the DLL."""
-        state = self._deathlink.native_state() or {}
-        return {
-            "active": state.get("active") is True,
-            "awaiting_apply": state.get("awaiting_apply") is True,
-            "recovery_pending": state.get("recovery_pending") is True,
-            "reason": state.get("reason", "no_deathlink_game_over_transition"),
-            "state": state or None,
-        }
 
     def load_bridge_runtime_status(self) -> dict[str, Any] | None:
         payload = load_optional_json_file(self.bridge_dir / "bridge_runtime_status.json")

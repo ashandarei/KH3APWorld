@@ -35,7 +35,6 @@ from ..Data import (
     THE_CARIBBEAN_PORTAL_LOGIC_REQUIREMENTS,
     TIER_ONE_PORTAL_KEYBLADE_ITEM_NAMES,
     VICTORY_BONUS_LOGIC_REQUIREMENTS,
-    WORLD_DIFFICULTY_TIER_BY_REGION,
     WORLD_DIFFICULTY_TIERS,
     build_item_name_to_id,
     filter_locations_for_options,
@@ -64,16 +63,18 @@ from ..Logic import (
     parse_requirement_summary,
     require_all_locations,
     require_any_location,
-    unknown_location_dependency_source_keys,
-    unknown_requirement_item_names,
-    unknown_requirement_source_keys,
+    requirement_clause_item_names,
     validate_location_dependency_cycles,
 )
-from ..LogicData import ALL_LOGIC_RULES, LINK_HEARTBINDER_ITEM_NAMES
+from ..LogicData import LINK_HEARTBINDER_ITEM_NAMES
 from ..Options import KH3LocationPoolMode
 from ..Regions import HUB_REGION_NAME, KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME
 from . import KH3TestBase
 from .test_helpers import KH3WorldIntegrityMixin
+
+HIGHER_TIER_REGIONS = frozenset(
+    region for tier, regions in WORLD_DIFFICULTY_TIERS.items() if tier > 1 for region in regions
+)
 
 
 class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
@@ -373,19 +374,21 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
             "events": EVENT_LOGIC_REQUIREMENTS,
         }
 
-        self.assertTrue(ALL_LOGIC_RULES)
-        self.assertEqual(
-            unknown_requirement_source_keys(requirement_maps.values(), valid_source_keys),
-            set(),
-        )
-        self.assertEqual(
-            unknown_requirement_item_names(requirement_maps.values(), build_item_name_to_id(data)),
-            set(),
-        )
-        self.assertEqual(
-            unknown_location_dependency_source_keys(LOCATION_LOGIC_DEPENDENCIES, valid_source_keys),
-            set(),
-        )
+        valid_items = set(build_item_name_to_id(data))
+        for group, requirements in requirement_maps.items():
+            with self.subTest(group=group):
+                self.assertTrue(requirements)
+                self.assertEqual(requirements.keys() - valid_source_keys, set())
+                required_items = {
+                    item for routes in requirements.values() for route in routes
+                    for clause in route for item in requirement_clause_item_names(clause)
+                }
+                self.assertEqual(required_items - valid_items, set())
+
+        self.assertEqual(LOCATION_LOGIC_DEPENDENCIES.keys() - valid_source_keys, set())
+        for source, dependency in LOCATION_LOGIC_DEPENDENCIES.items():
+            with self.subTest(source=source):
+                self.assertEqual(set(dependency.source_keys) - valid_source_keys, set())
 
     def test_location_dependency_helpers_reject_invalid_and_circular_rules(self) -> None:
         first = ("TreasureMI", "MI_SBOX_014")
@@ -732,7 +735,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
 
                 self.assertFalse(region.can_reach(state))
                 state.collect(self.world.create_item(keyblade_name))
-                if WORLD_DIFFICULTY_TIER_BY_REGION.get(region_name, 1) > 1:
+                if region_name in HIGHER_TIER_REGIONS:
                     for tier_one_keyblade in sorted(TIER_ONE_PORTAL_KEYBLADE_ITEM_NAMES)[
                         :HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT
                     ]:
@@ -781,7 +784,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
                     continue
 
                 region = self.multiworld.get_region(region_name, self.player)
-                self.assertGreater(WORLD_DIFFICULTY_TIER_BY_REGION[region_name], 1)
+                self.assertIn(region_name, HIGHER_TIER_REGIONS)
 
                 own_only = self._state_without_precollected_items()
                 own_only.collect(self.world.create_item(own_keyblade))
@@ -848,7 +851,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
                 for region_name, portal_keyblade_name in PORTAL_KEYBLADE_REGION_LOCKS.items()
                 if portal_keyblade_name == keyblade_name
             )
-            self.assertEqual(WORLD_DIFFICULTY_TIER_BY_REGION[region_name], 1)
+            self.assertIn(region_name, WORLD_DIFFICULTY_TIERS[1])
 
         self.assertNotIn("Shooting Star", STARTING_PORTAL_KEYBLADE_ITEM_NAMES)
         self.assertNotIn("Wheel of Fate", STARTING_PORTAL_KEYBLADE_ITEM_NAMES)

@@ -16,7 +16,7 @@ from ..Data import (
     normalize_locations,
     resolve_item_runtime_token,
     resolve_runtime_token_display_name,
-    uses_minigame_rank_junk,
+    minigame_junk_rank_setting,
 )
 from ..export_ap_kh3_randomized_options import (
     build_item_name_to_token,
@@ -124,7 +124,7 @@ class TestMinigameRewards(KH3TestBase):
 
     def test_missing_rank_caps_keep_legacy_behavior(self):
         for row in load_extracted_data()["locations"]:
-            self.assertFalse(uses_minigame_rank_junk(row, SimpleNamespace()))
+            self.assertIsNone(minigame_junk_rank_setting(row, SimpleNamespace()))
 
     def test_junk_minigame_pools_restrict_every_rank(self):
         self.options = {option: "B" for option in MINIGAME_RANK_OPTIONS}

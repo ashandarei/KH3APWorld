@@ -4,7 +4,6 @@ from collections import Counter
 
 from ..ColiseumLogic import COLISEUM_CUP_REQUIRED_WORLDS, COLISEUM_POSTGAME_CUP_IDS
 from ..Data import (
-    OLYMPUS_COLISEUM_CUP_IDS,
     OLYMPUS_COLISEUM_CUP_NAMES_BY_ID,
     OLYMPUS_COLISEUM_CUP_SOURCE_TABLE,
     PORTAL_KEYBLADE_REGION_LOCKS,
@@ -66,7 +65,7 @@ class TestOlympusColiseumChecks(KH3WorldIntegrityMixin, KH3TestBase):
     def test_every_cup_requires_both_worlds_in_its_native_gate(self):
         self.options = {"olympus_coliseum_pool": 2}
         self.world_setup(seed=202)
-        self.assertEqual(set(COLISEUM_CUP_REQUIRED_WORLDS), set(OLYMPUS_COLISEUM_CUP_IDS))
+        self.assertEqual(set(COLISEUM_CUP_REQUIRED_WORLDS), set(OLYMPUS_COLISEUM_CUP_NAMES_BY_ID))
         for cup_id, required_worlds in COLISEUM_CUP_REQUIRED_WORLDS.items():
             cup = self.get_location_by_source(OLYMPUS_COLISEUM_CUP_SOURCE_TABLE, cup_id)
             self.assertTrue(cup.can_reach(self.multiworld.get_all_state(False)))
@@ -79,7 +78,7 @@ class TestOlympusColiseumChecks(KH3WorldIntegrityMixin, KH3TestBase):
             self.options = {"olympus_coliseum_pool": 2, "heart_piece_count": goal}
             self.world_setup(seed=203)
             state = self._state_excluding(*goal_required_item_counts(goal))
-            for cup_id in OLYMPUS_COLISEUM_CUP_IDS:
+            for cup_id in OLYMPUS_COLISEUM_CUP_NAMES_BY_ID:
                 with self.subTest(goal=goal, cup=cup_id):
                     cup = self.get_location_by_source(OLYMPUS_COLISEUM_CUP_SOURCE_TABLE, cup_id)
                     self.assertEqual(cup.can_reach(state), cup_id not in COLISEUM_POSTGAME_CUP_IDS)
@@ -119,7 +118,7 @@ class TestOlympusColiseumChecks(KH3WorldIntegrityMixin, KH3TestBase):
         self.world_setup(seed=102)
 
         locations = _olympus_coliseum_locations(self.world)
-        self.assertEqual(len(locations), len(OLYMPUS_COLISEUM_CUP_IDS))
+        self.assertEqual(len(locations), len(OLYMPUS_COLISEUM_CUP_NAMES_BY_ID))
         location = self.multiworld.get_location(locations[0]["name"], self.player)
         self.assertTrue(location.item_rule(self.world.create_item("Proof of Promises")))
         self.assertEqual(self.world.build_runtime_slot_data()["olympus_coliseum_pool"], 2)
@@ -152,10 +151,10 @@ class TestOlympusColiseumChecks(KH3WorldIntegrityMixin, KH3TestBase):
         self.world_setup(seed=103)
 
         locations = _olympus_coliseum_locations(self.world)
-        self.assertEqual(len(locations), len(OLYMPUS_COLISEUM_CUP_IDS))
+        self.assertEqual(len(locations), len(OLYMPUS_COLISEUM_CUP_NAMES_BY_ID))
         self.assertEqual(
             {location["source_id"] for location in locations},
-            set(OLYMPUS_COLISEUM_CUP_IDS),
+            set(OLYMPUS_COLISEUM_CUP_NAMES_BY_ID),
         )
         self.assertEqual(
             {location["name"] for location in locations},
@@ -172,7 +171,7 @@ class TestOlympusColiseumChecks(KH3WorldIntegrityMixin, KH3TestBase):
             for location in slot_data["bridge"]["locations"]
             if location.get("source_table") == OLYMPUS_COLISEUM_CUP_SOURCE_TABLE
         ]
-        self.assertEqual(len(bridge_checks), len(OLYMPUS_COLISEUM_CUP_IDS))
+        self.assertEqual(len(bridge_checks), len(OLYMPUS_COLISEUM_CUP_NAMES_BY_ID))
         self.assertTrue(all(location["bridge_delivery_required"] for location in bridge_checks))
         location = self.multiworld.get_location(locations[0]["name"], self.player)
         self.assertTrue(location.filler_only)

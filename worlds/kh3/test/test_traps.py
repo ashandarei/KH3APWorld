@@ -5,7 +5,6 @@ from unittest import TestCase
 from BaseClasses import ItemClassification
 
 from ..Data import (
-    BAD_STATUS_TRAP_ITEM_NAMES,
     TRAP_ITEM_NAMES,
     KING_MICKEY_TRAP_ITEM_NAME,
     BETRAYAL_TRAP_ITEM_NAME,
@@ -56,7 +55,7 @@ class TestKH3TrapItems(TestCase):
             "Treasure:TEST", "treasure", BETRAYAL_TRAP_RUNTIME_TOKEN, persistent_chests=False))
 
     def test_supported_bad_status_traps(self) -> None:
-        self.assertEqual(set(BAD_STATUS_TRAP_ITEM_NAMES), {"Sneeze Trap", "Burn Trap", "Stun Trap"})
+        self.assertEqual(set(BAD_STATUS_TRAP_RUNTIME_TOKEN_BY_ITEM_NAME), {"Sneeze Trap", "Burn Trap", "Stun Trap"})
         self.assertEqual(
             set(BAD_STATUS_TRAP_RUNTIME_TOKEN_BY_ITEM_NAME.values()),
             {

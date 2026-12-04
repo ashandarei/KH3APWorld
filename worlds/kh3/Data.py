@@ -181,7 +181,6 @@ BAD_STATUS_TRAP_RUNTIME_TOKEN_BY_ITEM_NAME = {
     "Burn Trap": "ETresBadStatusType::TRES_BADSTAT_BURN",
     "Stun Trap": "ETresBadStatusType::TRES_BADSTAT_STUN",
 }
-BAD_STATUS_TRAP_ITEM_NAMES = tuple(BAD_STATUS_TRAP_RUNTIME_TOKEN_BY_ITEM_NAME)
 BAD_STATUS_TRAP_RUNTIME_TOKENS = frozenset(BAD_STATUS_TRAP_RUNTIME_TOKEN_BY_ITEM_NAME.values())
 BETRAYAL_TRAP_ITEM_NAME = "Betrayal Trap"
 BETRAYAL_TRAP_RUNTIME_TOKEN = "KH3AP_TRAP::BETRAYAL"
@@ -260,12 +259,6 @@ WORLD_DIFFICULTY_TIERS = {
     4: frozenset({
         "Unreality",
     }),
-}
-
-WORLD_DIFFICULTY_TIER_BY_REGION = {
-    region_name: tier
-    for tier, region_names in WORLD_DIFFICULTY_TIERS.items()
-    for region_name in region_names
 }
 
 TIER_ONE_PORTAL_KEYBLADE_ITEM_NAMES = frozenset(
@@ -383,7 +376,6 @@ CLASSIC_KINGDOM_GAME_NAMES_BY_ID = {
     "LSIGAME22": "CK: Backyard Sports",
     "LSIGAME23": "CK: Mickey Steps Out",
 }
-CLASSIC_KINGDOM_GAME_IDS = tuple(CLASSIC_KINGDOM_GAME_NAMES_BY_ID)
 CLASSIC_KINGDOM_BUILT_IN_GAME_IDS = (
     "LSIGAME02",
     "LSIGAME03",
@@ -441,7 +433,6 @@ OLYMPUS_COLISEUM_CUP_NAMES_BY_ID = {
     "series_bbs/cup_ventus": "BBS - Ventus Cup",
     "series_bbs/cup_aqua": "BBS - Aqua Cup",
 }
-OLYMPUS_COLISEUM_CUP_IDS = tuple(OLYMPUS_COLISEUM_CUP_NAMES_BY_ID)
 
 
 def add_configurable_lucky_emblem_milestones(data: dict) -> dict:
@@ -1146,13 +1137,6 @@ def _build_vbonus_bundle_lookup() -> dict[tuple[str, ...], str]:
     return bundle_to_source
 
 
-def resolve_vbonus_source_id_for_tokens(runtime_tokens: Iterable[str]) -> str | None:
-    bundle = _normalize_runtime_token_list(runtime_tokens)
-    if not bundle:
-        return None
-    return _build_vbonus_bundle_lookup().get(bundle)
-
-
 LIVE_BONUS_STAT_RUNTIME_TOKENS = frozenset({
     "ETresVictoryBonusKind::HP_UP5",
     "ETresVictoryBonusKind::HP_UP10",
@@ -1453,10 +1437,6 @@ def junk_pool_setting(location: dict, options) -> str | None:
         if option_name and _is_replace_location_pool_option(options, option_name):
             return option_name
     return None
-
-
-def uses_minigame_rank_junk(location: dict, options) -> bool:
-    return minigame_junk_rank_setting(location, options) is not None
 
 
 def minigame_junk_rank_setting(location: dict, options) -> str | None:

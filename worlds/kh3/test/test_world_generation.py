@@ -74,7 +74,6 @@ from ..Data import (
     normalize_locations,
     resolve_item_display_name,
     resolve_item_runtime_token,
-    resolve_vbonus_source_id_for_tokens,
 )
 from ..export_ap_kh3_randomized_options import (
     ALWAYS_ON_EVENT_IDS,
@@ -1572,18 +1571,6 @@ battle_level_mode: "{battle}"
                 self.assertEqual(resolve_item_display_name(raw_name), display_name)
                 self.assertEqual(resolve_item_runtime_token(raw_name), runtime_token)
         self.assertEqual(resolve_item_runtime_token("Proof of Promises"), "KEY_ITEM15")
-        self.assertEqual(
-            resolve_vbonus_source_id_for_tokens([
-                "ETresVictoryBonusKind::MELEM_CURE",
-                "ETresVictoryBonusKind::HP_UP10",
-            ]),
-            "Vbonus_040",
-        )
-
-
-
-
-
 
     def test_progressive_keyblade_groups_match_native_weapon_rows(self) -> None:
         first_row_by_keyblade = dict(KEYBLADE_ENHANCEMENT_GROUPS)

@@ -59,10 +59,6 @@ def enemy_rules(root):
     return rules
 
 
-def compatible_category(source, candidate):
-    return source == candidate or source == "flying" and candidate == "ground"
-
-
 def endgame(name):
     return any(part in name for part in ("Replica Xehanort", "Armored Xehanort", "Master Xehanort "))
 

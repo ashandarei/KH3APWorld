@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from .Data import (
     PORTAL_KEYBLADE_ITEM_NAMES,
-    PORTAL_KEYBLADE_REGION_LOCKS,
     RANDOMIZED_KEYBLADE_ITEM_NAMES,
     WORLD_LOCATION_POOL_OPTIONS,
     chest_source_key,
@@ -17,13 +16,6 @@ from .Options import KH3LocationPoolMode, PortalUnlocks, resolve_portal_unlocks
 KEYBLADE_CHEST_FIELDS = (
     "keyblade_chest_keyblade", "keyblade_chest_token", "keyblade_chest_native",
 )
-
-
-def native_chest_keyblade(row: dict) -> str | None:
-    world = row.get("world")
-    if world == "The Final World":
-        world = "Keyblade Graveyard"
-    return PORTAL_KEYBLADE_REGION_LOCKS.get(world)
 
 
 def assign_keyblade_chests(rng, locations: list[dict], options, slot_data: dict | None = None,

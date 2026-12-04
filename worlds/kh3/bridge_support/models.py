@@ -118,8 +118,3 @@ def parse_game_state_payload(payload: Any, source_description: str = "game_state
     if "last_newly_reported_at_utc" in parsed and reported_at is not None and not isinstance(reported_at, str):
         raise PayloadValidationError(f"{source_description}.last_newly_reported_at_utc must be a string or null.")
     return cast(GameStatePayload, parsed)
-
-
-def serialize_game_state_payload(payload: GameStatePayload) -> dict[str, Any]:
-    """Return an ordinary JSON-ready dictionary without changing its shape."""
-    return dict(payload)

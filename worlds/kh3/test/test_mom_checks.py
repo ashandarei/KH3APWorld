@@ -12,7 +12,7 @@ from ..Bridge import build_bridge_slot_data
 from ..Data import local_seeded_reward_requires_bridge_delivery
 from ..export_ap_kh3_randomized_options import ALWAYS_ON_EVENT_IDS, export_randomized_options_from_bridge_data
 from ..Locations import location_name_to_id
-from ..MelodyOfMemory import MOM_LOCATION_ID_BASE, MOM_SONGS, select_song_locations, song_location_name
+from ..MelodyOfMemory import MOM_LOCATION_ID_BASE, MOM_SONGS, select_music_chests, song_location_name
 from . import KH3TestBase
 from .test_universal_tracker import TestKH3UniversalTracker
 
@@ -26,7 +26,7 @@ class TestMoMCatalog(unittest.TestCase):
                 key: {"RandomizedItem": "ITEM_POTION\0"} for key in ALWAYS_ON_EVENT_IDS
             }}))
             extracted.write_text(json.dumps({"items": [{"name": "Potion", "id": "ITEM_POTION"}], "locations": []}))
-            rows = build_bridge_slot_data(select_song_locations(random.Random(1), 1, 0), 7)["locations"]
+            rows = build_bridge_slot_data(select_music_chests(random.Random(1), [], 1, 0, 0), 7)["locations"]
             rows[0].update(assigned_item_game="Kingdom Hearts III", assigned_item_name="Potion",
                            assigned_item_player=1, assigned_item_player_name="KH3")
             result = export_randomized_options_from_bridge_data(
@@ -46,22 +46,22 @@ class TestMoMCatalog(unittest.TestCase):
             self.assertEqual(MOM_LOCATION_ID_BASE + song["song_id"], location_name_to_id[song_location_name(song)])
 
     def test_seeded_selection_and_disabled_rng_stability(self):
-        a = select_song_locations(random.Random(10), 5, 0)
-        self.assertEqual(a, select_song_locations(random.Random(10), 5, 0))
-        self.assertNotEqual(a, select_song_locations(random.Random(11), 5, 0))
+        a = select_music_chests(random.Random(10), [], 5, 0, 0)
+        self.assertEqual(a, select_music_chests(random.Random(10), [], 5, 0, 0))
+        self.assertNotEqual(a, select_music_chests(random.Random(11), [], 5, 0, 0))
         self.assertEqual(5, len({r["mom_song_id"] for r in a}))
         rng = random.Random(10)
         state = rng.getstate()
-        self.assertEqual([], select_song_locations(rng, 0, 0))
+        self.assertEqual([], select_music_chests(rng, [], 0, 0, 0))
         self.assertEqual(state, rng.getstate())
 
     def test_tracker_rejects_missing_or_duplicate_selection(self):
-        rows = select_song_locations(random.Random(1), 5, 0)
+        rows = select_music_chests(random.Random(1), [], 5, 0, 0)
         slot = {"bridge": build_bridge_slot_data(rows, 7)}
-        self.assertEqual(rows, select_song_locations(random.Random(99), 5, 0, slot))
+        self.assertEqual(rows, select_music_chests(random.Random(99), [], 5, 0, 0, slot))
         slot["bridge"]["locations"][1] = slot["bridge"]["locations"][0]
         with self.assertRaises(ValueError):
-            select_song_locations(random.Random(), 5, 0, slot)
+            select_music_chests(random.Random(), [], 5, 0, 0, slot)
 
 
 class TestMoMWorld(KH3TestBase):

@@ -127,7 +127,6 @@ from .client_support.run_manager import (
 from .client_support.run_pruning import RunPruneCallbacks, RunPruningService
 from .client_support.runtime_artifact_executor import RuntimeArtifactCallbacks, RuntimeArtifactExecutor
 from .client_support.runtime_artifact_service import (
-    ArtifactStatusInput,
     RuntimeArtifactPlan,
     RuntimeArtifactService,
 )
@@ -229,7 +228,6 @@ KH3_STEAM_CLOUD_CONFIRMATION_TEXT = steam_cloud_support.KH3_STEAM_CLOUD_CONFIRMA
 # Public facade used by the context mixins and supported test adapters.
 __all__ = [
     "ActiveRunSaves",
-    "ArtifactStatusInput",
     "AutoActivationCallbacks",
     "AutoActivationRequest",
     "BRIDGE_PROTOCOL_NAME",
