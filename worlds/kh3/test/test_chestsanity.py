@@ -9,7 +9,9 @@ from NetUtils import convert_to_base_types
 
 from ..Data import PORTAL_KEYBLADE_ITEM_NAMES, WORLD_LOCATION_POOL_OPTIONS, uses_junk_chests
 from ..KeybladeChests import KEYBLADE_CHEST_FIELDS, assign_keyblade_chests, native_chest_keyblade
+from ..LogicData import SHARED_SKEIN_CHESTS
 from ..MelodyOfMemory import select_music_chests
+from ..Options import KH3LocationPoolMode
 from . import KH3TestBase
 
 
@@ -72,6 +74,26 @@ class TestChestsanitySelection(TestCase):
                             for row in rows if "mom_song_id" in row))
         assign_keyblade_chests(random.Random(3), rows, options(kingdom_of_corona_pool=3))
         self.assertTrue(all(not any(f in row for f in KEYBLADE_CHEST_FIELDS) for row in rows))
+
+    def test_shared_skein_chests_follow_both_pools(self):
+        junk = KH3LocationPoolMode.option_junk
+        randomize = KH3LocationPoolMode.option_randomize
+        cases = ((junk, randomize, True), (randomize, junk, True), (randomize, randomize, True), (junk, junk, False))
+        for graveyard, remind, expect_locks in cases:
+            with self.subTest(graveyard=graveyard, remind=remind):
+                settings = options(keyblade_graveyard_pool=graveyard, remind_pool=remind)
+                rows = [
+                    {"type": "treasure", "world": "Keyblade Graveyard", "source_table": table, "source_id": source_id}
+                    for table, source_id in SHARED_SKEIN_CHESTS
+                ]
+                assign_keyblade_chests(random.Random(3), rows, settings)
+                for row in rows:
+                    self.assertEqual("keyblade_chest_keyblade" in row, expect_locks, row["source_id"])
+
+                select_music_chests(random.Random(4), rows, 0, 1, 0)
+                assign_keyblade_chests(random.Random(3), rows, settings)
+                for row in rows:
+                    self.assertEqual("keyblade_chest_keyblade" in row, expect_locks and "mom_song_id" not in row)
 
     def test_tracker_restores_exact_assignments_and_rejects_invalid_keys(self):
         rows = candidates()

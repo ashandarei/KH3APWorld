@@ -34,6 +34,7 @@ from .LogicData import (
 )
 from .LogicData import (
     LOCATION_LOGIC_DEPENDENCIES as LOCATION_LOGIC_DEPENDENCIES,
+    SHARED_SKEIN_CHESTS,
 )
 from .LogicData import (
     VICTORY_BONUS_LOGIC_REQUIREMENTS as VICTORY_BONUS_LOGIC_REQUIREMENTS,
@@ -767,6 +768,8 @@ WORLD_LOCATION_POOL_OPTIONS = {
     "Olympus Coliseum": "olympus_coliseum_pool",
 }
 
+SHARED_SKEIN_WORLDS = ("Keyblade Graveyard", "Re Mind")
+
 REWARD_LOCATION_POOL_OPTIONS = {
     "Lucky Emblems": "lucky_emblems_pool",
     "Data Battles": "data_battle_rewards_pool",
@@ -1424,6 +1427,19 @@ def uses_replace_location_pool(location: dict, options) -> bool:
     return junk_pool_setting(location, options) is not None
 
 
+def chest_source_key(location: dict) -> SourceKey:
+    """Use the physical chest's identity for its song bonus as well."""
+    if location.get("type") == "music_chest_bonus":
+        table, source_id = location["trigger_bridge_key"].split(":", 1)
+        return table, source_id
+    return location["source_table"], location["source_id"]
+
+
+def randomized_skein_worlds(options) -> tuple[str, ...]:
+    return tuple(world for world in SHARED_SKEIN_WORLDS
+                 if not _is_replace_location_pool_option(options, WORLD_LOCATION_POOL_OPTIONS[world]))
+
+
 def junk_pool_setting(location: dict, options) -> str | None:
     if uses_junk_chests(location, options):
         return JUNK_CHEST_OPTIONS[location["source_table"]]
@@ -1442,6 +1458,8 @@ def junk_pool_setting(location: dict, options) -> str | None:
     minigame_option = minigame_pool_option(location)
     if minigame_option:
         return minigame_option if _is_replace_location_pool_option(options, minigame_option) else None
+    if chest_source_key(location) in SHARED_SKEIN_CHESTS:
+        return None if randomized_skein_worlds(options) else "keyblade_graveyard_pool + remind_pool"
     world = str(location.get("world") or "")
     for option_name in (
         REWARD_LOCATION_POOL_OPTIONS.get(world),

@@ -8,10 +8,49 @@ from worlds.AutoWorld import call_all
 
 from .. import KH3World
 from ..Options import KH3LocationPoolMode
+from ..Regions import KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME
 from ..Rules import is_junk_item
 
 
 class TestJunkFill(TestCase):
+    def test_shared_skein_chest_routes_and_fill_follow_both_world_pools(self):
+        cases = (
+            # Graveyard pool, Re Mind pool, Ventus route, Kairi route, junk only
+            ("randomize", "junk", True, False, False),
+            ("junk", "randomize", False, True, False),
+            ("randomize", "randomize", True, True, False),
+            ("junk", "junk", True, True, True),
+        )
+        for graveyard, remind, via_ventus, via_kairi, junk_only in cases:
+            with self.subTest(graveyard=graveyard, remind=remind):
+                # This seed converts shared chests to music chests, so the same
+                # assertions exercise both the four chests and their song bonuses.
+                mw = setup_multiworld(KH3World, seed=2, options={
+                    "portal_unlocks": "party_members", "music_chest_vanilla_conversion": 120,
+                    "keyblade_graveyard_pool": graveyard, "remind_pool": remind,
+                })
+                create_item = mw.worlds[1].create_item
+                ventus = create_item("Party Member: Ventus")
+                kairi = create_item("Party Member: Kairi")
+                neither_portal = mw.get_all_state(perform_sweep=False)
+                neither_portal.remove(ventus)
+                neither_portal.remove(kairi)
+                checks = mw.get_region(KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME, 1).locations
+                self.assertGreater(len(checks), 4)
+                for check in checks:
+                    self.assertEqual(check.filler_only, junk_only, check.name)
+                    self.assertFalse(check.can_reach(neither_portal), check.name)
+                    for name in ("Potion", "Stun Trap"):
+                        self.assertTrue(check.can_fill(neither_portal, create_item(name), check_access=False))
+                    self.assertEqual(check.can_fill(neither_portal, create_item("Party Member: Buzz Lightyear"),
+                                                    check_access=False), not junk_only)
+                for portal, other_portal, reachable in ((ventus, kairi, via_ventus), (kairi, ventus, via_kairi)):
+                    state = neither_portal.copy()
+                    state.collect(portal, True)
+                    for check in checks:
+                        self.assertEqual(check.can_reach(state), reachable, check.name)
+                        self.assertEqual(check.can_fill(state, other_portal), reachable and not junk_only, check.name)
+
     def test_solo_start_needs_a_reachable_progression_check(self):
         options = dict.fromkeys((
             "olympus_pool", "arendelle_pool", "kingdom_of_corona_pool",

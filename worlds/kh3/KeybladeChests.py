@@ -7,9 +7,12 @@ from .Data import (
     PORTAL_KEYBLADE_REGION_LOCKS,
     RANDOMIZED_KEYBLADE_ITEM_NAMES,
     WORLD_LOCATION_POOL_OPTIONS,
+    chest_source_key,
+    randomized_skein_worlds,
     resolve_item_runtime_token,
 )
-from .Options import PortalUnlocks, resolve_portal_unlocks
+from .LogicData import SHARED_SKEIN_CHESTS
+from .Options import KH3LocationPoolMode, PortalUnlocks, resolve_portal_unlocks
 
 KEYBLADE_CHEST_FIELDS = (
     "keyblade_chest_keyblade", "keyblade_chest_token", "keyblade_chest_native",
@@ -31,10 +34,19 @@ def assign_keyblade_chests(rng, locations: list[dict], options, slot_data: dict 
     for row in locations:
         for field in KEYBLADE_CHEST_FIELDS:
             row.pop(field, None)
-        world_option = WORLD_LOCATION_POOL_OPTIONS.get(row.get("world"))
-        if (enabled and row.get("type") == "treasure" and "mom_song_id" not in row
-                and world_option and int(getattr(options, world_option).value) == 2):
-            candidates[(row["source_table"], row["source_id"])] = row
+        if not enabled or row.get("type") != "treasure" or "mom_song_id" in row:
+            continue
+        source_key = chest_source_key(row)
+        if source_key in SHARED_SKEIN_CHESTS:
+            randomized = bool(randomized_skein_worlds(options))
+        else:
+            world_option = WORLD_LOCATION_POOL_OPTIONS.get(row.get("world"))
+            randomized = (
+                world_option is not None
+                and int(getattr(options, world_option).value) == KH3LocationPoolMode.option_randomize
+            )
+        if randomized:
+            candidates[source_key] = row
     # Keep chest keys separate from the active world-door keys. In character
     # mode those same door Keyblades instead become the chest requirements.
     mode = options.portal_unlocks.value
