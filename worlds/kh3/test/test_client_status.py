@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, Mock, call, patch
 
 from CommonClient import CommonContext
 
@@ -41,7 +41,6 @@ from ..client_support.client_command_service import (
     BridgeCommandInput,
     ClientCommandAction,
     ClientCommandActionKind,
-    ClientCommandIdentity,
     ClientCommandKind,
     ClientCommandPlan,
     ClientCommandService,
@@ -469,8 +468,6 @@ class TestClientCommandService(unittest.TestCase):
             ap_connected=True,
         ))
 
-        self.assertEqual(plan.identity, ClientCommandIdentity(7))
-        self.assertEqual(plan.command, ClientCommandKind.SAY)
         self.assertEqual(
             [action.kind for action in plan.actions],
             [
@@ -483,17 +480,14 @@ class TestClientCommandService(unittest.TestCase):
         self.assertEqual(plan.actions[0].text, "hello world")
         self.assertEqual(plan.actions[1].text, "Sent KH3 AP command: %s")
         self.assertEqual(plan.actions[1].log_args, ("hello world",))
-        self.assertTrue(plan.acknowledged)
+        self.assertEqual(plan.actions[2].sequence, 7)
         with self.assertRaises(FrozenInstanceError):
-            plan.identity.sequence = 8  # type: ignore[misc]
+            plan.actions[2].sequence = 8  # type: ignore[misc]
 
         disconnected = service.load_bridge_command(BridgeCommandInput(6, ap_connected=False))
-        self.assertEqual(disconnected.identity, ClientCommandIdentity(7))
-        self.assertEqual(disconnected.command, ClientCommandKind.SAY)
         self.assertEqual(disconnected.actions, ())
 
         duplicate = service.load_bridge_command(BridgeCommandInput(7, ap_connected=True))
-        self.assertEqual(duplicate.identity, ClientCommandIdentity(7))
         self.assertEqual(duplicate.actions, ())
 
         invalid = ClientCommandService.plan_bridge_payload(
@@ -506,35 +500,25 @@ class TestClientCommandService(unittest.TestCase):
             {"seq": 8, "cmd": "future-command", "text": "unused"},
             BridgeCommandInput(7, ap_connected=True),
         )
-        self.assertIsNone(ignored.command)
         self.assertEqual(
             [action.kind for action in ignored.actions],
             [ClientCommandActionKind.ACKNOWLEDGE, ClientCommandActionKind.DELETE_COMMAND_FILE],
         )
 
+    def test_resync_command_rewrites_bridge_after_invalidating_cached_items(self) -> None:
+        ctx = Mock(bridge_dir=None)
+        command = KH3CommandProcessor(ctx)
+        command.output = Mock()
+        command("/resync")
+        ctx.invalidate_bridge_item_cache.assert_not_called()
+        ctx.write_bridge_files.assert_not_called()
+
+        ctx.bridge_dir = Path("bridge")
+        command("/resync")
+        self.assertEqual(ctx.method_calls, [call.invalidate_bridge_item_cache(), call.write_bridge_files()])
+        command.output.assert_called_with("KH3 bridge rewrite requested.")
+
     def test_facade_command_plans_preserve_dispatch_decisions_and_result_wording(self) -> None:
-        unavailable = ClientCommandService.plan_facade_command(
-            ClientCommandKind.RESYNC_BRIDGE_FILES,
-            FacadeCommandInput(bridge_initialized=False),
-        )
-        self.assertEqual(
-            unavailable.actions,
-            (ClientCommandAction(
-                ClientCommandActionKind.LOG_INFO,
-                text="KH3 bridge directory is not initialized yet.",
-            ),),
-        )
-
-        resync = ClientCommandService.plan_facade_command(
-            ClientCommandKind.RESYNC_BRIDGE_FILES,
-            FacadeCommandInput(bridge_initialized=True),
-        )
-        self.assertEqual(
-            [action.kind for action in resync.actions],
-            [ClientCommandActionKind.WRITE_BRIDGE_FILES, ClientCommandActionKind.LOG_INFO],
-        )
-        self.assertEqual(resync.actions[-1].text, "Rewrote KH3 bridge files.")
-
         blocked_install = ClientCommandService.plan_facade_command(
             ClientCommandKind.INSTALL_KH3_RUNTIME,
             FacadeCommandInput(game_running=True),
@@ -564,8 +548,6 @@ class TestClientCommandService(unittest.TestCase):
     def test_context_command_facade_delegates_planning_and_applies_actions_in_order(self) -> None:
         bridge_service = Mock(spec=ClientCommandService)
         bridge_service.load_bridge_command.return_value = ClientCommandPlan(
-            identity=ClientCommandIdentity(12),
-            command=ClientCommandKind.SAY,
             actions=(
                 ClientCommandAction(ClientCommandActionKind.SEND_SAY, text="status"),
                 ClientCommandAction(
@@ -1057,7 +1039,6 @@ class TestBridgeSyncService(unittest.TestCase):
             reset_payload = json.loads((bridge_dir / "game_state.json").read_text(encoding="utf-8"))
             self.assertEqual(result.location_key_to_id, {"Treasure:001": 10})
             self.assertEqual(result.locations_checked, {10})
-            self.assertTrue(result.has_unreported_observations)
             self.assertEqual(reset_payload["checked_locations"], ["Treasure:001"])
             self.assertTrue(reset_payload["goal_complete"])
             self.assertEqual(service.last_sequence, -1)
@@ -1082,7 +1063,7 @@ class TestBridgeSyncService(unittest.TestCase):
             (bridge_dir / "game_state.json").write_text(json.dumps(original_game_state), encoding="utf-8")
 
             service = self.build_service()
-            result = service.initialize(BridgeInitializationInput(
+            service.initialize(BridgeInitializationInput(
                 slot_data=slot_data,
                 bridge_root=bridge_root,
                 seed_name="seed",
@@ -1093,7 +1074,6 @@ class TestBridgeSyncService(unittest.TestCase):
                 finished_game=False,
             ))
 
-            self.assertTrue(result.reused_existing_state)
             self.assertEqual(
                 json.loads((bridge_dir / "game_state.json").read_text(encoding="utf-8")),
                 original_game_state,
@@ -1119,7 +1099,7 @@ class TestBridgeSyncService(unittest.TestCase):
             (bridge_dir / "game_state.json").write_text(json.dumps(original_game_state), encoding="utf-8")
 
             service = self.build_service()
-            result = service.initialize(BridgeInitializationInput(
+            service.initialize(BridgeInitializationInput(
                 slot_data=slot_data,
                 bridge_root=bridge_root,
                 seed_name="seed",
@@ -1130,7 +1110,6 @@ class TestBridgeSyncService(unittest.TestCase):
                 finished_game=False,
             ))
 
-            self.assertTrue(result.reused_existing_state)
             self.assertEqual(
                 json.loads((bridge_dir / "game_state.json").read_text(encoding="utf-8")),
                 original_game_state,
@@ -1159,11 +1138,9 @@ class TestBridgeSyncService(unittest.TestCase):
                 publish_bridge_files=lambda: publications.append(True),
             )
             source = GameStateSyncInput(bridge_dir, {"Treasure:001": 10}, True)
-            first = asyncio.run(service.synchronize_game_state(source))
-            second = asyncio.run(service.synchronize_game_state(source))
+            asyncio.run(service.synchronize_game_state(source))
+            asyncio.run(service.synchronize_game_state(source))
 
-            self.assertTrue(first.processed)
-            self.assertFalse(second.processed)
             self.assertEqual(recorded, {10})
             self.assertEqual(messages, [
                 [{"cmd": "LocationChecks", "locations": [10]}],
@@ -1248,11 +1225,9 @@ class TestBridgeSyncService(unittest.TestCase):
 
             with self.assertRaises(PermissionError):
                 asyncio.run(service.synchronize_game_state(source))
-            retry = asyncio.run(service.synchronize_game_state(source))
-            settled = asyncio.run(service.synchronize_game_state(source))
+            asyncio.run(service.synchronize_game_state(source))
+            asyncio.run(service.synchronize_game_state(source))
 
-            self.assertTrue(retry.processed)
-            self.assertFalse(settled.processed)
             self.assertEqual(publication_attempts, 2)
             self.assertEqual(messages, [[{"cmd": "LocationChecks", "locations": [10]}]])
             self.assertEqual(service.last_sequence, 4)
@@ -3940,8 +3915,6 @@ class TestKH3ClientStatus(unittest.TestCase):
         ctx.last_save_seed_status_warning = "old save warning"
         service = Mock(spec=SeedPolicyService)
         service.installed_pak_decision.return_value = InstalledPakDecision(
-            "85269139745991038903",
-            ("85269139745991038903",),
             "OK 85269139745991038903",
             True,
         )

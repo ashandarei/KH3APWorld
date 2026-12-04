@@ -204,7 +204,6 @@ class ClientRuntimeMixin:
                 mods=lambda: self.kh3_mods_dir,
                 saves=lambda: self.bridge_save_dir,
                 probe_directory=lambda: self.probe_config_path.parent,
-                write_bridge=self.write_bridge_files,
                 delete_sidecar=self._delete_bridge_file,
                 install_runtime=self._install_kh3_runtime_files,
                 invalidate_goa=lambda: self._get_client_status_presenter().invalidate_goa_status_cache(),

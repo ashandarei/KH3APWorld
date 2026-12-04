@@ -20,7 +20,6 @@ def commands(tmp_path):
         mods=Mock(return_value=tmp_path / "mods"),
         saves=Mock(return_value=tmp_path / "saves"),
         probe_directory=Mock(return_value=tmp_path / "probe"),
-        write_bridge=Mock(),
         delete_sidecar=Mock(),
         install_runtime=Mock(),
         invalidate_goa=Mock(),
@@ -63,10 +62,10 @@ def test_directory_commands_use_their_current_path_and_existing_open_policy(
 
 def test_launch_reads_the_root_after_prior_plan_effects(commands, monkeypatch):
     executor, callbacks = commands
-    callbacks.write_bridge.side_effect = lambda: setattr(callbacks.root, "return_value", Path("changed-egs-root"))
+    callbacks.install_runtime.side_effect = lambda: setattr(callbacks.root, "return_value", Path("changed-egs-root"))
     launch = Mock()
     monkeypatch.setattr(execution, "launch_kh3_game", launch)
-    executor.apply_plan(Plan(actions=(Action(Kind.WRITE_BRIDGE_FILES), Action(Kind.LAUNCH_KH3))))
+    executor.apply_plan(Plan(actions=(Action(Kind.INSTALL_KH3_RUNTIME), Action(Kind.LAUNCH_KH3))))
     launch.assert_called_once_with(Path("changed-egs-root"))
 
 
