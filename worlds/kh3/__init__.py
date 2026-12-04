@@ -890,7 +890,9 @@ class KH3World(World):
             starter = item_pool[index]
             state = starting_state.copy()
             state.collect(starter, True)
-            return any(loc.can_reach(state) and any(
+            # A check already open in the hub (such as 100 Acre Wood) says
+            # nothing about whether this portal opens a way forward.
+            return any(loc.can_reach(state) and not loc.can_reach(starting_state) and any(
                 name != starter.name and loc.item_rule(item) for name, item in next_portals.items()
             ) for loc in checks)
 
@@ -1217,10 +1219,10 @@ class KH3World(World):
 
     @classmethod
     def stage_fill_hook(cls, multiworld, progitempool, usefulitempool, filleritempool, fill_locations):
-        from .PreFill import validate_junk_capacity, validate_solo_start
+        from .PreFill import prepare_solo_progression_fill, validate_junk_capacity
 
         validate_junk_capacity(multiworld, fill_locations, len(filleritempool))
-        validate_solo_start(multiworld, fill_locations, progitempool)
+        prepare_solo_progression_fill(multiworld, fill_locations, progitempool)
 
     def build_seed_container_data(self) -> dict[str, Any]:
         slot_data, _ = self._seed_output_data()
