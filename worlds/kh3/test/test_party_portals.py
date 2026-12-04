@@ -227,7 +227,7 @@ class TestMixedPortals(KH3TestBase):
     def test_server_tracker_hints_and_chests_share_the_roll(self):
         from NetUtils import convert_to_base_types
         from ..SlotData import decode_slot_data
-        from .test_universal_tracker import TestKH3UniversalTracker
+        from .test_universal_tracker import build_yamlless_tracker_multiworld
 
         wire = convert_to_base_types(self.world.fill_slot_data())
         self.assertIs(type(wire["mixed_portal_unlocks"]), int)
@@ -241,9 +241,9 @@ class TestMixedPortals(KH3TestBase):
         chest_keys = {r["keyblade_chest_keyblade"] for r in slot["bridge"]["locations"] if "keyblade_chest_keyblade" in r}
         self.assertEqual(chest_keys, {"Classic Tone", "Grand Chef", "Hunny Spout"}
                          | PORTAL_KEYBLADE_ITEM_NAMES.difference(unlocks.values()))
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, slot).worlds[1]
+        tracker = build_yamlless_tracker_multiworld(slot).worlds[1]
         self.assertEqual(tracker.portal_unlock_items, unlocks)
         self.assertEqual(tracker.active_locations, self.world.active_locations)
         del unlocks["Olympus"]
         with self.assertRaisesRegex(ValueError, "mixed portal unlock"):
-            TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, slot)
+            build_yamlless_tracker_multiworld(slot)

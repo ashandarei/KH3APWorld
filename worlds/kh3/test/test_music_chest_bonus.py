@@ -25,7 +25,7 @@ from ..MelodyOfMemory import (
     select_music_chests,
 )
 from . import KH3TestBase
-from .test_universal_tracker import TestKH3UniversalTracker as TrackerTests
+from .test_universal_tracker import build_yamlless_tracker_multiworld
 
 
 def paired_slot_data() -> dict:
@@ -133,13 +133,13 @@ class TestMusicChestBonusWorld(KH3TestBase):
         self.assertEqual(len(slot["bridge"]["conditional_checks"]), len(bonuses) + len(self.world.extra_vbonus_locations) + sum(
             row["type"] == "character_unlock" and "trigger_bridge_key" in row
             for row in self.world.active_locations))
-        tracker = TrackerTests.build_yamlless_tracker_multiworld(self, convert_to_base_types(slot))
+        tracker = build_yamlless_tracker_multiworld(convert_to_base_types(slot))
         self.assertEqual(bonuses, [row for row in tracker.worlds[1].active_locations
                                   if row["type"] == "music_chest_bonus"])
         slot["bridge"]["locations"] = [row for row in slot["bridge"]["locations"]
                                         if row["ap_location_name"] != bonuses[0]["name"]]
         with self.assertRaisesRegex(ValueError, "bonus selection"):
-            TrackerTests.build_yamlless_tracker_multiworld(self, slot)
+            build_yamlless_tracker_multiworld(slot)
 
     def test_bonus_access_matches_parent_through_item_progression(self):
         pairs = [(self.multiworld.get_location(row["name"], self.player),
@@ -160,6 +160,6 @@ class TestMusicChestBonusWorld(KH3TestBase):
         self.world_setup(seed=42)
         self.assertFalse(any(row["type"] == "music_chest_bonus" for row in self.world.active_locations))
         slot = json.loads(json.dumps(self.world.build_runtime_slot_data()))
-        tracker = TrackerTests.build_yamlless_tracker_multiworld(self, slot)
+        tracker = build_yamlless_tracker_multiworld(slot)
         self.assertEqual(slot["music_chest_bonus_checks"], 1)
         self.assertFalse(any(row["type"] == "music_chest_bonus" for row in tracker.worlds[1].active_locations))

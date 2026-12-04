@@ -128,9 +128,9 @@ class TestChestsanityWorld(KH3TestBase):
                "the_caribbean_pool": "junk"}
 
     def test_tracker_reconstructs_wire_assignments_without_rerolling(self):
-        from .test_universal_tracker import TestKH3UniversalTracker
+        from .test_universal_tracker import build_yamlless_tracker_multiworld
         slot = convert_to_base_types(self.world.build_runtime_slot_data())
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, slot).worlds[1]
+        tracker = build_yamlless_tracker_multiworld(slot).worlds[1]
         self.assertEqual(self.world.active_locations, tracker.active_locations)
 
     def test_cross_world_requirement_is_enforced_and_keyblade_is_progression(self):
@@ -187,13 +187,13 @@ class TestChestsanityWorld(KH3TestBase):
 
         from ..bridge_support.files import atomic_write_json, load_optional_json_file
         from ..client_support.offline_bridge_service import OfflineBridgeInitializationInput
-        from .test_client_status import TestOfflineBridgeService
+        from .test_client_status import build_offline_bridge_service
         slot = self.world.build_runtime_slot_data()
         with TemporaryDirectory() as directory:
             root = Path(directory)
             pak = root / "seed.pak"
             pak.write_bytes(b"test pak")
-            service = TestOfflineBridgeService.build_service(
+            service = build_offline_bridge_service(
                 load_optional_json=load_optional_json_file, atomic_write_json=atomic_write_json,
             )
             source = OfflineBridgeInitializationInput(None, root, root, None, None, None, None)
@@ -236,9 +236,9 @@ class TestCharacterDoorChestsanity(KH3TestBase):
         self.assertTrue(location.can_reach(state))
 
     def test_tracker_reconstructs_character_door_chests(self):
-        from .test_universal_tracker import TestKH3UniversalTracker
+        from .test_universal_tracker import build_yamlless_tracker_multiworld
         slot = convert_to_base_types(self.world.build_runtime_slot_data())
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, slot).worlds[1]
+        tracker = build_yamlless_tracker_multiworld(slot).worlds[1]
         self.assertEqual(self.world.active_locations, tracker.active_locations)
 
 
@@ -276,11 +276,11 @@ class TestRoxasChestsanity(KH3TestBase):
                 self.assertTrue(location.can_reach(state))
 
     def test_runtime_and_tracker_preserve_roxas_option_and_melody_precedence(self):
-        from .test_universal_tracker import TestKH3UniversalTracker
+        from .test_universal_tracker import build_yamlless_tracker_multiworld
 
         slot = convert_to_base_types(self.world.build_runtime_slot_data())
         self.assertEqual(slot["roxas_chestsanity"], 1)
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, slot).worlds[1]
+        tracker = build_yamlless_tracker_multiworld(slot).worlds[1]
         self.assertEqual(tracker.options.roxas_chestsanity.value, 1)
         self.assertEqual(self.world.active_locations, tracker.active_locations)
         for row in self.world.active_locations:

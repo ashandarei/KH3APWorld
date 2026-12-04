@@ -11,7 +11,7 @@ from ..Bridge import build_bridge_slot_data
 from ..client_support.mom_challenges import MoMChallengeService
 from ..MelodyOfMemory import MOM_SONGS, select_music_chests
 from . import KH3TestBase
-from .test_universal_tracker import TestKH3UniversalTracker
+from .test_universal_tracker import build_yamlless_tracker_multiworld
 
 
 class TestMusicChestSelection(TestCase):
@@ -133,7 +133,7 @@ class TestMusicChestWorld(KH3TestBase):
         placed = next(row for row in slot["bridge"]["locations"] if row.get("music_chest_placement_version") == 1)
         self.assertIsInstance(placed["music_chest_position"], tuple)
         self.assertIsInstance(placed["music_chest_rotation"], tuple)
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, slot)
+        tracker = build_yamlless_tracker_multiworld(slot)
 
         def music_rows(world):
             return [row for row in world.active_locations if "mom_song_id" in row]
@@ -151,7 +151,7 @@ class TestMusicChestWorld(KH3TestBase):
 
     def test_tracker_restores_placements_and_rejects_changed_transform(self):
         slot = json.loads(json.dumps(self.world.build_runtime_slot_data()))
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, copy.deepcopy(slot))
+        tracker = build_yamlless_tracker_multiworld(copy.deepcopy(slot))
 
         def select(world):
             return [r for r in world.active_locations if r.get("music_chest_placement_version") == 1]
@@ -160,7 +160,7 @@ class TestMusicChestWorld(KH3TestBase):
         row = next(r for r in slot["bridge"]["locations"] if r.get("music_chest_placement_version") == 1)
         row["music_chest_position"][0] += 100
         with self.assertRaises(ValueError):
-            TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, slot)
+            build_yamlless_tracker_multiworld(slot)
 
     def test_conversion_preserves_check_count_and_tracker_assignments(self):
         rows = self.world.active_locations
@@ -169,7 +169,7 @@ class TestMusicChestWorld(KH3TestBase):
         self.assertTrue(all(r["type"] == "treasure" for r in selected))
         self.assertEqual(len(self.multiworld.get_unfilled_locations()), len(self.multiworld.itempool))
         slot = self.world.build_runtime_slot_data()
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, json.loads(json.dumps(slot)))
+        tracker = build_yamlless_tracker_multiworld(json.loads(json.dumps(slot)))
         self.assertEqual(
             selected, [r for r in tracker.worlds[1].active_locations if r.get("music_chest_kind") == "vanilla"]
         )

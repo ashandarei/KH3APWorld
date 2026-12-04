@@ -192,7 +192,7 @@ class TestAllyCharactersDisabled(TestAllyMovement):
     options = {**TestAllyMovement.options, "ally_characters": False, "kh02_enabled": True}
 
     def test_disabled_removes_all_awards_and_tracker_preserves_setting(self):
-        from .test_universal_tracker import TestKH3UniversalTracker
+        from .test_universal_tracker import build_yamlless_tracker_multiworld
 
         self.assertFalse(any(row["type"] == "character_unlock" for row in self.world.active_locations))
         self.assertFalse(any(item.name in CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME
@@ -201,7 +201,7 @@ class TestAllyCharactersDisabled(TestAllyMovement):
         runtime = self.world.build_runtime_slot_data()
         self.assertEqual(runtime["ally_characters"], 0)
         self.assertFalse(any(row["type"] == "character_unlock" for row in runtime["bridge"]["locations"]))
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, runtime)
+        tracker = build_yamlless_tracker_multiworld(runtime)
         self.assertFalse(tracker.worlds[1].options.ally_characters)
         self.assertFalse(any(row["type"] == "character_unlock" for row in tracker.worlds[1].active_locations))
 

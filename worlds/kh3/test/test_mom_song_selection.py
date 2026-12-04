@@ -12,7 +12,7 @@ from ..MoMSongCatalog import (
 )
 from ..Options import MelodyOfMemorySongWhitelist, MelodyOfMemorySongBlacklist
 from . import KH3TestBase
-from .test_universal_tracker import TestKH3UniversalTracker
+from .test_universal_tracker import build_yamlless_tracker_multiworld
 
 
 class TestSongSelection(TestCase):
@@ -97,7 +97,7 @@ class TestRepeatedSongWorld(KH3TestBase):
     def test_tracker_roundtrip_retains_repeats_and_filters(self):
         slot = convert_to_base_types(self.world.build_runtime_slot_data())
         json.dumps(slot)
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, slot)
+        tracker = build_yamlless_tracker_multiworld(slot)
         expected = [r for r in self.world.active_locations if "mom_song_id" in r]
         self.assertEqual(136, len(expected))
         self.assertEqual({2}, {r["mom_song_id"] for r in expected})
@@ -107,4 +107,4 @@ class TestRepeatedSongWorld(KH3TestBase):
         row = next(r for r in bad["bridge"]["locations"] if "mom_song_id" in r)
         row["mom_song_id"] = 3
         with self.assertRaisesRegex(ValueError, "Invalid"):
-            TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, bad)
+            build_yamlless_tracker_multiworld(bad)

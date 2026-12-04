@@ -14,7 +14,7 @@ from ..export_ap_kh3_randomized_options import ALWAYS_ON_EVENT_IDS, export_rando
 from ..Locations import location_name_to_id
 from ..MelodyOfMemory import MOM_LOCATION_ID_BASE, MOM_SONGS, select_music_chests, song_location_name
 from . import KH3TestBase
-from .test_universal_tracker import TestKH3UniversalTracker
+from .test_universal_tracker import build_yamlless_tracker_multiworld
 
 
 class TestMoMCatalog(unittest.TestCase):
@@ -89,7 +89,7 @@ class TestMoMWorld(KH3TestBase):
             self.assertEqual(0, row["mom_difficulty"])
             self.assertTrue(row["bridge_delivery_required"])
             self.assertTrue(local_seeded_reward_requires_bridge_delivery(row["bridge_key"], row["type"], "ITEM_POTION"))
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, json.loads(json.dumps(slot)))
+        tracker = build_yamlless_tracker_multiworld(json.loads(json.dumps(slot)))
         self.assertEqual(rows, [r for r in tracker.worlds[1].active_locations if r["type"] == "melody_of_memory"])
 
     def test_maximum_pool_and_each_difficulty(self):

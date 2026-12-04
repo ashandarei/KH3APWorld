@@ -22,7 +22,7 @@ from ...SlotData import _catalog, decode_slot_data, encode_slot_data
 from ...export_ap_kh3_randomized_options import BRIDGE_ONLY_LOCATION_TYPES
 from ...export_ap_kh3_randomized_options import ALWAYS_ON_EVENT_IDS, export_randomized_options_from_bridge_data
 from .. import KH3TestBase
-from ..test_universal_tracker import TestKH3UniversalTracker as UniversalTrackerTest
+from ..test_universal_tracker import build_yamlless_tracker_multiworld
 
 ENABLED = {"kh02_enabled": 1, "kh02_challenges": 1}
 
@@ -163,7 +163,7 @@ class TestKH02World(KH3TestBase):
                 runtime = self.world.build_runtime_slot_data()
                 self.assertEqual({key: runtime[key] for key in ENABLED}, self.options)
                 self.assertEqual(runtime, decode_slot_data(encode_slot_data(runtime)))
-                tracker = UniversalTrackerTest.build_yamlless_tracker_multiworld(self, runtime)
+                tracker = build_yamlless_tracker_multiworld(runtime)
                 actual = [row for row in self.world.active_locations if row["type"] in KH02_LOCATION_TYPES]
                 restored = [row for row in tracker.worlds[1].active_locations if row["type"] in KH02_LOCATION_TYPES]
                 self.assertEqual(actual, restored)

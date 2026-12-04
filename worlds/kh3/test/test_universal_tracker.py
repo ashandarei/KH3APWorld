@@ -25,6 +25,38 @@ from ..universal_tracker import (
 from . import KH3TestBase
 
 
+def build_yamlless_tracker_multiworld(slot_data: dict) -> MultiWorld:
+    multiworld = MultiWorld(1)
+    multiworld.generation_is_fake = True
+    multiworld.re_gen_passthrough = {KH3World.game: encode_slot_data(slot_data)}
+    multiworld.game[1] = KH3World.game
+    multiworld.player_name = {1: "Tracker"}
+    multiworld.set_seed(1)
+
+    args = Namespace()
+    for option_name, option_type in KH3World.options_dataclass.type_hints.items():
+        setattr(args, option_name, {1: option_type.from_any(option_type.default)})
+    multiworld.set_options(args)
+    multiworld.state = CollectionState(multiworld)
+
+    for step in (
+        "generate_early",
+        "create_regions",
+        "create_items",
+        "set_rules",
+        "connect_entrances",
+        "generate_basic",
+    ):
+        call_all(multiworld, step)
+        if step == "set_rules":
+            exclusion_rules(
+                multiworld,
+                1,
+                multiworld.worlds[1].options.exclude_locations.value,
+            )
+    return multiworld
+
+
 class TestKH3UniversalTracker(KH3TestBase):
     options: ClassVar[dict[str, int]] = {
         "remind_pool": KH3LocationPoolMode.option_junk,
@@ -45,37 +77,6 @@ class TestKH3UniversalTracker(KH3TestBase):
         for name in MINIGAME_POOL_OPTION_NAMES:
             self.assertEqual(restored[name], 3 if name == "festival_dance_pool" else 2)
 
-    def build_yamlless_tracker_multiworld(self, slot_data: dict) -> MultiWorld:
-        multiworld = MultiWorld(1)
-        multiworld.generation_is_fake = True
-        multiworld.re_gen_passthrough = {KH3World.game: encode_slot_data(slot_data)}
-        multiworld.game[1] = KH3World.game
-        multiworld.player_name = {1: "Tracker"}
-        multiworld.set_seed(1)
-
-        args = Namespace()
-        for option_name, option_type in KH3World.options_dataclass.type_hints.items():
-            setattr(args, option_name, {1: option_type.from_any(option_type.default)})
-        multiworld.set_options(args)
-        multiworld.state = CollectionState(multiworld)
-
-        for step in (
-            "generate_early",
-            "create_regions",
-            "create_items",
-            "set_rules",
-            "connect_entrances",
-            "generate_basic",
-        ):
-            call_all(multiworld, step)
-            if step == "set_rules":
-                exclusion_rules(
-                    multiworld,
-                    1,
-                    multiworld.worlds[1].options.exclude_locations.value,
-                )
-        return multiworld
-
     def test_world_declares_yamlless_universal_tracker_contract(self) -> None:
         self.assertTrue(KH3World.ut_can_gen_without_yaml)
         self.assertIsInstance(
@@ -91,7 +92,7 @@ class TestKH3UniversalTracker(KH3TestBase):
 
         slot_data = self.world.build_runtime_slot_data()
         slot_data[KH3_UNIVERSAL_TRACKER_SLOT_DATA_KEY]["options"]["ingredients"] = 2
-        tracker_world = self.build_yamlless_tracker_multiworld(slot_data).worlds[1]
+        tracker_world = build_yamlless_tracker_multiworld(slot_data).worlds[1]
         tracker_data = tracker_world.build_runtime_slot_data()
         wire = encode_slot_data(tracker_data)
         locations = [row for row in tracker_data["bridge"]["locations"]
@@ -146,7 +147,7 @@ class TestKH3UniversalTracker(KH3TestBase):
             "important_hint_checks": ["Magic: Cure", "Magic: Fire"],
         })
 
-        tracker_multiworld = self.build_yamlless_tracker_multiworld(slot_data)
+        tracker_multiworld = build_yamlless_tracker_multiworld(slot_data)
         tracker_world = tracker_multiworld.worlds[1]
 
         self.assertEqual(tracker_world.options.heart_piece_count.value, 7)
@@ -205,7 +206,7 @@ class TestKH3UniversalTracker(KH3TestBase):
         slot_data = json.loads(json.dumps(slot_data))
         slot_data[KH3_UNIVERSAL_TRACKER_SLOT_DATA_KEY]["options"]["olympus_pool"] = 1
         with self.assertRaisesRegex(ValueError, "Invalid KH3 Universal Tracker value.*olympus_pool"):
-            self.build_yamlless_tracker_multiworld(slot_data)
+            build_yamlless_tracker_multiworld(slot_data)
 
     def test_missing_tracker_payload_fails_instead_of_guessing_options(self) -> None:
         wire = self.world.fill_slot_data()

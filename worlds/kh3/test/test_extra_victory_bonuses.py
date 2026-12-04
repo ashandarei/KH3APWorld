@@ -28,7 +28,7 @@ from ..Locations import (
     location_name_to_id,
 )
 from ..SlotData import encode_slot_data
-from . import test_universal_tracker as tracker_tests
+from .test_universal_tracker import build_yamlless_tracker_multiworld
 
 
 def make_world(**options):
@@ -36,7 +36,7 @@ def make_world(**options):
 
 
 def tracker_world(slot):
-    return tracker_tests.TestKH3UniversalTracker.build_yamlless_tracker_multiworld(None, convert_to_base_types(slot))
+    return build_yamlless_tracker_multiworld(convert_to_base_types(slot))
 
 
 def parent_pairs(world):

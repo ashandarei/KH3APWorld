@@ -11,8 +11,14 @@ def empty_wire_slot_data() -> dict:
 
 
 class KH3TestBase(WorldTestBase):
+    # Pytest also discovers imported unittest classes. Only run the concrete cases.
+    __test__ = False
     game = "Kingdom Hearts III"
     world: KH3World
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        cls.__test__ = True
 
     def reset_reachability(self, state):
         """Recompute AP regions after a test changes the finished logic graph.
