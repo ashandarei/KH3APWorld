@@ -1442,7 +1442,7 @@ def randomized_skein_worlds(options) -> tuple[str, ...]:
 
 def junk_pool_setting(location: dict, options) -> str | None:
     if uses_junk_chests(location, options):
-        return JUNK_CHEST_OPTIONS[location["source_table"]]
+        return JUNK_CHEST_OPTIONS[location["world"]]
     if ingredient_spot_is_junk(location):
         return "ingredients"
     workshop_option = WORKSHOP_OPTIONS.get(location.get("type"))
@@ -1502,14 +1502,16 @@ def uses_replace_classic_kingdom_reward(location: dict, options) -> bool:
 
 
 JUNK_CHEST_OPTIONS = {
-    "TreasureBX": "junk_san_fransokyo_chests",
-    "TreasureCA": "junk_the_caribbean_chests",
+    "San Fransokyo": "junk_san_fransokyo_chests",
+    "The Caribbean": "junk_the_caribbean_chests",
 }
 
 
 def uses_junk_chests(location: dict, options) -> bool:
-    option = JUNK_CHEST_OPTIONS.get(location.get("source_table"))
-    return location.get("type") == "treasure" and bool(option and _option_value(options, option))
+    if location.get("type") not in {"treasure", "music_chest_bonus"} and location.get("source_table") != "MusicChest":
+        return False
+    option = JUNK_CHEST_OPTIONS.get(location.get("world"))
+    return bool(option and _option_value(options, option))
 
 
 def uses_strict_junk_setting(location: dict, options) -> bool:
