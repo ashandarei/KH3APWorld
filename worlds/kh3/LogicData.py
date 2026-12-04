@@ -43,6 +43,9 @@ DATA_BATTLE_COMMON_COMBAT = (
 )
 DATA_BATTLE_MARLUXIA_COMBAT = f"{DATA_BATTLE_COMMON_COMBAT} + Fire"
 KEYBLADE_GRAVEYARD_COMMON_COMBAT = f"{COMMON_COMBAT} + Attraction Flow"
+SHARED_SKEIN_CHESTS = treasures("TreasureKG", (
+    "KG_LBOX_002", "KG_SBOX_001", "KG_SBOX_002", "KG_SBOX_003",
+))
 SAN_FRANSOKYO_POLE_SPIN_MAGIC = (
     "Pole Spin + Fire + Blizzard/Water + Thunder"
 )
@@ -301,13 +304,8 @@ CHEST_LOGIC_RULES = (
     ),
     logic_rule(
         "Keyblade Graveyard and Re Mind shared combat chests",
-        treasures("TreasureKG", (
-            "KG_LBOX_002",
-            "KG_SBOX_001",
-            "KG_SBOX_002",
-            "KG_SBOX_003",
-        )),
-        f"{COMMON_COMBAT} + Attraction Flow",
+        SHARED_SKEIN_CHESTS,
+        KEYBLADE_GRAVEYARD_COMMON_COMBAT,
     ),
 )
 

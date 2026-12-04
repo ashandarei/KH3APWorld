@@ -36,13 +36,16 @@ from .Data import (
     LUCKY_EMBLEM_LOGIC_REQUIREMENTS_BY_WORLD,
     PORTAL_KEYBLADE_REGION_LOCKS,
     PROGRESSIVE_KEYBLADE_LEVEL_ITEM_NAME_BY_KEYBLADE,
+    SHARED_SKEIN_WORLDS,
     THE_CARIBBEAN_PORTAL_LOGIC_REQUIREMENTS,
     TWILIGHT_TOWN_PORTAL_LOGIC_REQUIREMENTS,
     VICTORY_BONUS_LOGIC_REQUIREMENTS,
     WORLD_DIFFICULTY_TIERS,
     YOZORA_REWARD_SOURCE_KEY,
+    chest_source_key,
     goal_required_item_counts,
     junk_pool_setting,
+    randomized_skein_worlds,
     uses_replace_classic_kingdom_reward,
     uses_replace_golden_herc_rewards,
 )
@@ -273,8 +276,9 @@ def set_rules(world) -> None:
             # Aqua supplies the chapter's combat and movement abilities.
             rule = Has(portal_items["Dark World"])
         elif region_name == KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME:
-            rule = Or(*(CanReachRegion(name) for name in ("Keyblade Graveyard", "Re Mind")
-                        if name in existing_region_names))
+            # Both routes count for the optional checks when both pools are junk.
+            routes = randomized_skein_worlds(world.options) or SHARED_SKEIN_WORLDS
+            rule = Or(*(CanReachRegion(name) for name in routes if name in existing_region_names))
         elif region_name in portal_items:
             rule = Has(portal_items[region_name])
         elif region_name == "Level Ups":
@@ -303,9 +307,7 @@ def set_rules(world) -> None:
         world.set_rule(location, location_rule(source_key))
 
         # Item placement restrictions are separate from access rules.
-        parent_source_key = (tuple(row["source_id"].split(":", 1))
-                             if row.get("type") == "music_chest_bonus" else source_key)
-        if parent_source_key in ARENDELLE_STARTING_CHEST_SOURCE_KEYS:
+        if chest_source_key(row) in ARENDELLE_STARTING_CHEST_SOURCE_KEYS:
             add_item_rule(location, lambda item: not item.advancement)
         junk_setting = junk_pool_setting(row, world.options)
         if not junk_setting:
