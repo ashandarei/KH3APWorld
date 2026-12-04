@@ -574,39 +574,39 @@ class TestClientCommandService(unittest.TestCase):
         self.assertEqual(ctx.last_processed_client_command_seq, 12)
         ctx._delete_bridge_file.assert_called_once_with(CLIENT_COMMAND_FILE)
 
-class TestOfflineBridgeService(unittest.TestCase):
-    @staticmethod
-    def build_service(**overrides) -> OfflineBridgeService:
-        payloads = overrides.get("payloads", {})
-        return OfflineBridgeService(
-            protocol_name=BRIDGE_PROTOCOL_NAME,
-            protocol_version=BRIDGE_PROTOCOL_VERSION,
-            world_version="0.0.1",
-            seed_pak_pattern=KH3ClientModule.KH3_AP_SEED_PAK_PATTERN,
-            list_pak_paths=overrides.get("list_pak_paths", lambda _path: []),
-            modified_time=overrides.get("modified_time", lambda _path: 0.0),
-            load_installed_metadata=overrides.get("load_installed_metadata", lambda *_args: None),
-            infer_slot_name_from_pak=overrides.get("infer_slot_name_from_pak", lambda _path: None),
-            validate_slot_data=lambda payload, _source: payload,
-            validate_protocol=lambda payload, _source: payload,
-            protocol_error=BridgeProtocolError,
-            load_optional_json=overrides.get("load_optional_json", lambda path: payloads.get(path.name)),
-            load_cached_items=overrides.get("load_cached_items", lambda _path: {"items": []}),
-            atomic_write_json=overrides.get("atomic_write_json", lambda *_args: None),
-            create_directory=overrides.get("create_directory", lambda _path: None),
-            delete_file=overrides.get("delete_file", lambda _path: None),
-            safe_name=lambda value: value,
-            extract_seed_id=SeedGuardService.extract_seed_id,
-            log_info=lambda *_args: None,
-        )
+def build_offline_bridge_service(**overrides) -> OfflineBridgeService:
+    payloads = overrides.get("payloads", {})
+    return OfflineBridgeService(
+        protocol_name=BRIDGE_PROTOCOL_NAME,
+        protocol_version=BRIDGE_PROTOCOL_VERSION,
+        world_version="0.0.1",
+        seed_pak_pattern=KH3ClientModule.KH3_AP_SEED_PAK_PATTERN,
+        list_pak_paths=overrides.get("list_pak_paths", lambda _path: []),
+        modified_time=overrides.get("modified_time", lambda _path: 0.0),
+        load_installed_metadata=overrides.get("load_installed_metadata", lambda *_args: None),
+        infer_slot_name_from_pak=overrides.get("infer_slot_name_from_pak", lambda _path: None),
+        validate_slot_data=lambda payload, _source: payload,
+        validate_protocol=lambda payload, _source: payload,
+        protocol_error=BridgeProtocolError,
+        load_optional_json=overrides.get("load_optional_json", lambda path: payloads.get(path.name)),
+        load_cached_items=overrides.get("load_cached_items", lambda _path: {"items": []}),
+        atomic_write_json=overrides.get("atomic_write_json", lambda *_args: None),
+        create_directory=overrides.get("create_directory", lambda _path: None),
+        delete_file=overrides.get("delete_file", lambda _path: None),
+        safe_name=lambda value: value,
+        extract_seed_id=SeedGuardService.extract_seed_id,
+        log_info=lambda *_args: None,
+    )
 
+
+class TestOfflineBridgeService(unittest.TestCase):
     def test_candidate_discovery_and_slot_inference_preserve_precedence(self) -> None:
         mods_dir = Path("mods")
         older = mods_dir / "pakchunk9-Older-randomizer-AP_11111111111111111111-1_99_P.pak"
         newer = mods_dir / "pakchunk9-Newer-randomizer-AP_22222222222222222222-1_99_P.pak"
         unrelated = mods_dir / "pakchunk0-WindowsNoEditor.pak"
         metadata_loader = Mock()
-        service = self.build_service(
+        service = build_offline_bridge_service(
             list_pak_paths=lambda _path: [older, unrelated, newer],
             modified_time=lambda path: {older: 1.0, unrelated: 3.0, newer: 2.0}[path],
             load_installed_metadata=metadata_loader,
@@ -650,7 +650,7 @@ class TestOfflineBridgeService(unittest.TestCase):
             },
         }
         writes: list[tuple[str, dict]] = []
-        service = self.build_service(
+        service = build_offline_bridge_service(
             payloads=payloads,
             load_installed_metadata=lambda *_args: (metadata, pak_path),
             load_cached_items=lambda _path: {"items": [{"index": 0}]},
@@ -733,7 +733,7 @@ class TestOfflineBridgeService(unittest.TestCase):
             }
             atomic_write_json(bridge_dir / "kh3_ap_seed_metadata.json", metadata)
             pak_loader = Mock()
-            service = self.build_service(
+            service = build_offline_bridge_service(
                 list_pak_paths=lambda _path: [pak_path],
                 modified_time=lambda path: path.stat().st_mtime,
                 load_installed_metadata=pak_loader,
@@ -779,7 +779,7 @@ class TestOfflineBridgeService(unittest.TestCase):
                 raise AssertionError("large cached metadata should not be loaded")
             return None
 
-        service = self.build_service(load_optional_json=load_optional_json)
+        service = build_offline_bridge_service(load_optional_json=load_optional_json)
 
         self.assertTrue(service.offline_bridge_matches(metadata, Path("bridge") / "seed_Player"))
         self.assertEqual(loaded_files, ["ap_status.json"])
@@ -821,7 +821,7 @@ class TestOfflineBridgeService(unittest.TestCase):
                 loaded_files.append(path.name)
                 return load_optional_json_file(path)
 
-            service = self.build_service(
+            service = build_offline_bridge_service(
                 load_optional_json=load_optional_json,
                 load_cached_items=lambda path: (
                     load_optional_json_file(path / "ap_items.json") if path is not None else {"items": []}
@@ -1668,23 +1668,23 @@ class TestBridgeLifecycleService(unittest.TestCase):
         )
 
 
-class TestItemSyncService(unittest.TestCase):
-    @staticmethod
-    def build_service(*, warnings: list[tuple] | None = None) -> ItemSyncService:
-        warning_entries = warnings if warnings is not None else []
-        return ItemSyncService(
-            protocol_name=BRIDGE_PROTOCOL_NAME,
-            protocol_version=BRIDGE_PROTOCOL_VERSION,
-            load_optional_json=load_optional_json_file,
-            validate_protocol=validate_protocol_payload,
-            protocol_error=BridgeProtocolError,
-            resolve_item_display_name=lambda name: {"Raw Potion": "Potion"}.get(name, name),
-            log_warning=lambda *args: warning_entries.append(args),
-        )
+def build_item_sync_service(*, warnings: list[tuple] | None = None) -> ItemSyncService:
+    warning_entries = warnings if warnings is not None else []
+    return ItemSyncService(
+        protocol_name=BRIDGE_PROTOCOL_NAME,
+        protocol_version=BRIDGE_PROTOCOL_VERSION,
+        load_optional_json=load_optional_json_file,
+        validate_protocol=validate_protocol_payload,
+        protocol_error=BridgeProtocolError,
+        resolve_item_display_name=lambda name: {"Raw Potion": "Potion"}.get(name, name),
+        log_warning=lambda *args: warning_entries.append(args),
+    )
 
+
+class TestItemSyncService(unittest.TestCase):
     def test_direct_service_builds_ordered_normalized_received_item_payload(self) -> None:
         warnings: list[tuple] = []
-        service = self.build_service(warnings=warnings)
+        service = build_item_sync_service(warnings=warnings)
         source = ItemSyncInput(
             received_items=[
                 SimpleNamespace(item=1, location=10, player=2, flags=1),
@@ -1735,7 +1735,7 @@ class TestItemSyncService(unittest.TestCase):
                 }),
                 encoding="utf-8",
             )
-            service = self.build_service()
+            service = build_item_sync_service()
             refreshes: list[bool] = []
 
             payload = service.load_cached_payload(bridge_dir)
@@ -1760,7 +1760,7 @@ class TestItemSyncService(unittest.TestCase):
                 json.dumps(cached_payload),
                 encoding="utf-8",
             )
-            service = self.build_service()
+            service = build_item_sync_service()
             empty_payload = service.empty_payload()
 
             handshake_payload = service.payload_for_refresh(
@@ -1800,7 +1800,7 @@ class TestItemSyncService(unittest.TestCase):
 
 
     def test_context_retains_item_sync_compatibility_delegates(self) -> None:
-        service = self.build_service()
+        service = build_item_sync_service()
         service.load_cached_payload = Mock(return_value={"items": [{"index": 4}]})
         service.handle_received_items = Mock(return_value=None)
         ctx = KH3Context.__new__(KH3Context)
@@ -1837,7 +1837,7 @@ class TestItemSyncService(unittest.TestCase):
         )
 
     def test_context_item_snapshot_authority_tracks_connection_lifecycle(self) -> None:
-        service = self.build_service()
+        service = build_item_sync_service()
         service.handle_received_items = Mock()
         ctx = KH3Context.__new__(KH3Context)
         ctx.item_sync_service = service

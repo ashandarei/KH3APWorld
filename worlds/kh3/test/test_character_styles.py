@@ -46,7 +46,7 @@ class TestCharacterStyles(KH3TestBase):
                     self.assertEqual(len(pool), len(mw.get_unfilled_locations(self.player)))
 
     def test_ally_characters_removes_all_rewards_and_round_trips_to_tracker(self):
-        from .test_universal_tracker import TestKH3UniversalTracker
+        from .test_universal_tracker import build_yamlless_tracker_multiworld
         self.options = {"ally_characters": 0}
         self.world_setup(seed=361)
         self.assertFalse(any(row.get("fixed_character_reward") for row in self.world.active_locations))
@@ -54,7 +54,7 @@ class TestCharacterStyles(KH3TestBase):
         self.assertTrue(pool.isdisjoint(CHARACTER_STYLE_ITEM_NAMES))
         slot = self.world.build_runtime_slot_data()
         self.assertEqual(slot["ally_characters"], 0)
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(self, slot).worlds[self.player]
+        tracker = build_yamlless_tracker_multiworld(slot).worlds[self.player]
         self.assertFalse(tracker.options.ally_characters.value)
 
     def test_disabled_ally_rejects_starting_style(self):

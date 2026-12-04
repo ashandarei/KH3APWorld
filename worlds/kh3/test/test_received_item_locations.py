@@ -7,7 +7,7 @@ import pytest
 
 from ..Client import KH3Context
 from ..client_support.item_sync_service import ItemSyncInput
-from .test_client_status import TestItemSyncService as ItemSyncFixture
+from .test_client_status import build_item_sync_service
 
 
 @pytest.mark.parametrize("cached", [False, True])
@@ -22,7 +22,7 @@ def test_sender_slot_lookup_preserves_remote_names_and_local_descriptions(cached
         ]}},
         bridge_save_dir=None, lookup_item_name=lambda *_: "Potion", lookup_location_name=lookup,
     )
-    service = ItemSyncFixture.build_service()
+    service = build_item_sync_service()
     payload = (service.cached_items_payload if cached else service.build_items_payload)(source)
     assert [i["location_name"] for i in payload["items"]] == [
         "Local randomized chest", "Slot 2 location 10", "Slot 3 location 10",
@@ -39,6 +39,6 @@ def test_context_uses_common_client_sender_slot_lookup():
     ctx.slot_data = {"kh3_seed": {"seed_name": "lookup-test", "slot": 1}}
     ctx.item_names = SimpleNamespace(lookup_in_game=Mock(return_value="Potion"))
     ctx.location_names = SimpleNamespace(lookup_in_slot=Mock(return_value="Tile 1"))
-    ctx.item_sync_service = ItemSyncFixture.build_service()
+    ctx.item_sync_service = build_item_sync_service()
     assert ctx.build_items_payload()["items"][0]["location_name"] == "Tile 1"
     ctx.location_names.lookup_in_slot.assert_called_once_with(81000, 2)

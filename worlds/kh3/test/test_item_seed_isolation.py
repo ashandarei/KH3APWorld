@@ -103,7 +103,7 @@ def test_restart_drops_mismatched_cached_items_before_relabelling_bridge(tmp_pat
     )
     # Recreate services on each pass, as when closing and reopening the client.
     for _ in range(2):
-        service = status_tests.TestOfflineBridgeService.build_service(
+        service = status_tests.build_offline_bridge_service(
             load_optional_json=load_optional_json_file, load_cached_items=items.load_cached_payload,
             atomic_write_json=atomic_write_json,
         )

@@ -443,10 +443,10 @@ class TestIngredientChestAreaAccess(KH3WorldIntegrityMixin, KH3TestBase):
 
     def test_tracker_preserves_ingredient_area_and_chest_lock(self):
         from BaseClasses import CollectionState
-        from .test_universal_tracker import TestKH3UniversalTracker
+        from .test_universal_tracker import build_yamlless_tracker_multiworld
 
-        tracker = TestKH3UniversalTracker.build_yamlless_tracker_multiworld(
-            self, self.world.build_runtime_slot_data())
+        tracker = build_yamlless_tracker_multiworld(
+            self.world.build_runtime_slot_data())
         state = CollectionState(tracker)
         for item in tracker.precollected_items[self.player]:
             state.remove(item)

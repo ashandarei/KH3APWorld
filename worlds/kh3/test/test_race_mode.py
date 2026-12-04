@@ -20,7 +20,7 @@ from ..client_support.seed_import_service import KH3SeedImportService
 from ..seedgen.generator import METADATA_PATH, generate_seed
 from . import test_client_status as sync_fixture
 from . import test_python_seedgen as generator_fixture
-from . import test_universal_tracker as tracker_fixture
+from .test_universal_tracker import build_yamlless_tracker_multiworld
 from .test_python_seedgen import templates as templates
 
 
@@ -161,7 +161,7 @@ def test_race_received_items_still_resolve_real_rewards_and_local_source(room):
         bridge_save_dir=None, lookup_item_name=lambda *_: "Heart Piece",
         lookup_location_name=lambda *_: row["ap_location_name"],
     )
-    service = sync_fixture.TestItemSyncService.build_service()
+    service = sync_fixture.build_item_sync_service()
     payload = service.build_items_payload(source)
     assert payload["items"][0]["item_name"] == "Heart Piece"
     assert payload["items"][0]["bridge_key"] == row["bridge_key"]
@@ -170,7 +170,7 @@ def test_race_received_items_still_resolve_real_rewards_and_local_source(room):
 
 def test_race_universal_tracker_reconstructs_checks_without_placements(room):
     runtime = race_data(room)
-    restored = tracker_fixture.TestKH3UniversalTracker().build_yamlless_tracker_multiworld(runtime)
+    restored = build_yamlless_tracker_multiworld(runtime)
     world = restored.worlds[1]
     regenerated = world.build_runtime_slot_data()
     assert_private(regenerated)

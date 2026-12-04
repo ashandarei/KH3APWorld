@@ -220,7 +220,7 @@ class TestIncrementalItems(unittest.TestCase):
         )
 
     def test_status_refreshes_reuse_items_and_appends_normalize_only_the_suffix(self):
-        service = fixtures.TestItemSyncService.build_service()
+        service = fixtures.build_item_sync_service()
         received = [NetworkItem(1, 100, 1, 0), NetworkItem(2, 101, 1, 0)]
         source = self.make_source(received)
         first = service.cached_items_payload(source)
@@ -236,7 +236,7 @@ class TestIncrementalItems(unittest.TestCase):
         self.assertEqual(len(first["items"]), 2)
 
     def test_replacement_reset_player_names_and_received_shards_match_full_build(self):
-        service = fixtures.TestItemSyncService.build_service()
+        service = fixtures.build_item_sync_service()
         source = self.make_source([NetworkItem(2, -2, 1, 0)])
         service.cached_items_payload(source)
         source = replace(source, received_items=[NetworkItem(2, -2, 1, 0), NetworkItem(2, 101, 1, 0)])
@@ -255,7 +255,7 @@ class TestIncrementalItems(unittest.TestCase):
         )
 
     def test_failed_name_lookup_does_not_mark_unbuilt_receipts_as_duplicates(self):
-        service = fixtures.TestItemSyncService.build_service()
+        service = fixtures.build_item_sync_service()
         source = self.make_source([NetworkItem(1, 10, 1, 0), NetworkItem(2, 11, 1, 0)])
         source.lookup_item_name.side_effect = ["Raw Potion", ValueError("data package not ready")]
         with self.assertRaises(ValueError):

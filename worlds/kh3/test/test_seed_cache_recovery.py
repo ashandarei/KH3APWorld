@@ -8,7 +8,7 @@ import pytest
 from ..bridge_support.files import atomic_write_json, load_json_file, load_optional_json_file
 from ..client_support.offline_bridge_service import OfflineBridgeInitializationInput
 from ..client_support.seed_paks import load_installed_kh3_ap_seed_metadata
-from .test_client_status import TestOfflineBridgeService as _ServiceTests
+from .test_client_status import build_offline_bridge_service
 from .test_seed_startup_version import compatible_metadata, seed_pak
 
 
@@ -32,7 +32,7 @@ def test_invalid_bridge_metadata_and_slot_file_are_backed_up_and_rebuilt(tmp_pat
                   checked_locations=[1001], goal_complete=True)
     (bridge / "ap_status.json").write_text(json.dumps(status))
     loader = Mock(side_effect=lambda mods, seed: load_installed_kh3_ap_seed_metadata(mods, expected_seed=seed))
-    service = _ServiceTests.build_service(
+    service = build_offline_bridge_service(
         list_pak_paths=lambda _: [pak], infer_slot_name_from_pak=lambda _: "Sora",
         load_installed_metadata=loader, load_optional_json=load_optional_json_file,
         atomic_write_json=atomic_write_json, load_cached_items=lambda _: {"items": [{"index": 0}]},
