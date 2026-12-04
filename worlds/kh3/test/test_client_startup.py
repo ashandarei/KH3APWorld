@@ -14,8 +14,9 @@ KH3_WORLD_ROOT = REPOSITORY_ROOT / "worlds" / "kh3"
 WORLD_LOAD_PATHS_ENV = "AP_WORLD_LOAD_PATHS"
 
 
-def test_direct_entrypoint_loads_only_kh3_and_generic_worlds() -> None:
+def test_direct_entrypoint_loads_the_registered_kh3_client() -> None:
     environment = os.environ.copy()
+    environment.pop("AP_TEST_WORLDS", None)
     environment[WORLD_LOAD_PATHS_ENV] = '["existing-world"]'
     environment["SKIP_REQUIREMENTS_UPDATE"] = "1"
     result = subprocess.run(
@@ -28,12 +29,14 @@ def test_direct_entrypoint_loads_only_kh3_and_generic_worlds() -> None:
 
                 previous = os.environ.get("AP_WORLD_LOAD_PATHS")
                 import KH3Client
-                import worlds
+                from pathlib import Path
+                from worlds import AutoWorldRegister, kh3
+                from worlds.kh3.Client import launch
 
-                loaded = {source.path for source in worlds.loaded_world_sources}
-                assert loaded == {"generic", "kh3"}, loaded
+                assert KH3Client.launch is launch
+                assert AutoWorldRegister.world_types["Kingdom Hearts III"] is kh3.KH3World
                 assert os.environ.get("AP_WORLD_LOAD_PATHS") == previous
-                print(next(source.resolved_path for source in worlds.loaded_world_sources if source.path == "kh3"))
+                print(Path(kh3.__file__).resolve().parent)
                 """
             ),
         ],
@@ -46,7 +49,7 @@ def test_direct_entrypoint_loads_only_kh3_and_generic_worlds() -> None:
     )
 
     assert result.returncode == 0, f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
-    assert Path(result.stdout.strip()).resolve() == KH3_WORLD_ROOT.resolve()
+    assert Path(result.stdout.splitlines()[-1]) == KH3_WORLD_ROOT.resolve()
 
 
 @pytest.mark.parametrize("previous_value", [None, '["existing-world"]'])

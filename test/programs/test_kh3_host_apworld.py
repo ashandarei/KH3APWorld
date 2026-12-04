@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import unittest
@@ -16,14 +17,19 @@ spec = importlib.util.spec_from_file_location("host_apworld_builder", ROOT / "sc
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
 
-SNAPSHOT = r'''
-import hashlib, importlib.util, json, os, sys, tempfile, zipfile
+LOAD_WORLD = r'''
+import sys
 from pathlib import Path
-import Utils
-source, user_root = map(Path, sys.argv[1:])
-Utils.user_path = lambda *parts: str(user_root.joinpath(*parts))
-os.environ['AP_WORLD_LOAD_PATHS'] = json.dumps([str(source)])
-from worlds import kh3
+from worlds import AutoWorldRegister, failed_world_loads, kh3
+source = Path(sys.argv[1])
+expected = source / 'kh3' if source.is_file() else source
+assert Path(kh3.__file__) == expected / '__init__.py', kh3.__file__
+assert 'kh3' not in failed_world_loads, failed_world_loads['kh3']
+assert AutoWorldRegister.world_types['Kingdom Hearts III'] is kh3.KH3World
+'''
+
+SNAPSHOT = r'''
+import hashlib, importlib.util, json, tempfile, zipfile
 from worlds.LauncherComponents import components
 from test.general import setup_multiworld
 options = [
@@ -50,10 +56,10 @@ for race, overrides in ((False, options[0]), (False, options[1]), (True, options
         with zipfile.ZipFile(next(Path(directory).glob('*.apkh3'))) as archive:
             assert archive.testzip() is None
             payload = json.loads(archive.read(kh3.KH3_CONTAINER_PAYLOAD))
-        assert payload['slot_data'] == slot_data
-    data = {'pool': pool, 'payload': payload, 'datapackage': kh3.KH3World.get_data_package_data()}
+    data = {'pool': pool, 'payload': payload, 'server_slot_data': slot_data,
+            'datapackage': kh3.KH3World.get_data_package_data()}
     fingerprints.append(hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest())
-print(json.dumps({'origin': kh3.__file__, 'host_only': kh3.KH3_HOST_ONLY,
+print(json.dumps({'host_only': kh3.KH3_HOST_ONLY,
                   'has_client': importlib.util.find_spec('worlds.kh3.Client') is not None,
                   'components': sorted(component.display_name for component in components
                                        if component.display_name.startswith('KH3 ')),
@@ -70,21 +76,35 @@ class KH3HostApworldTests(unittest.TestCase):
         cls.addClassCleanup(cls.temporary.cleanup)
         cls.root = Path(cls.temporary.name)
         cls.world = ROOT / "worlds/kh3"
-        cls.archive = cls.root / "user/worlds/kh3.apworld"
+        # The stock loader gives loose worlds precedence over archives. Give the host
+        # a real worlds package with the stock loader, generic rules and no loose KH3.
+        cls.host_root = cls.root / "host"
+        host_worlds = cls.host_root / "worlds"
+        host_worlds.mkdir(parents=True)
+        # Stock Archipelago resolves its user directory relative to Utils.py.
+        for directory in (cls.root, cls.host_root):
+            shutil.copy2(ROOT / "Utils.py", directory)
+        for module in (ROOT / "worlds").glob("*.py"):
+            shutil.copy2(module, host_worlds)
+        shutil.copytree(ROOT / "worlds/generic", host_worlds / "generic", ignore=shutil.ignore_patterns("__pycache__"))
+        cls.archive = cls.host_root / "custom_worlds/kh3.apworld"
         builder.build_world_apworld(cls.world, "Kingdom Hearts III", cls.archive, variant="host")
 
-    def snapshot(self, source: Path) -> dict:
-        env = {**os.environ, "SKIP_REQUIREMENTS_UPDATE": "1"}
-        result = subprocess.run([sys.executable, "-c", SNAPSHOT, str(source), str(self.root / "user")],
-                                cwd=ROOT, env=env, text=True, capture_output=True, timeout=60)
+    def run_with_world(self, script: str, source: Path, *args: Path) -> str:
+        result = subprocess.run(
+            [sys.executable, "-c", LOAD_WORLD + script, str(source), *map(str, args)],
+            cwd=self.host_root if source == self.archive else self.root,
+            env={**os.environ, "PYTHONPATH": str(ROOT), "SKIP_REQUIREMENTS_UPDATE": "1"},
+            text=True, capture_output=True, timeout=60,
+        )
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        return json.loads(result.stdout.splitlines()[-1])
+        return result.stdout
 
     def test_host_archive_contains_only_generation_files(self):
         with zipfile.ZipFile(self.archive) as archive:
             self.assertIsNone(archive.testzip())
             names = archive.namelist()
-            for module in ("CharacterUnlocks.py", "MoMSongCatalog.py", "RaceMode.py",
+            for module in ("CharacterUnlocks.py", "MoMSongCatalog.py", "RaceMode.py", "WallRun.py",
                            "kh02/__init__.py", "kh02/locations.py", "kh02/objectives.py"):
                 self.assertIn("kh3/" + module, names)
             self.assertNotIn("kh3/kh02/runtime_install.py", names)
@@ -101,9 +121,13 @@ class KH3HostApworldTests(unittest.TestCase):
                 self.assertIn(name, names)
                 self.assertEqual((self.world / name.removeprefix("kh3/")).read_bytes(), archive.read(name))
             self.assertFalse(any(name.startswith(("kh3/runtime/", "kh3/gui/", "kh3/randomizer/",
-                                                  "kh3/seedgen/", "kh3/client_support/", "kh3/transport/",
+                                                  "kh3/client_support/", "kh3/transport/",
                                                   "kh3/bridge_support/", "kh3/diagnostics/")) for name in names))
             self.assertNotIn("kh3/Client.py", names)
+            self.assertCountEqual(
+                [name for name in names if name.startswith("kh3/seedgen/")],
+                ["kh3/seedgen/" + module for module in ("__init__.py", "assets.py", "localization.py", "rng.py")],
+            )
             self.assertNotIn("kh3/PakGenerator.py", names)
             self.assertFalse(any(name.startswith("kh3/installer_support/") for name in names))
             source_manifest = json.loads((self.world / "archipelago.json").read_text())
@@ -126,17 +150,20 @@ class KH3HostApworldTests(unittest.TestCase):
                     self.assertEqual((self.world / name.removeprefix("kh3/")).read_bytes(), archive.read(name))
 
     def test_real_loader_generates_matching_seed_output_without_player_components(self):
-        host = self.snapshot(self.archive)
-        player = self.snapshot(self.world)
-        self.assertIn(str(self.archive), host["origin"])
+        host = json.loads(self.run_with_world(SNAPSHOT, self.archive).splitlines()[-1])
+        player = json.loads(self.run_with_world(SNAPSHOT, self.world).splitlines()[-1])
         self.assertTrue(host["host_only"])
         self.assertFalse(host["has_client"])
         self.assertEqual([], host["components"])
         self.assertFalse(player["host_only"])
-        self.assertEqual(["KH3 Client", "KH3 Pak Generator"], player["components"])
+        self.assertEqual(["KH3 Client", "KH3 Pak Generator", "KH3 YAML Creator"], player["components"])
         self.assertEqual(player["fingerprints"], host["fingerprints"])
 
     def test_host_archive_completes_normal_archipelago_generation(self):
+        from MultiServer import Context
+        from worlds.kh3.PakGenerator import iter_kh3_slots
+        from worlds.kh3.SlotData import decode_slot_data
+
         players = self.root / "players"
         players.mkdir()
         (players / "Sora.yaml").write_text(
@@ -147,19 +174,13 @@ class KH3HostApworldTests(unittest.TestCase):
             encoding="utf-8")
         output = self.root / "generated"
         script = r'''
-import io, json, os, sys
-from pathlib import Path
-import Utils
-source, user_root, players, output = map(Path, sys.argv[1:])
-Utils.user_path = lambda *parts: str(user_root.joinpath(*parts))
-os.environ['AP_WORLD_LOAD_PATHS'] = json.dumps([str(source)])
+players, output = map(Path, sys.argv[2:])
 import settings
 settings.no_gui = True
 settings.skip_autosave = True
 import Generate
-from worlds import kh3, failed_world_loads
 from worlds.LauncherComponents import components
-assert kh3.KH3_HOST_ONLY and str(source) in kh3.__file__
+assert kh3.KH3_HOST_ONLY
 assert not failed_world_loads
 assert not any(component.display_name.startswith('KH3 ') for component in components)
 args = Generate.mystery_argparse(['--seed', '10092026', '--multi', '1', '--spoiler', '0',
@@ -167,38 +188,28 @@ args = Generate.mystery_argparse(['--seed', '10092026', '--multi', '1', '--spoil
 generation_args, seed = Generate.main(args)
 from Main import main
 main(generation_args, seed)
-from MultiServer import Context
-from worlds.kh3.SlotData import decode_slot_data
-import zipfile
-with zipfile.ZipFile(next(output.glob('AP_*.zip'))) as archive:
-    server = Context.decompress(archive.read(next(n for n in archive.namelist() if n.endswith('.archipelago'))))
-    with zipfile.ZipFile(io.BytesIO(archive.read(next(n for n in archive.namelist() if n.endswith('.apkh3'))))) as player_archive:
-        assert player_archive.testzip() is None
-        payload = json.loads(player_archive.read('kh3_seed.json'))
-assert payload['slot_data'] == json.loads(json.dumps(server['slot_data'][1]))
-runtime = decode_slot_data(payload['slot_data'])
-rows = runtime['bridge']['locations']
-assert runtime['adversary_checks'] == 1
-assert sum(row['type'] == 'adversary' for row in rows) == 48
-assert len({row['ap_location_id'] for row in rows}) == len(rows)
-assert {row['ap_location_id'] for row in rows} == set(server['locations'][1])
-for row in rows:
-    item, recipient, flags = server['locations'][1][row['ap_location_id']]
-    assert (row['assigned_item_id'], row['assigned_item_player']) == (item, recipient)
-    assert row['assigned_item_classification'] & 7 == flags
 '''
-        result = subprocess.run([sys.executable, "-c", script, str(self.archive), str(self.root / "user"),
-                                 str(players), str(output)], cwd=ROOT,
-                                env={**os.environ, "SKIP_REQUIREMENTS_UPDATE": "1"},
-                                text=True, capture_output=True, timeout=60)
-        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.run_with_world(script, self.archive, players, output)
         with zipfile.ZipFile(next(output.glob("AP_*.zip"))) as archive:
             self.assertIsNone(archive.testzip())
-            self.assertTrue(any(name.endswith(".archipelago") for name in archive.namelist()))
+            multidata = next(name for name in archive.namelist() if name.endswith(".archipelago"))
+            server = Context.decompress(archive.read(multidata))
             seed = next(name for name in archive.namelist() if name.endswith(".apkh3"))
             with zipfile.ZipFile(io.BytesIO(archive.read(seed))) as player_archive:
+                self.assertIsNone(player_archive.testzip())
                 payload = json.loads(player_archive.read("kh3_seed.json"))
-            self.assertEqual("Sora", payload["slot_name"])
+        self.assertEqual("Sora", payload["slot_name"])
+        archived_slot, = iter_kh3_slots(server, 1)
+        runtime = decode_slot_data(payload["slot_data"])
+        self.assertEqual(archived_slot["slot_data"], runtime)
+        self.assertEqual(runtime["adversary_checks"], 1)
+        rows = runtime["bridge"]["locations"]
+        self.assertEqual(sum(row["type"] == "adversary" for row in rows), 48)
+        self.assertCountEqual([row["ap_location_id"] for row in rows], server["locations"][1].keys())
+        for row in rows:
+            item, recipient, flags = server["locations"][1][row["ap_location_id"]]
+            self.assertEqual((row["assigned_item_id"], row["assigned_item_player"]), (item, recipient))
+            self.assertEqual(row["assigned_item_classification"] & 7, flags)
 
 
 if __name__ == "__main__":

@@ -51,7 +51,8 @@ assert os.environ.get("AP_WORLD_LOAD_PATHS") == scope
 from export_dll_inputs import runtime_inputs
 assert first == runtime_inputs()[sys.argv[4]] == build()
 from catalog_imports import import_world_module
-from worlds.kh3 import Data
+from worlds.kh3 import Data, KH3World
+assert Path(Data.__file__).resolve() == Path(sys.argv[1]).resolve().parents[1] / "worlds/kh3/Data.py"
 assert import_world_module("Data") is Data
 sources = [m for m in sys.modules.values()
            if getattr(m, "__file__", None) and Path(m.__file__).resolve() == Path(Data.__file__).resolve()]
@@ -65,7 +66,7 @@ else:
 assert sys.path == paths
 assert os.environ.get("AP_WORLD_LOAD_PATHS") == scope
 from worlds import AutoWorldRegister
-assert set(AutoWorldRegister.world_types) == {"Archipelago", "Kingdom Hearts III"}
+assert AutoWorldRegister.world_types["Kingdom Hearts III"] is KH3World
 json.dumps(first)  # Every builder returns directly serializable data.
 '''
     result = run_python(["-c", code, str(TOOLS), module, builder, section], tmp_path, scope=scope)

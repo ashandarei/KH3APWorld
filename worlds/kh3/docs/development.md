@@ -57,21 +57,6 @@ for an authorized local diagnostic session with the game closed. Omit
 `-EnableDiagnostics` for player builds. `scripts/test.ps1` runs native tests.
 Use the native checkout's README for toolchain setup and packaging.
 Rebuilding a DLL does not require rebuilding an APWorld.
-
-## Portable client and optional host extensions
-
-The APWorld uses the supported CommonContext authentication hook on stock
-Archipelago 0.6.8. Run preservation happens before KH3 sends authentication;
-connection errors do not require changes to CommonClient. Shared Archipelago
-files remain at their pre-cleanup revisions; the KH3 test option lives in
-`tools/kh3/pytest_plugin.py`.
-
-This development checkout also provides optional server item-name aliases and
-scoped world loading. Ordinary APWorld networking and generation do not require
-those extensions. On other hosts use canonical item names, such as `Magic: Fire`,
-in server commands. `tools/kh3/tests/test_host_extensions.py` covers the optional
-host behavior separately from the world suite.
-
 ## Runtime ownership and recovery
 
 [The bridge contract](../BRIDGE_PROTOCOL.md),

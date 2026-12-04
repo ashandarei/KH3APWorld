@@ -41,6 +41,7 @@
 !/SlotData.py
 !/Space.py
 !/StartingInventory.py
+!/WallRun.py
 !/Workshop.py
 !/rule_helpers.py
 !/universal_tracker.py
