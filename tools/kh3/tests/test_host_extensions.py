@@ -1,21 +1,26 @@
-"""Optional conveniences in the development host, not APWorld requirements."""
+"""Check KH3 chat commands against stock Archipelago's item lookup."""
 from unittest import TestCase
-from MultiServer import get_intended_item_name
+
+from MultiServer import get_intended_text
 from worlds.kh3 import KH3World
+from worlds.kh3.Client import KH3Context
 
 
 class HostAliasTests(TestCase):
-    def test_chat_item_aliases_resolve_to_canonical_item_names(self) -> None:
-        for alias, item_name in {
-            "wall run": "Unlock: Wall Run",
-            "FIRE": "Magic: Fire",
-            "style change": "Unlock: Style Change",
+    def test_client_sends_names_the_stock_server_can_resolve(self) -> None:
+        client = KH3Context.__new__(KH3Context)
+        for message, item_name in {
+            "!hint wall run": "Unlock: Wall Run",
+            "!hint FIRE": "Magic: Fire",
+            "!hint style change": "Unlock: Style Change",
+            "!getitem PC: Aqua": "Playable Character: Aqua",
+            "!getitem Magic: Fire": "Magic: Fire",
         }.items():
-            with self.subTest(alias=alias):
-                resolved_name, usable, _response = get_intended_item_name(
-                    alias,
-                    KH3World.item_name_to_id,
-                    KH3World.item_name_aliases,
-                )
+            with self.subTest(message=message):
+                command, _, name = client.on_user_say(message).partition(" ")
+                self.assertEqual(command, message.split()[0])
+                self.assertEqual(name, item_name)
+                candidates = KH3World.all_item_and_group_names if command == "!hint" else KH3World.item_name_to_id
+                resolved_name, usable, _response = get_intended_text(name, candidates)
                 self.assertTrue(usable)
                 self.assertEqual(resolved_name, item_name)
