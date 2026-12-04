@@ -10,15 +10,15 @@ import zipfile
 from pathlib import Path
 
 REPOSITORY = "ashandarei/MoM-GoA-AP"
-RELEASE_TAG = "v0.1.5"
+RELEASE_TAG = "v0.1.6"
 RELEASE_URL = f"https://api.github.com/repos/{REPOSITORY}/releases/tags/{RELEASE_TAG}"
 RUNTIME_ASSET = "MoM-GoA-AP-runtime.zip"
 SOURCE_ASSET = "MoM-GoA-AP-source.zip"
 # Pin the complete runtime (DLL, manifest and notices) and its matching source.
 # Update together only after checking compatibility with this client's loader.
 ASSET_SHA256 = {
-    RUNTIME_ASSET: "8b1f09afc3db38797f6710619877121cfd50cb7578913f1a723550af43f0d0d9",
-    SOURCE_ASSET: "c3a266bd4538011e1854677019ce94f5630503c1e7c7f9b7f179123275f5624e",
+    RUNTIME_ASSET: "5416245ec553d7900c793e71751ee71f096a44581ba129e0d5ad084eafa0419a",
+    SOURCE_ASSET: "1fda963526a9d84ac7430cd44766d59c5f78db5fdf16598254e15fb19e35b734",
 }
 NOTICE_DIR = "UserData/MoMController"
 LEGAL_FILES = ("LICENSE", "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_LICENSES.txt", "SOURCE.txt")

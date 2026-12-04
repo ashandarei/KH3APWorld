@@ -1,7 +1,7 @@
 # Third-Party Notices
 
 Patch Game obtains the notices for UE4SS and its embedded dependencies and
-fonts from `KH3AP-Licenses-v3.0.4.zip` on the pinned ue4ss-goa release.
+fonts from `KH3AP-Licenses-v3.0.5.zip` on the pinned ue4ss-goa release.
 It verifies the ZIP and installs its files in `Binaries/Win64/KH3AP-Licenses/`.
 The included manifest identifies the frozen DLLs and records license hashes
 and source provenance.
@@ -12,8 +12,6 @@ the loose Microsoft DLL from the UE4SS release. On Windows, Patch Game obtains
 the official complete DirectX redistributable from Microsoft when needed and
 runs DXSETUP with its license acceptance and administrator prompts. On Linux,
 Patch Game uses Wine/Proton's built-in XInput and no Microsoft installer.
-The frozen v3.0.4 manifest still records the former release's XInput hash as
-historical provenance; it does not grant Microsoft redistribution rights.
 
 Copyright Microsoft Corporation. All rights reserved.
 Official runtime distribution: https://www.microsoft.com/en-us/download/details.aspx?id=8109

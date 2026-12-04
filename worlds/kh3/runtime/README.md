@@ -5,12 +5,12 @@ This directory is packaged into `kh3.apworld` and is used by the KH3 client
 
 Patch Game downloads `UE4SS.dll` and `dwmapi.dll` from the
 pinned GitHub release of `ashandarei/ue4ss-goa`. The APWorld excludes
-these DLLs and Microsoft's `xinput1_3.dll`. The initial
-release is UE4SS 3.0.4 from ue4ss-goa revision
-`06dd053d3e537ec2b477ee76337661b15642d012`. Steam uses its built-in
+these DLLs and Microsoft's `xinput1_3.dll`. The pinned
+release is UE4SS 3.0.5 from ue4ss-goa revision
+`f0ba52019107f6777f45cee0872f0d753ca435c9`. Steam uses its built-in
 GUObjectArray detection; the installer adds a signature override only for EGS.
 
-Patch Game queries `/releases/tags/v3.0.4` and requires both named DLL assets
+Patch Game queries `/releases/tags/v3.0.5` and requires both named DLL assets
 with GitHub SHA-256 digests matching the APWorld's pinned hashes, valid sizes,
 and exact download URLs for that tag and filename. Matching installed hashes skip downloads.
 All needed downloads are staged and verified before runtime installation begins;
@@ -58,7 +58,7 @@ local DLLs are preserved: Windows stops because they would shadow the system
 runtime; Linux's built-in override bypasses them. Older bundle files are never
 copied back. Status inspection does no downloads, DLL hashing, or signature checks.
 
-The runtime DLLs on `v3.0.4` are frozen. Required binary redistribution notices
+The runtime DLLs on `v3.0.5` are frozen. Required binary redistribution notices
 are consolidated in `Win64/KH3AP-Licenses/THIRD_PARTY_NOTICES.txt`: one MIT grant
 with the applicable copyright notices, Apache 2.0 for Roboto, SIL OFL 1.1 for
 Font Awesome, and Unicode 3.0 for the Rust standard library's embedded data.
@@ -67,7 +67,7 @@ test/example licenses, other-platform standard-library dependencies and unused
 license alternatives are omitted. Generated runtime code still retains its
 applicable attribution. The checksum/provenance manifest is the only other file.
 
-Patch Game obtains this folder from the pinned `KH3AP-Licenses-v3.0.4.zip`
+Patch Game obtains this folder from the pinned `KH3AP-Licenses-v3.0.5.zip`
 on the ue4ss-goa release and installs it under `Binaries/Win64/`. Its manifest
 records the frozen DLL hashes and license provenance. The KH0.2 installer
 uses the same UE4SS notices and installs the verified 02-GoA license ZIP
@@ -114,7 +114,7 @@ it aside with an `.apbak-<timestamp>` suffix so it cannot compete with the C++
 runtime probe.
 
 The player archive carries one game-specific set of `UE4SS-settings.ini`,
-`MemberVariableLayout.ini`, and `VTableLayout.ini`. UE4SS v3.0.4 selects a
+`MemberVariableLayout.ini`, and `VTableLayout.ini`. UE4SS v3.0.5 selects a
 direct child of its DLL directory matching the outer install folder name.
 The local EGS layout selects `Win64/KH_3/`; the standard nested Steam layout
 selects `Win64/KINGDOM HEARTS III/`. UE4SS uses its DLL directory by default

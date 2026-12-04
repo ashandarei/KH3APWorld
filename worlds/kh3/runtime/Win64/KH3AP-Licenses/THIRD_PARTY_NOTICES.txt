@@ -1,17 +1,17 @@
 KH3 Archipelago - required frozen runtime notices
 =================================================
 
-Runtime release: https://github.com/ashandarei/ue4ss-goa/releases/tag/v3.0.4
+Runtime release: https://github.com/ashandarei/ue4ss-goa/releases/tag/v3.0.5
 The copyright notices and MIT grants below apply to their listed components.
 Where upstream offers MIT OR Apache-2.0, this distribution uses MIT.
 
 MIT-licensed components
 ========================
 
-Components: RE-UE4SS 06dd053d3e537ec2b477ee76337661b15642d012, patternsleuth_bind 0.1.0
+Components: RE-UE4SS f0ba52019107f6777f45cee0872f0d753ca435c9, patternsleuth_bind 0.1.0
 Copyright (c) 2022 Narknon
 
-Components: USMapGenerator 06dd053d3e537ec2b477ee76337661b15642d012
+Components: USMapGenerator f0ba52019107f6777f45cee0872f0d753ca435c9
 Copyright (c) 2022 Shade
 
 Components: Dear-ImGui 81160fee56027226bc80b48e196d0332f5541a8c

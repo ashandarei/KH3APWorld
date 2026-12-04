@@ -169,4 +169,4 @@ class TestMoMRelease(TestCase):
 
     def test_release_endpoint_is_the_fixed_tag(self):
         self.assertEqual(mod.RELEASE_URL,
-                         "https://api.github.com/repos/ashandarei/MoM-GoA-AP/releases/tags/v0.1.5")
+                         "https://api.github.com/repos/ashandarei/MoM-GoA-AP/releases/tags/v0.1.6")

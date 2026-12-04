@@ -19,13 +19,13 @@
   },
   {
     "file": "LICENSE-UE4SS.txt",
-    "url": "https://raw.githubusercontent.com/ashandarei/ue4ss-goa/06dd053d3e537ec2b477ee76337661b15642d012/LICENSE",
+    "url": "https://raw.githubusercontent.com/ashandarei/ue4ss-goa/f0ba52019107f6777f45cee0872f0d753ca435c9/LICENSE",
     "sha256": "ddc030e25d0ea87aca4ae84c0ed3f868d69273c00c0c12ea1e26f1c6130f5d2e",
     "player_only": true
   },
   {
     "file": "LICENSE-02-GoA.txt",
-    "url": "https://raw.githubusercontent.com/ashandarei/02-GoA/397cfe13b14bf51457f7108fc76e14054f209b38/LICENSE",
+    "url": "https://raw.githubusercontent.com/ashandarei/02-GoA/efc0191ce507205b067eca8ef12ca23a9db3f2c4/LICENSE",
     "sha256": "baecf7797c19ee7ed07928231fedbe0d000fd2cf24a37b63c4810ce924b2fbb0",
     "player_only": true
   }

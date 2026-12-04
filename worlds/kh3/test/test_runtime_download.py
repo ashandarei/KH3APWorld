@@ -132,7 +132,7 @@ class TestRuntimeDownload(unittest.TestCase):
         self.assertEqual(config["ue4ss_sha256"], manifest["frozen_dll_sha256"]["UE4SS.dll"])
         self.assertEqual(config["proxy_sha256"]["dwmapi.dll"], manifest["frozen_dll_sha256"]["dwmapi.dll"])
         self.assertEqual(RuntimeDownload.release_url(config),
-                         "https://api.github.com/repos/ashandarei/ue4ss-goa/releases/tags/v3.0.4")
+                         "https://api.github.com/repos/ashandarei/ue4ss-goa/releases/tags/v3.0.5")
 
     def test_wrong_release_or_asset_metadata_never_stages_files(self):
         cases = []

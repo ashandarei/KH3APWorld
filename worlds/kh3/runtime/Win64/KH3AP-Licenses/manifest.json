@@ -1,18 +1,17 @@
 {
   "schema": 1,
-  "release": "v3.0.4",
-  "release_url": "https://github.com/ashandarei/ue4ss-goa/releases/tag/v3.0.4",
-  "ue4ss_revision": "06dd053d3e537ec2b477ee76337661b15642d012",
+  "release": "v3.0.5",
+  "release_url": "https://github.com/ashandarei/ue4ss-goa/releases/tag/v3.0.5",
+  "ue4ss_revision": "f0ba52019107f6777f45cee0872f0d753ca435c9",
   "frozen_dll_sha256": {
-    "UE4SS.dll": "1175f06c4a4aa52a7187a6271b926f38624fb1e88011155f52794ee9fbf9c576",
-    "dwmapi.dll": "027d188d2bbdd77820644d679079c876c990285cefcc59f1feb5e4d64b2e0ce8",
-    "xinput1_3.dll": "756cad002e1553cfa1a91ebe8c1b9380ffabe0b4b1916c4a4db802396ddfbef8"
+    "UE4SS.dll": "f24c1aa4aee32fcb6685080261665eb117c67c6a914eef1a02969f99fb4b8591",
+    "dwmapi.dll": "027d188d2bbdd77820644d679079c876c990285cefcc59f1feb5e4d64b2e0ce8"
   },
   "embedded_font_evidence": [
     {
       "name": "Roboto",
       "sha256": "4e147ab64b9fdf6d89d01f6b8c3ca0b3cddc59d608a8e2218f9a2504b5c98e14",
-      "offset": 15664192,
+      "offset": 15618240,
       "size": 168260,
       "metadata": {
         "0": [
@@ -35,7 +34,7 @@
     {
       "name": "FaSolid900",
       "sha256": "f9d6933d04c59a42aca30bd88eec38bb9cbeb69b1547fd550ef73eba0bce7a1a",
-      "offset": 15460944,
+      "offset": 15414992,
       "size": 202744,
       "metadata": {
         "0": [
@@ -62,9 +61,9 @@
   "components": [
     {
       "name": "RE-UE4SS",
-      "version": "06dd053d3e537ec2b477ee76337661b15642d012",
+      "version": "f0ba52019107f6777f45cee0872f0d753ca435c9",
       "license": "MIT",
-      "source": "https://github.com/ashandarei/ue4ss-goa/blob/06dd053d3e537ec2b477ee76337661b15642d012/LICENSE",
+      "source": "https://github.com/ashandarei/ue4ss-goa/blob/f0ba52019107f6777f45cee0872f0d753ca435c9/LICENSE",
       "license_files": [
         "THIRD_PARTY_NOTICES.txt"
       ],
@@ -73,9 +72,9 @@
     },
     {
       "name": "USMapGenerator",
-      "version": "06dd053d3e537ec2b477ee76337661b15642d012",
+      "version": "f0ba52019107f6777f45cee0872f0d753ca435c9",
       "license": "MIT",
-      "source": "https://github.com/ashandarei/ue4ss-goa/blob/06dd053d3e537ec2b477ee76337661b15642d012/UE4SS/src/USMapGenerator/LICENSE",
+      "source": "https://github.com/ashandarei/ue4ss-goa/blob/f0ba52019107f6777f45cee0872f0d753ca435c9/UE4SS/src/USMapGenerator/LICENSE",
       "license_files": [
         "THIRD_PARTY_NOTICES.txt"
       ],
@@ -141,7 +140,7 @@
       "name": "Lua",
       "version": "5.4.4",
       "license": "MIT",
-      "source": "https://github.com/ashandarei/ue4ss-goa/blob/06dd053d3e537ec2b477ee76337661b15642d012/deps/first/LuaRaw/include/lua.h",
+      "source": "https://github.com/ashandarei/ue4ss-goa/blob/f0ba52019107f6777f45cee0872f0d753ca435c9/deps/first/LuaRaw/include/lua.h",
       "license_files": [
         "THIRD_PARTY_NOTICES.txt"
       ],
@@ -515,7 +514,7 @@
       "name": "patternsleuth_bind",
       "version": "0.1.0",
       "license": "MIT (UE4SS parent)",
-      "source": "https://github.com/ashandarei/ue4ss-goa/tree/06dd053d3e537ec2b477ee76337661b15642d012/deps/first/patternsleuth_bind",
+      "source": "https://github.com/ashandarei/ue4ss-goa/tree/f0ba52019107f6777f45cee0872f0d753ca435c9/deps/first/patternsleuth_bind",
       "license_files": [
         "THIRD_PARTY_NOTICES.txt"
       ],
@@ -794,7 +793,7 @@
       "license_files": [
         "THIRD_PARTY_NOTICES.txt"
       ],
-      "evidence": "Complete embedded TTF matched frozen UE4SS.dll at byte offset 15664192.",
+      "evidence": "Complete embedded TTF matched frozen UE4SS.dll at byte offset 15618240.",
       "selected_license": "Apache-2.0"
     },
     {
@@ -805,7 +804,7 @@
       "license_files": [
         "THIRD_PARTY_NOTICES.txt"
       ],
-      "evidence": "Complete embedded TTF SHA-256 f9d6933d04c59a42aca30bd88eec38bb9cbeb69b1547fd550ef73eba0bce7a1a matched frozen UE4SS.dll at byte offset 15460944. Font files use OFL, rather than the SVG/JS icon license.",
+      "evidence": "Complete embedded TTF SHA-256 f9d6933d04c59a42aca30bd88eec38bb9cbeb69b1547fd550ef73eba0bce7a1a matched frozen UE4SS.dll at byte offset 15414992. Font files use OFL, rather than the SVG/JS icon license.",
       "selected_license": "OFL-1.1"
     },
     {
@@ -868,6 +867,6 @@
     }
   ],
   "files": {
-    "THIRD_PARTY_NOTICES.txt": "86b6647a2d05380ba167a5b45080585e6d7bcf334f915ca95bf8d64da2180b68"
+    "THIRD_PARTY_NOTICES.txt": "98f649148cd5f4f80b723354a7635b4ddbbf8b74d984ef68859b754926ef6a23"
   }
 }

@@ -109,7 +109,7 @@ def _settings_file_compliant(settings_path: Path, win64: Path) -> bool:
 
 
 def ue4ss_settings_relative_paths(win64: Path) -> tuple[Path, ...]:
-    # The global settings are managed separately. UE4SS v3.0.4 selects a
+    # The global settings are managed separately. UE4SS selects a
     # game override only from a direct child named for the outer install folder.
     default = Path("UE4SS-settings.ini")
     name = ue4ss_game_specific_config_name(win64.parent.parent)
