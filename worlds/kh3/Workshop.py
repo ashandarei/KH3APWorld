@@ -14,7 +14,6 @@ WORKSHOP_OPTIONS = {
     'photo_mission': 'photo_missions_pool',
     'keyblade_upgrade': 'keyblade_upgrade_rewards_pool',
 }
-WORKSHOP_STATE_FILE = 'runtime_workshop.json'
 
 # Request gates are removed by the probe. These gates describe repeatable access
 # to the actual subjects, independently of their former request-unlock world.

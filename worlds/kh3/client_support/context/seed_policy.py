@@ -364,4 +364,4 @@ class ClientSeedPolicyMixin:
         if reason == "save_seed_mismatch":
             recovery = getattr(getattr(self, "ui", None), "show_seed_guard_recovery", None)
             if callable(recovery):
-                recovery(status=status, seed_id=self.expected_seed_id(), slot_name=self.auth)
+                recovery(status=status)

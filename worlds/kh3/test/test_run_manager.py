@@ -325,7 +325,7 @@ class KH3RunManagerTest(unittest.TestCase):
             self.assertEqual(refreshed.server_address, "wss://archipelago.gg:45678")
             self.assertEqual(refreshed.room_url, "https://archipelago.gg/room/example-room")
 
-            service.install_managed_pak_when_none(imported.run_id)
+            service.activate(imported.run_id, require_no_installed_pak=True)
             startup_profile = service.active_connection_profile()
             self.assertIsNotNone(startup_profile)
             self.assertEqual(startup_profile.run_id, imported.run_id)
@@ -481,7 +481,7 @@ class KH3RunManagerTest(unittest.TestCase):
                 server_address="wss://archipelago.gg:45678",
                 connection_slot_name="SaveMgrTest",
             ).run
-            archipelago = service.install_managed_pak_when_none(archipelago.run_id)
+            archipelago = service.activate(archipelago.run_id, require_no_installed_pak=True).run
             live_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
             live_save.parent.mkdir(parents=True, exist_ok=True)
             live_save.write_bytes(b"archipelago-progress")

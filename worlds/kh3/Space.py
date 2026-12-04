@@ -77,10 +77,6 @@ def _locations():
 SPACE_LOCATIONS = tuple(dict(row, world='Space', source_table='GummiSpace', type='space',
                              primary_item_name='', vanilla_item_name='') for row in _locations())
 SPACE_LOCATION_IDS = {row['name']: SPACE_LOCATION_ID_BASE + row['offset'] for row in SPACE_LOCATIONS}
-SPACE_BY_SOURCE = {row['source_id']: row for row in SPACE_LOCATIONS}
-KNOWN_SPACE_SOURCES = frozenset(SPACE_BY_SOURCE) | {
-    f'mission_{mid:02}' for mid in RETIRED_EXPLORATION_MISSIONS
-}
 
 
 def space_locations(enabled: bool, *, include_grindy_space_missions: bool = False,

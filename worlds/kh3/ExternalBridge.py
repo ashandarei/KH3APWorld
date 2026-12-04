@@ -47,7 +47,6 @@ _get_process_status_windows_api = _process_status._get_process_status_windows_ap
 
 KH3_PROCESS_NAME = os.environ.get("KH3_PROCESS_NAME", "KINGDOM HEARTS III.exe")
 KH3_PROCESS_STATUS_CACHE_SECONDS = float(os.environ.get("KH3_PROCESS_STATUS_CACHE_SECONDS", "5"))
-GARDEN_OF_ASSEMBLAGE_RUNTIME_MAP_NAMES = ("GoA_01", "GoA_02")
 
 
 def is_process_running(process_name: str) -> bool:
@@ -71,12 +70,6 @@ def is_process_running(process_name: str) -> bool:
     except (OSError, subprocess.SubprocessError):
         return False
     return process_name.casefold() in _subprocess_stdout_text(result).casefold()
-
-
-class BridgeBackend(Protocol):
-    """Runnable external bridge backend compatibility contract."""
-
-    def run(self, session: KH3BridgeSession, status_writer: "BridgeRuntimeStatusWriter | None" = None) -> int: ...
 
 
 class BridgeReporter(Protocol):

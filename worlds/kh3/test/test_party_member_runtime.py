@@ -437,7 +437,7 @@ class TestPartyMemberCatalog(unittest.TestCase):
     def test_seed_builder_emits_party_randomization_settings(self) -> None:
         from ..seedgen.remaps import add_runtime_settings
         metadata = {}
-        add_runtime_settings(KH3_ROOT / "randomizer", "party-contract-test", {"pools":{"Party Members":"Randomize"}, "exceptions":{"Party Chaos":True}}, metadata)
+        add_runtime_settings(KH3_ROOT / "randomizer", {"pools":{"Party Members":"Randomize"}, "exceptions":{"Party Chaos":True}}, metadata)
         self.assertTrue(metadata["party_randomization_initially_enabled"])
         self.assertTrue(metadata["party_randomize_on_room_change"])
 

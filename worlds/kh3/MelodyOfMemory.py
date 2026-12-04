@@ -40,9 +40,6 @@ def placed_music_chest(placement_id: str, song_id: int, difficulty: int) -> dict
     return row
 
 
-MOM_DIFFICULTIES = ("Beginner", "Standard", "Proud")
-
-
 def song_location_name(song: dict) -> str:
     return f"Melody of Memory - {song['name']} ({song['series']}) Clear"
 

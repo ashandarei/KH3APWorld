@@ -71,10 +71,9 @@ def test_native_window_tabs_dialogs_and_shutdown():
                             return texts
                         debug = app.views["KH3 Debug"].frame
                         debug_labels = set(widget_texts(debug, "TLabel"))
-                        assert {"Saves", "Highest AP Index", "Received / Pending / Applied",
-                                "Special Battle"} <= debug_labels
+                        assert {"Saves", "Highest AP Index", "Received / Pending / Applied"} <= debug_labels
                         assert {"Checks", "Current Map", "Sora State", "Map Safe?",
-                                "Last Ingredient Spot"}.isdisjoint(debug_labels)
+                                "Special Battle", "Last Ingredient Spot"}.isdisjoint(debug_labels)
                         assert not any("UObjects" in label for label in debug_labels)
                         assert widget_texts(debug, "TButton") == []
                         save_manager = app.views["Save Manager"]
@@ -197,8 +196,15 @@ def test_native_window_tabs_dialogs_and_shutdown():
                         assert config.patch_tooltip.window is not None
                         config.patch_tooltip.hide()
                         debug = app.views["KH3 Debug"]
-                        assert debug.counts_tooltip.widget is debug.labels["item_counts"]
+                        assert debug.counts_tooltip.widget is debug.item_counts
                         assert debug.slots.winfo_children()[0].tooltip.text
+                        delivery = {"native_delivery_ready": True, "native_delivery_summary": {
+                            "received_count": 5, "pending_count": 2, "applied_count": 3, "highest_received_index": 4,
+                        }}
+                        with patch.object(ctx._get_status_snapshot_service(), "protocol_payload_reader", return_value=delivery):
+                            await debug.refresh()
+                        assert debug.highest_ap_index.cget("text") == "4"
+                        assert debug.item_counts.cget("text") == "5 / 2 / 3"
                         # The normal slide is still moving halfway through Kivy's
                         # duration, but clicking the selected tab again snaps to it.
                         app.tabs.buttons[str(app.pages["Hints"])].invoke()
@@ -931,7 +937,7 @@ def test_seed_guard_recovery_explains_automatic_retry_without_manual_activation(
         "other": SimpleNamespace(run_id="other", seed_id="11111111111111111111", effective_slot_name="Sora"),
     })
     app.views = {"Save Manager": view}
-    asyncio.run(app._show_seed_guard_recovery("Mismatch: test", "22222222222222222222", "Sora"))
+    asyncio.run(app._show_seed_guard_recovery("Mismatch: test"))
     app.ctx.request_activate_kh3_run.assert_not_called()
     assert not app.seed_recovery_pending
     app.tabs.select.assert_not_called()
@@ -945,8 +951,8 @@ def test_seed_guard_recovery_deduplicates_pending_dialogs():
     app = KH3Manager.__new__(KH3Manager)
     app.closed = False
     app.spawn = Mock(side_effect=lambda coroutine: coroutine.close())
-    app.show_seed_guard_recovery(status="Mismatch", seed_id="seed", slot_name="Sora")
-    app.show_seed_guard_recovery(status="Mismatch", seed_id="seed", slot_name="Sora")
+    app.show_seed_guard_recovery(status="Mismatch")
+    app.show_seed_guard_recovery(status="Mismatch")
     app.spawn.assert_called_once()
 
 
@@ -966,9 +972,7 @@ def test_seed_guard_disconnect_offers_save_recovery_only_for_save_mismatch(reaso
     ctx._get_seed_policy_service = Mock(return_value=policy)
     ctx.disconnect_for_seed_guard(reason, "Mismatch: test")
     if reason == "save_seed_mismatch":
-        ctx.ui.show_seed_guard_recovery.assert_called_once_with(
-            status="Mismatch: test", seed_id="22222222222222222222", slot_name="Sora",
-        )
+        ctx.ui.show_seed_guard_recovery.assert_called_once_with(status="Mismatch: test")
     else:
         ctx.ui.show_seed_guard_recovery.assert_not_called()
 

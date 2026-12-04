@@ -6,7 +6,6 @@ Only the package layout used by the bundled KH3 templates is accepted.
 
 from __future__ import annotations
 
-import copy
 import struct
 import zlib
 from dataclasses import dataclass
@@ -368,9 +367,6 @@ class Asset:
         if len(tables) != 1:
             raise AssetError("Expected one DataTable export")
         return tables[0]
-
-    def clone_row(self, row):
-        return copy.deepcopy(self.rows[row])
 
     def encode(self):
         contents = []

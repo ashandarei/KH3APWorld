@@ -7,7 +7,6 @@ import logging
 import os
 import sys
 import tempfile
-import time
 import urllib.parse
 import zipfile
 from contextlib import contextmanager
@@ -373,40 +372,3 @@ def status(root: Path) -> InstallationStatus:
            for name, entry in state["files"].items()):
         return InstallationStatus(False, "Managed installation files are missing or changed — Install / Repair.")
     return InstallationStatus(True, f"MoM integration {state['mod_version']} installed. Install / Repair verifies this client's pinned release.")
-
-
-
-def test_launch(root: Path, progress=lambda message: None, timeout: float = 180) -> str:
-    import psutil
-    root = validate_game(root)
-    require_closed(root)
-    state = read_state(root)
-    if not state or not status(root).ok:
-        raise RuntimeError("Install / Repair the MoM integration before testing it.")
-    version = state["mod_version"]
-    _, match = _registered_install(root, discover_installs())
-    if not safe_path(root, MOD_PATH).is_file():
-        raise RuntimeError("Install the integration first.")
-    with install_lock(root):
-        require_closed(root)
-        pending = safe_path(root, SONG_REQUEST)
-        if pending.exists():
-            pending.unlink(missing_ok=True)
-            logger.info("Cleared pending MoM song request before installation test at %s", pending)
-        started = time.time()
-        os.startfile(match)
-    progress("MoM is starting through Epic. First-launch setup can take a few minutes…")
-    ready = safe_path(root, "UserData/MoMInstallReady.json")
-    while time.time() - started < timeout:
-        try:
-            if ready.stat().st_mtime >= started:
-                record = json.loads(ready.read_text(encoding="utf-8-sig"))
-                process = psutil.Process(record["process_id"])
-                if (record.get("schema") == 1 and record.get("version") == version
-                        and process.create_time() >= started - 3
-                        and Path(process.exe()).resolve() == (root / MOM_EXE).resolve()):
-                    return "Test passed: our mod loaded successfully. MoM is open for controller testing."
-        except (OSError, ValueError, KeyError, psutil.Error):
-            pass
-        time.sleep(.5)
-    raise RuntimeError("MoM did not report ready within three minutes. Open Logs for details; first-launch setup may still be running.")

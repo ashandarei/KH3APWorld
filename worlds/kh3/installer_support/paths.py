@@ -80,13 +80,6 @@ def wine_visible_path_text(path: Path) -> str:
     return str(path)
 
 
-def steamapps_dir_for_kh3_root(kh3_root_dir: Path) -> Path | None:
-    for path in (kh3_root_dir, *kh3_root_dir.parents):
-        if path.name.casefold() == "steamapps":
-            return path
-    return None
-
-
 def proton_prefix_dir_for_kh3_root(kh3_root_dir: Path) -> Path | None:
     return wine_prefix_for_kh3(kh3_root_dir)
 

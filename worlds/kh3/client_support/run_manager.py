@@ -1333,24 +1333,6 @@ class KH3RunManagerService:
         self.invalidate_inventory_cache()
         return self.get_run(next_run_id)
 
-    def install_managed_pak_when_none(
-        self,
-        run_id: str,
-        *,
-        save_dir_override: Path | str | None = None,
-        active_save_seed_id: str | None = None,
-        active_save_run_id: str | None = None,
-    ) -> KH3RunInfo:
-        """Install a generated pak through the same transactional save switch as a manual activation."""
-
-        return self.activate(
-            run_id,
-            require_no_installed_pak=True,
-            save_dir_override=save_dir_override,
-            active_save_seed_id=active_save_seed_id,
-            active_save_run_id=active_save_run_id,
-        ).run
-
     def _snapshot_current_save(self, run: KH3RunInfo, save_dir: Path) -> tuple[int, tuple[str, ...]]:
         if run.run_dir is None:
             raise KH3RunManagerError(f"Cannot snapshot unmanaged KH3 run: {run.run_id}")

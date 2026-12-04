@@ -100,7 +100,7 @@ class ClientNotificationsMixin:
         return service
 
     def mark_existing_runtime_game_over_processed(self) -> None:
-        self._get_deathlink_service().mark_existing_game_over_processed(self.bridge_dir)
+        self._get_deathlink_service().mark_existing_game_over_processed()
 
     async def handle_runtime_deathlink_game_over(self) -> None:
         await self._get_deathlink_service().handle_runtime_game_over(self.bridge_dir)

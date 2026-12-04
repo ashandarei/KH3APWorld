@@ -31,7 +31,6 @@ KH3_TEMPLATE_URL = "https://github.com/ashandarei/AP-GOA-KH3/releases/download/2
 KH3_TEMPLATE_SIZE = 227837
 KH3_TEMPLATE_SHA256 = "f6665cea301c2f5ecdc47f63dc95163137beb4975cd1ab6d6e4e837037bcb17a"
 KH3_TOOL_DOWNLOAD_USER_AGENT = "Archipelago-KH3-Client/tool-bootstrap"
-KH3_MINIMUM_GENERATED_PAK_SIZE_BYTES = 5 * 1024
 KH3_PAK_STAGING_HASH_LENGTH = 12
 KH3_RANDOMIZER_BACKEND_FINGERPRINT_RELATIVE_PATH = (
     "KINGDOM HEARTS III/Content/Archipelago/kh3_randomizer_backend.json"
@@ -136,15 +135,6 @@ def iter_kh3_slots(multidata: dict[str, Any], requested_slot: int | None = None)
     if not kh3_slots:
         raise KH3PakGenerationError("This AP zip does not contain a Kingdom Hearts III slot.")
     return kh3_slots
-
-
-def kh3_ap_pak_glob_for_seed(seed: str) -> str:
-    match = re.fullmatch(r"(AP_\d+)-(\d+)-(.+)", seed)
-    if not match:
-        match = re.fullmatch(r"(AP_\d+)_P(\d+)_(.+)", seed)
-    if match:
-        return f"pakchunk9-*-randomizer-{match.group(1)}-{match.group(2)}_99_P.pak"
-    return f"pakchunk99-randomizer-{seed}*_99_P.pak"
 
 
 def _host_tool_env() -> dict[str, str]:
@@ -448,42 +438,10 @@ def build_olympus_coliseum_compat_pak(
     return output_pak_path
 
 
-def remove_existing_pak_candidates(work_dir: Path, seed: str) -> None:
-    """Prevent a stale output from being mistaken for the result of this invocation."""
-    for candidate in work_dir.glob(kh3_ap_pak_glob_for_seed(seed)):
-        try:
-            candidate.unlink()
-        except OSError as exc:
-            raise KH3PakGenerationError(f"Could not remove stale KH3 pak output: {candidate}") from exc
-
-
 def kh3_pak_staging_directory_name(seed: str) -> str:
     """Return the short directory name used by the Python pak staging implementation."""
 
     return hashlib.sha256(str(seed or "").encode("utf-8")).hexdigest()[:KH3_PAK_STAGING_HASH_LENGTH]
-
-
-def select_generated_pak(work_dir: Path, seed: str, slot_name: str) -> Path:
-    pak_candidates = sorted(
-        work_dir.glob(kh3_ap_pak_glob_for_seed(seed)),
-        key=lambda path: path.stat().st_mtime,
-        reverse=True,
-    )
-    if not pak_candidates:
-        raise KH3PakGenerationError(f"KH3 randomizer did not produce a pak for slot '{slot_name}'.")
-
-    pak_path = pak_candidates[0]
-    try:
-        pak_size = pak_path.stat().st_size
-    except OSError as exc:
-        raise KH3PakGenerationError(f"Could not inspect generated KH3 pak: {pak_path}") from exc
-    if pak_size < KH3_MINIMUM_GENERATED_PAK_SIZE_BYTES:
-        raise KH3PakGenerationError(
-            f"KH3 randomizer produced an incomplete pak for slot '{slot_name}' "
-            f"({pak_size} bytes; minimum {KH3_MINIMUM_GENERATED_PAK_SIZE_BYTES} bytes). "
-            "Please regenerate the seed file."
-        )
-    return pak_path
 
 
 def validate_generated_seed_staging(randomizer_root: Path, seed: str, slot_name: str) -> None:

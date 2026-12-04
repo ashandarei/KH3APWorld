@@ -511,7 +511,7 @@ def test_blacklist_config_reaches_generated_runtime_settings(templates):
     from ..seedgen.remaps import add_runtime_settings
     config, _, metadata = inputs(templates)
     config["boss_blacklist"] = ["Yozora"]
-    add_runtime_settings(templates, metadata["seed"], config, metadata)
+    add_runtime_settings(templates, config, metadata)
     assert metadata["native_randomization"]["boss_blacklist"] == ["BOSS_0106"]
     assert "enemy_runtime_remap" not in metadata
     assert "boss_runtime_remap" not in metadata

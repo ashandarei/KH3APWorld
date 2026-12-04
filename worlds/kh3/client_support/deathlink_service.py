@@ -51,7 +51,7 @@ class DeathLinkService:
         except Exception as exc:
             self.log_exception("Failed to submit KH3 DeathLink: %s", exc)
 
-    def mark_existing_game_over_processed(self, bridge_dir):
+    def mark_existing_game_over_processed(self):
         # Native observations already own the current episode. A reconnect
         # republishes the network binding without inspecting a death screen.
         self._last_control = None

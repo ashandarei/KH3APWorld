@@ -114,7 +114,7 @@ def generate_seed(root: Path, output: Path, seed: str, config: dict, items: dict
     defaults = json.loads((root / "wwwroot/DefaultKH3.json").read_text(encoding="utf-8-sig"))
     metadata["slot_data"]["runtime_reward_bundles"] = runtime_reward_bundles(items, defaults, metadata["slot_data"])
     randomize_options(seed, items, config, defaults)
-    add_runtime_settings(root, seed, config, metadata)
+    add_runtime_settings(root, config, metadata)
     hints = make_hints(seed, config, metadata)
     tables = Tables(root)
     qol = tables.settings(config, seed, hints)

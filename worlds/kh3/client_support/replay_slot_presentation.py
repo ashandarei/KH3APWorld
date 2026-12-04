@@ -64,9 +64,6 @@ class ReplaySlotSummary:
             lines.append(f"... {remaining} more")
         return "\n".join(lines)
 
-    def as_legacy_dict(self) -> dict[str, str]:
-        return {"label": self.label, "text": self.text, "tooltip": self.tooltip}
-
 
 def _slot_number(payload: Payload) -> int:
     save_slot = payload.get("save_slot")
@@ -77,54 +74,6 @@ def _slot_number(payload: Payload) -> int:
     except (TypeError, ValueError):
         match = re.search(r"KHIII_slot(\d+)\.bin$", str(payload.get("slot_file") or ""))
         return int(match.group(1)) if match else -1
-
-
-def describe_save_slot(
-    ledger: Any,
-    runtime_display: Any = None,
-    runtime_current: Any = None,
-) -> str:
-    using_runtime = False
-    using_runtime_current = False
-    if isinstance(runtime_current, dict) and runtime_current.get("status") == "known":
-        resolution = runtime_current
-        using_runtime = True
-        using_runtime_current = True
-    elif isinstance(runtime_display, dict) and runtime_display.get("status") == "known":
-        resolution = runtime_display
-        using_runtime = True
-    elif isinstance(ledger, dict):
-        resolution = ledger.get("last_resolution")
-    else:
-        return "-"
-    if not isinstance(resolution, dict) and isinstance(ledger, dict):
-        resolution = ledger.get("last_matched_resolution")
-    if not isinstance(resolution, dict):
-        return "-"
-    if not using_runtime and resolution.get("status") != "matched":
-        return f"Unknown ({resolution.get('reason') or 'unknown'})"
-    number = _slot_number(resolution)
-    if number == 0:
-        description = "Auto (slot 0)"
-        if using_runtime_current and isinstance(runtime_display, dict) and runtime_display.get("status") == "known":
-            display_number = _slot_number(runtime_display)
-            if display_number > 0:
-                description += f" | Last manual: Slot {display_number}"
-        return description
-    if number > 0:
-        return f"Slot {number}"
-    return str(resolution.get("slot_file") or "Unknown")
-
-
-def describe_last_save_loaded(payload: Any) -> str:
-    if not isinstance(payload, dict) or str(payload.get("access_kind") or "") != "load":
-        return "-"
-    number = _slot_number(payload)
-    if number == 0:
-        return "Auto (slot 0)"
-    if number > 0:
-        return f"Slot {number}"
-    return str(payload.get("slot_file") or "-")
 
 
 def slot_replay_index(slots: Payload, slot_number: int) -> int | None:

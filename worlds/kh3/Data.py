@@ -156,10 +156,6 @@ PROGRESSIVE_KEYBLADE_LEVEL_ITEM_NAME_BY_KEYBLADE = {
     keyblade_name: f"Progressive {keyblade_name} Level"
     for keyblade_name, _ in KEYBLADE_ENHANCEMENT_GROUPS
 }
-PROGRESSIVE_KEYBLADE_LEVEL_KEYBLADE_BY_ITEM_NAME = {
-    item_name: keyblade_name
-    for keyblade_name, item_name in PROGRESSIVE_KEYBLADE_LEVEL_ITEM_NAME_BY_KEYBLADE.items()
-}
 PROGRESSIVE_KEYBLADE_LEVEL_RUNTIME_TOKEN_BY_ITEM_NAME = {
     PROGRESSIVE_KEYBLADE_LEVEL_ITEM_NAME: PROGRESSIVE_KEYBLADE_LEVEL_RUNTIME_TOKEN,
     **{
@@ -201,7 +197,6 @@ TRAP_RUNTIME_TOKENS = frozenset(TRAP_RUNTIME_TOKEN_BY_ITEM_NAME.values())
 
 ULTIMA_WEAPON_ITEM_NAME = "Ultima Weapon"
 YOZORA_REWARD_SOURCE_KEY = ("Event", "EVENT_YOZORA_001")
-ULTIMA_WEAPON_RUNTIME_TOKEN = "WEP_KEYBLADE_SO_015"
 ULTIMA_WEAPON_SHARD_ITEM_NAME = "Ultima Weapon Shard"
 GATE_OPENER_ITEM_NAME = "Gate Opener"
 GATE_OPENER_RUNTIME_TOKEN = "KEY_ITEM20"
@@ -723,16 +718,6 @@ PROGRESSION_KEYWORDS = (
     "Archipelago Item",
 )
 
-OPTIONAL_WORLD_NAMES = {
-    "Lucky Emblems",
-    "Battlegate Reports",
-    "Battlegate Rewards",
-    "Data Battles",
-    "Re Mind",
-    "Unreality",
-    "Keyblade Graveyard",
-    "The Final World",
-}
 ALWAYS_ON_WORLD_NAME = "Always On"
 VANILLA_LOCATION_POOL_VALUE = 1
 RANDOMIZE_LOCATION_POOL_VALUE = 2

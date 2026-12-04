@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import zipfile
 from collections import Counter
 from pathlib import Path
@@ -117,6 +116,7 @@ from ..Options import (
 )
 from ..PakGenerator import generate_kh3_pak_from_container, load_kh3_container_data
 from ..SlotData import SERVER_SEED_FORMAT_VERSION, decode_slot_data
+from ..seedgen.generator import pak_name
 from ..seedgen.localization import make_hints
 from . import KH3TestBase
 from .test_helpers import KH3WorldIntegrityMixin
@@ -868,7 +868,7 @@ battle_level_mode: "{battle}"
                     setattr(self.world.options, name, option)
                 slot = decode_slot_data(self.world.fill_slot_data())
                 metadata = {"seed": "settings-test", "slot": 1, "slot_name": "Sora", "slot_data": slot}
-                add_runtime_settings(root, "settings-test", slot["kh3_randomizer"], metadata)
+                add_runtime_settings(root, slot["kh3_randomizer"], metadata)
                 documents = runtime_documents(metadata)
                 settings = json.loads(encode_document(SETTINGS_FILE, documents[SETTINGS_FILE]))
                 options = settings["slot_data"]
@@ -1253,11 +1253,8 @@ battle_level_mode: "{battle}"
                 archive.writestr(KH3_CONTAINER_PAYLOAD, json.dumps(payload))
 
             def fake_generate(_root, work_dir, seed, _config, _options, _metadata):
-                match = re.fullmatch(r"(AP_\d+)_P(\d+)_(.+)", seed)
-                self.assertIsNotNone(match)
-                ap_seed_id, player_num, player_name = match.groups()
-                pak = work_dir / f"pakchunk9-{player_name}-randomizer-{ap_seed_id}-{player_num}_99_P.pak"
-                pak.write_bytes(b"x" * PakGenerator.KH3_MINIMUM_GENERATED_PAK_SIZE_BYTES)
+                pak = work_dir / pak_name(seed)
+                pak.write_bytes(b"generated pak")
                 spoiler = work_dir / f"SpoilerLog-{seed}.txt"
                 spoiler.write_text("spoiler", encoding="utf-8")
                 return pak, spoiler
@@ -1276,15 +1273,10 @@ battle_level_mode: "{battle}"
             expected_spoiler = output_dir / "SpoilerLog-AP_123456789_P2_KH3-EZ5.txt"
             self.assertEqual(result.pak_path, expected_pak.resolve())
             self.assertEqual(result.spoiler_log_path, expected_spoiler.resolve())
-            self.assertTrue(expected_pak.is_file())
+            self.assertEqual(expected_pak.read_bytes(), b"generated pak")
             self.assertTrue(expected_spoiler.is_file())
             self.assertFalse((output_dir / f"KH3-EZ5_{expected_pak.name}").exists())
             validate_staging.assert_called_once()
-
-    def test_kh3_pak_glob_accepts_archipelago_player_file_seed_name(self) -> None:
-        glob = PakGenerator.kh3_ap_pak_glob_for_seed("AP_123456789_P2_KH3-EZ5")
-
-        self.assertEqual(glob, "pakchunk9-*-randomizer-AP_123456789-2_99_P.pak")
 
     def test_junk_world_pool_excludes_progression_items(self) -> None:
         self.world_setup()

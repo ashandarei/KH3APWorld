@@ -8,26 +8,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .replay_slot_presentation import (
-    ReplaySlotSelectionInput,
-    ReplaySlotSummary,
-    build_replay_slot_summaries,
-)
+from .replay_slot_presentation import ReplaySlotSummary
 
 logger = logging.getLogger(__name__)
 Payload = Mapping[str, Any]
-CLIENT_STATUS_KEYS = (
-    "slot_replay_indices received_items highest_ap_index pending_items applied_items "
-    "runtime_blocking_ui special_battle_mode runtime_safe_context ap_items_grantable"
-).split()
-
-
-@dataclass(frozen=True, slots=True)
-class RuntimeGrantSummary:
-    blocking_ui: str
-    special_battle_mode: str
-    safe_context: str
-    ap_items_grantable: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,46 +21,16 @@ class ClientStatusSnapshot:
     highest_ap_index: str
     pending_items: str
     applied_items: str
-    runtime_grant: RuntimeGrantSummary
 
     @property
     def item_counts(self) -> str:
         return f"{self.received_items} / {self.pending_items} / {self.applied_items}"
 
-    @property
-    def slot_replay_indices(self) -> str:
-        return " | ".join(summary.text for summary in self.replay_slots) or "-"
-
-    def value_for(self, key: str) -> str:
-        runtime_fields = {
-            "runtime_blocking_ui": self.runtime_grant.blocking_ui,
-            "special_battle_mode": self.runtime_grant.special_battle_mode,
-            "runtime_safe_context": self.runtime_grant.safe_context,
-            "ap_items_grantable": self.runtime_grant.ap_items_grantable,
-        }
-        if key == "slot_replay_indices":
-            return self.slot_replay_indices
-        if key in runtime_fields:
-            return runtime_fields[key]
-        value = getattr(self, key, "-")
-        return value if isinstance(value, str) else "-"
-
-    def as_legacy_dict(self) -> dict[str, str]:
-        return {key: self.value_for(key) for key in CLIENT_STATUS_KEYS}
-
 
 @dataclass(frozen=True, slots=True)
 class InstalledRuntimeSummary:
     installed: bool
-    ue4ss_ok: bool
-    ue4ss_settings_ok: bool
-    ue4ss_conflict: bool
-    ue4ss_existing: bool
-    probe_layout_ready: bool
     ue4ss_status: str
-    ue4ss_compatibility: str
-    probe_status: str
-    goa_status: str
     patch_tooltip: str
     goa_version: str
 
@@ -105,21 +59,6 @@ def format_probe_dll_status(runtime: Payload) -> str:
     if runtime.get("probe_dll_short_hash"):
         details.append(f"sha256 {runtime['probe_dll_short_hash']}")
     return " | ".join(details)
-
-
-def format_goa_mod_status(goa: Payload) -> str:
-    status = str(goa.get("status") or "unknown")
-    version = str(goa.get("expected_version") or "").strip()
-    suffix = f" v{version}" if version else ""
-    if status == "current":
-        return f"Current{suffix}"
-    if status == "outdated":
-        if isinstance(goa.get("installed_size"), int) and isinstance(goa.get("expected_size"), int):
-            return f"Outdated; installed {goa['installed_size']} bytes, expected {goa['expected_size']}"
-        return f"Outdated; Patch Game will update{suffix}"
-    if status == "missing":
-        return f"Missing; Patch Game will install{suffix}"
-    return "Installed; version check unavailable"
 
 
 def format_goa_mod_version(goa: Payload) -> str:
@@ -233,32 +172,16 @@ def build_installed_runtime_summary(runtime: Payload, goa: Payload) -> Installed
         ue4ss_status = format_probe_dll_status(runtime)
     else:
         ue4ss_status = "Missing or different"
-    existing = bool(runtime.get("ue4ss_existing"))
-    compatibility = (
-        "Different UE4SS detected; install will back it up and replace it"
-        if conflict
-        else "KH3 AP runtime active"
-        if existing
-        else "No UE4SS detected"
-    )
     return InstalledRuntimeSummary(
         installed=installed,
-        ue4ss_ok=ue4ss_ok,
-        ue4ss_settings_ok=settings_ok,
-        ue4ss_conflict=conflict,
-        ue4ss_existing=existing,
-        probe_layout_ready=probe_ready,
         ue4ss_status=ue4ss_status,
-        ue4ss_compatibility=compatibility,
-        probe_status="Installed in active Mods layouts" if probe_ready else "Missing, different, or legacy enabled",
-        goa_status=format_goa_mod_status(goa),
         patch_tooltip=patch_game_tooltip(runtime, goa),
         goa_version=format_goa_mod_version(goa),
     )
 
 
 class ClientStatusPresenter:
-    """Compose context state and bridge payloads into typed GUI snapshots."""
+    """Inspect the installed runtime and locate the active save directory for the client."""
 
     def __init__(
         self,
@@ -288,40 +211,7 @@ class ClientStatusPresenter:
         self._goa_status_revision += 1
         self._cached_goa_status = None
 
-    def build_status_snapshot_from_payloads(self, payloads: Mapping[str, Payload]) -> ClientStatusSnapshot:
-        delivery = payloads["item_delivery_payload"]
-        native_summary = delivery.get("native_delivery_summary")
-        native_status = payloads["runtime_status"].get("presentation", {})
-        def status_text(key: str) -> str:
-            value = native_status.get(key) if isinstance(native_status, Mapping) else None
-            return value if isinstance(value, str) and value else "Unavailable"
-
-        runtime = RuntimeGrantSummary(
-            blocking_ui=status_text("blocking_ui"),
-            special_battle_mode=status_text("special_battle_mode"),
-            safe_context=status_text("safe_context"),
-            ap_items_grantable=status_text("ap_items_grantable"),
-        )
-        replay_slots = build_replay_slot_summaries(
-            ReplaySlotSelectionInput(
-                native_save_receipts=payloads["native_save_receipts"],
-                runtime_current_save_slot=payloads["runtime_current_save_slot"],
-                runtime_display_save_slot=payloads["runtime_display_save_slot"],
-                last_runtime_save_load_event=payloads["last_runtime_save_load_event"],
-            )
-        )
-        return ClientStatusSnapshot(
-            replay_slots=replay_slots,
-            received_items=str(native_summary["received_count"]) if native_summary is not None else "-",
-            highest_ap_index=describe_highest_ap_index(delivery),
-            pending_items=display_pending_item_count(delivery),
-            applied_items=(str(native_summary["applied_count"]) if native_summary is not None
-                           else "-"),
-            runtime_grant=runtime,
-        )
-
-    def build_installed_runtime_summary(self, *, now: float) -> InstalledRuntimeSummary:
-        del now  # Installation inspection lasts until the root or managed files change.
+    def build_installed_runtime_summary(self) -> InstalledRuntimeSummary:
         source = self.source
         root = Path(source.kh3_dir)
         if root != self._runtime_status_root:
@@ -341,7 +231,6 @@ class ClientStatusPresenter:
                 "ue4ss_files": {},
                 "ue4ss_proxy_installed": False,
                 "ue4ss_custom_conflict": False,
-                "ue4ss_existing": False,
                 "bundle_win64_exists": False,
                 "bundle_probe_exists": False,
                 "probe_dll_installed": False,
@@ -360,7 +249,7 @@ class ClientStatusPresenter:
                 goa_status = refresh_goa() if callable(refresh_goa) else source.goa_mod_status()
             except Exception as exc:
                 logger.warning("Could not refresh Garden of Assemblage pak status: %s", exc, exc_info=True)
-                goa_status = {"status": "unknown", "installed": source.has_goa_mod()}
+                goa_status = {"status": "unknown"}
             if goa_revision == self._goa_status_revision:
                 self._cached_goa_status = goa_status
 

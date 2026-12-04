@@ -21,11 +21,3 @@ def objective_name(number: int) -> str:
     if not 1 <= number <= len(OBJECTIVE_TITLES):
         raise ValueError(f"Unsupported KH0.2 objective number: {number}")
     return f"0.2 - Objective {number:02}: {OBJECTIVE_TITLES[number - 1]}"
-
-
-def objective_locations(selected) -> list[dict]:
-    numbers = sorted({int(value) for value in selected})
-    return [dict(name=objective_name(n), type="kh02_objective", world="Kingdom Hearts 0.2",
-                 source_table="KH02", source_id=f"Objective:{n:03}",
-                 primary_item_name="", vanilla_item="NONE", vanilla_item_name="")
-            for n in numbers]

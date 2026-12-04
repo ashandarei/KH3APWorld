@@ -2,23 +2,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypedDict
+from typing import Any
 
 from .runtime_snapshots import native_process_pid
 from .store import BridgeStore
 from .time import UtcClock, system_utc_now, utc_now
 
 NETWORK_FILE = "deathlink_network_state.json"
-
-
-class DeathLinkStatePayload(TypedDict, total=False):
-    """Readonly DLL-owned runtime status."""
-    ready: bool
-    active: bool
-    awaiting_apply: bool
-    recovery_pending: bool
-    request_id: str
-    reason: str
 
 
 class DeathLinkService:

@@ -9,7 +9,6 @@ import unittest
 from contextlib import nullcontext
 from dataclasses import FrozenInstanceError, replace
 from datetime import datetime, timezone
-from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -24,7 +23,7 @@ from ..Bridge import (
     BridgeProtocolError,
     validate_protocol_payload,
 )
-from ..bridge_support.files import atomic_write_json, load_optional_json_file, read_text_tail_lines
+from ..bridge_support.files import atomic_write_json, load_optional_json_file
 from ..Client import (
     KH3_SAVE_SEED_ASSOCIATIONS_KEY,
     KH3_SAVE_SEED_GUARD_VERSION,
@@ -69,8 +68,9 @@ from ..client_support.presentation import (
     ClientStatusPresenter,
     ClientStatusSnapshot,
     InstalledRuntimeSummary,
-    RuntimeGrantSummary,
     build_installed_runtime_summary,
+    describe_highest_ap_index,
+    display_pending_item_count,
 )
 from ..client_support.replay_slot_presentation import (
     ReplaySlotSelectionInput,
@@ -97,10 +97,7 @@ from ..client_support.seed_policy_service import (
     SaveSeedDecision,
     SeedPolicyService,
 )
-from ..client_support.status_snapshot_service import (
-    ClientStatusSnapshotService,
-    StatusSnapshotInputs,
-)
+from ..client_support.status_snapshot_service import ClientStatusSnapshotService
 from ..ExternalBridge import _get_process_status_linux_proc, is_process_running
 from ..SlotData import encode_slot_data
 from . import empty_wire_slot_data
@@ -333,26 +330,6 @@ class TestClientTransportService(unittest.TestCase):
 
 
 class TestRuntimeArtifactService(unittest.TestCase):
-    def test_text_tail_reader_avoids_the_start_of_large_logs(self) -> None:
-        boundary_line = b"Runtime context refresh hook=Tail | world=World /Game/Levels/tt/tt_01 | outer=Pawn\n"
-        payload = (b"old UE4SS line\n" * 4_000) + boundary_line + (b"newer UE4SS line\n" * 499)
-        reads: list[tuple[int, int]] = []
-
-        class TrackingReader(BytesIO):
-            def read(self, size: int = -1) -> bytes:
-                offset = self.tell()
-                chunk = super().read(size)
-                reads.append((offset, len(chunk)))
-                return chunk
-
-        with patch.object(Path, "open", return_value=TrackingReader(payload)):
-            lines = read_text_tail_lines(Path("UE4SS.log"), max_lines=500, chunk_size=256)
-
-        self.assertEqual(len(lines), 500)
-        self.assertIn("Runtime context refresh hook=Tail", lines[0])
-        self.assertGreater(min(offset for offset, _size in reads), 0)
-        self.assertLess(sum(size for _offset, size in reads), len(payload) // 2)
-
     def test_artifact_and_probe_plans_are_typed_immutable_and_preserve_precedence(self) -> None:
         service = RuntimeArtifactService()
         summary = service.summarize_artifacts(ArtifactStatusInput(
@@ -3603,86 +3580,39 @@ class TestClientNotificationService(unittest.TestCase):
 
 
 class TestClientStatusSnapshotService(unittest.TestCase):
-    @staticmethod
-    def presenter() -> ClientStatusPresenter:
-        class StatusSource:
-            checked_locations = set()
-            locations_checked = set()
-            total_locations = 0
-            location_key_to_id = {}
-            player_names = {}
-            slot = None
-            auth = "Player"
-            seed_name = "Seed"
-            offline_seed_name = None
-            bridge_dir = Path("bridge")
-            server = None
-            items_received = []
+    def test_debug_snapshot_reads_only_displayed_data_and_handles_invalid_payloads(self) -> None:
+        calls = []
 
-        return ClientStatusPresenter(StatusSource())
-
-    def test_load_inputs_preserves_sidecar_order_and_normalizes_invalid_payloads(self) -> None:
-        calls: list[tuple[str, str]] = []
-
-        def protocol_reader(file_name: str) -> object:
-            calls.append(("protocol", file_name))
-            if file_name == "item_delivery.json":
-                return {"pending_items": []}
-            if file_name == "ap_items.json":
-                return {"items": []}
-            return None
-
-        def sidecar_reader(file_name: str) -> object:
-            calls.append(("sidecar", file_name))
-            return "invalid" if file_name == "runtime_context.json" else {}
-
-        def latest_save_load_reader() -> object:
-            calls.append(("latest", "load"))
-            return None
+        def read(name):
+            calls.append(name)
+            return "invalid"
 
         service = ClientStatusSnapshotService(
-            presenter=self.presenter(),
-            protocol_payload_reader=protocol_reader,
-            sidecar_payload_reader=sidecar_reader,
-            latest_save_load_reader=latest_save_load_reader,
+            protocol_payload_reader=read,
+            sidecar_payload_reader=read,
+            latest_save_load_reader=lambda: read("last_save_load_event"),
             current_save_slot_file="runtime_current_save_slot.json",
             display_save_slot_file="runtime_display_save_slot.json",
         )
 
-        inputs = service.load_inputs()
+        snapshot = service.build_snapshot()
 
-        self.assertIsInstance(inputs, StatusSnapshotInputs)
-        self.assertEqual(inputs.item_delivery_payload, {"pending_items": []})
-        self.assertEqual(inputs.runtime_status, {})
-        self.assertEqual(
-            calls,
-            [
-                ("protocol", "item_delivery.json"),
-                ("sidecar", "runtime_save_receipts.json"),
-                ("sidecar", "runtime_current_save_slot.json"),
-                ("sidecar", "runtime_display_save_slot.json"),
-                ("latest", "load"),
-                ("sidecar", "runtime_status.json"),
-            ],
-        )
-        with self.assertRaises(FrozenInstanceError):
-            inputs.runtime_status = {}
+        self.assertEqual(calls, [
+            "item_delivery.json", "runtime_save_receipts.json", "runtime_current_save_slot.json",
+            "runtime_display_save_slot.json", "last_save_load_event",
+        ])
+        self.assertEqual(snapshot.highest_ap_index, "-")
+        self.assertEqual(snapshot.item_counts, "- / Waiting for KH3 / -")
+        self.assertEqual([slot.text for slot in snapshot.replay_slots], ["AUTO: AP-"])
 
-        calls.clear()
-        inputs_without_ap_items = service.load_inputs()
-        self.assertNotIn("ap_items_payload", inputs_without_ap_items.as_presenter_payloads())
-        self.assertNotIn(("protocol", "ap_items.json"), calls)
-
-    def test_composition_reuses_presenter_and_replay_rules_end_to_end(self) -> None:
+    def test_debug_snapshot_includes_native_replay_preview(self) -> None:
         payloads = {
             "runtime_save_receipts.json": {
                 "slots": {"kh3sv2/data/KHIII_slot1.bin": {"last_applied_index_at_save": 2,
                     "replay_preview_ready": True, "pending_replay_items": [{"index": 3, "item_name": "Blizzard"}]}}
             },
-            "ap_items.json": {"items": [{"index": 3, "item_name": "Blizzard"}]},
         }
         service = ClientStatusSnapshotService(
-            presenter=self.presenter(),
             protocol_payload_reader=lambda name: payloads.get(name),
             sidecar_payload_reader=lambda name: payloads.get(name),
             latest_save_load_reader=lambda: None,
@@ -3690,12 +3620,11 @@ class TestClientStatusSnapshotService(unittest.TestCase):
             display_save_slot_file="runtime_display_save_slot.json",
         )
 
-        inputs = service.load_inputs()
-        snapshot = service.build_snapshot_from_inputs(inputs)
-        replay_slots = service.build_replay_slots_from_inputs(inputs)
+        snapshot = service.build_snapshot()
 
         self.assertIsInstance(snapshot, ClientStatusSnapshot)
-        slot_one = next(entry for entry in replay_slots if entry.label == "S1")
+        slot_one = next(entry for entry in snapshot.replay_slots if entry.label == "S1")
+        self.assertIsInstance(slot_one, ReplaySlotSummary)
         self.assertEqual(slot_one.text, "S1: AP2")
         self.assertIn("#3 Blizzard", slot_one.tooltip)
 
@@ -4180,58 +4109,6 @@ class TestKH3ClientStatus(unittest.TestCase):
         service.display_kh3_save_dir.assert_called_once_with()
         service.backup_vanilla_saves_before_ap_install.assert_called_once_with()
 
-    def test_headless_presenter_builds_typed_status_models(self) -> None:
-        class StatusSource:
-            checked_locations = {1}
-            locations_checked = set()
-            total_locations = 2
-            location_key_to_id = {"TreasureTT:TT_LBOX_001": 1, "TreasureTT:TT_LBOX_002": 2}
-            player_names = {1: "Sora"}
-            slot = 1
-            auth = "Player"
-            seed_name = "Seed"
-            offline_seed_name = None
-            bridge_dir = Path("bridge")
-            server = None
-            items_received = [object()]
-
-        payloads = {
-            "item_delivery_payload": {"pending_items": [{"index": 2}], "total_received_item_count": 3},
-            "item_delivery_state": {"last_applied_actions": []},
-            "item_delivery_ledger": {},
-            "native_save_receipts": {
-                "slots": {"kh3sv2/data/KHIII_slot0.bin": {"last_applied_index_at_save": 1}}
-            },
-            "runtime_current_save_slot": {},
-            "runtime_display_save_slot": {},
-            "last_runtime_save_load_event": {},
-            "bridge_runtime_status": {
-                "status": "running", "updated_at_utc": "2026-07-09T12:00:00Z", "save_dir": "runtime-saves",
-            },
-            "runtime_loot_state": {},
-            "bridge_notifications": {},
-            "runtime_context": {"world": "World /Game/Levels/tt/tt_01/tt_01.tt_01"},
-            "runtime_map_ready": {},
-            "runtime_blocking_ui_state": {"blocking_ui_active": False},
-            "last_safe_runtime_context": {"status": "ok"},
-            "runtime_sora_state": {"special_battle_mode_active": False, "safety": "ok"},
-        }
-        payloads["runtime_status"] = {"presentation": {
-            "special_battle_mode": "false", "ap_items_grantable": "DLL",
-        }}
-        presenter = ClientStatusPresenter(StatusSource())
-
-        snapshot = presenter.build_status_snapshot_from_payloads(payloads)
-
-        self.assertIsInstance(snapshot, ClientStatusSnapshot)
-        self.assertIsInstance(snapshot.runtime_grant, RuntimeGrantSummary)
-        self.assertTrue(all(isinstance(entry, ReplaySlotSummary) for entry in snapshot.replay_slots))
-        self.assertEqual(snapshot.replay_slots[0].replay_index, 1)
-        self.assertEqual(snapshot.value_for("special_battle_mode"), "false")
-        self.assertEqual(snapshot.value_for("ap_items_grantable"), "DLL")
-        self.assertEqual(snapshot.value_for("item_counts"), "- / Waiting for KH3 / -")
-        self.assertEqual(snapshot.as_legacy_dict()["slot_replay_indices"], "AUTO: AP1")
-
     def test_installed_runtime_summary_formats_raw_status_headlessly(self) -> None:
         summary = build_installed_runtime_summary(
             {
@@ -4253,8 +4130,7 @@ class TestKH3ClientStatus(unittest.TestCase):
         self.assertIsInstance(summary, InstalledRuntimeSummary)
         self.assertTrue(summary.installed)
         self.assertEqual(summary.ue4ss_status, "v1.2.3")
-        self.assertEqual(summary.probe_status, "Installed in active Mods layouts")
-        self.assertEqual(summary.goa_status, "Current v2.0.0")
+        self.assertEqual(summary.goa_version, "v2.0.0")
         self.assertIn("already ready", summary.patch_tooltip)
 
     def test_presenter_checks_goa_status_only_once_per_client_session(self) -> None:
@@ -4266,20 +4142,16 @@ class TestKH3ClientStatus(unittest.TestCase):
                 self.goa_status_calls += 1
                 raise OSError("synthetic GitHub rate limit")
 
-            @staticmethod
-            def has_goa_mod() -> bool:
-                return True
-
         source = StatusSource()
         presenter = ClientStatusPresenter(source, runtime_status_loader=lambda _path: {})
 
         with self.assertLogs("worlds.kh3.client_support.presentation", level="WARNING"):
-            first = presenter.build_installed_runtime_summary(now=0.0)
-        second = presenter.build_installed_runtime_summary(now=3600.0)
+            first = presenter.build_installed_runtime_summary()
+        second = presenter.build_installed_runtime_summary()
 
         self.assertEqual(source.goa_status_calls, 1)
-        self.assertEqual(first.goa_status, "Installed; version check unavailable")
-        self.assertEqual(second.goa_status, first.goa_status)
+        self.assertEqual(first.goa_version, "Unknown")
+        self.assertEqual(second, first)
 
     def test_presenter_rechecks_goa_status_after_cache_invalidation(self) -> None:
         class StatusSource:
@@ -4293,20 +4165,16 @@ class TestKH3ClientStatus(unittest.TestCase):
                     "expected_version": "test",
                 }
 
-            @staticmethod
-            def has_goa_mod() -> bool:
-                return True
-
         source = StatusSource()
         presenter = ClientStatusPresenter(source, runtime_status_loader=lambda _path: {})
 
-        first = presenter.build_installed_runtime_summary(now=0.0)
+        first = presenter.build_installed_runtime_summary()
         presenter.invalidate_goa_status_cache()
-        second = presenter.build_installed_runtime_summary(now=1.0)
+        second = presenter.build_installed_runtime_summary()
 
         self.assertEqual(source.goa_status_calls, 2)
-        self.assertEqual(first.goa_status, "Outdated; Patch Game will update vtest")
-        self.assertEqual(second.goa_status, "Current vtest")
+        self.assertIn("Update Garden of Assemblage pak vtest", first.patch_tooltip)
+        self.assertEqual(second.goa_version, "vtest")
 
     def test_presenter_empty_runtime_save_dir_uses_configured_fallback(self) -> None:
         configured = Path("configured-save")
@@ -4403,30 +4271,6 @@ class TestKH3ClientStatus(unittest.TestCase):
 
             self.assertFalse(status["running"])
 
-    def test_gui_status_snapshot_displays_special_battle_from_native_status(self) -> None:
-        ctx = KH3Context.__new__(KH3Context)
-        ctx.checked_locations = set()
-        ctx.locations_checked = set()
-        ctx.missing_locations = set()
-        ctx.location_key_to_id = {}
-        ctx.player_names = {}
-        ctx.slot = None
-        ctx.auth = "Player"
-        ctx.seed_name = "Seed"
-        ctx.bridge_dir = Path("bridge")
-        ctx.server = None
-        ctx.items_received = []
-        ctx.installed_kh3_ap_seed_paks = lambda: []
-        ctx._load_bridge_payload = lambda name: {}
-        ctx._load_bridge_sidecar_payload = Mock(side_effect=lambda name: {
-            "presentation": {"special_battle_mode": "true"}
-        } if name == "runtime_status.json" else {})
-
-        snapshot = ctx._get_status_snapshot_service().build_snapshot().as_legacy_dict()
-
-        self.assertEqual(snapshot["special_battle_mode"], "true")
-        self.assertNotIn(unittest.mock.call("runtime_sora_state.json"), ctx._load_bridge_sidecar_payload.call_args_list)
-
     def test_gui_status_snapshot_includes_last_save_loaded_from_native_slot_projection(self) -> None:
         with TemporaryDirectory() as temp_dir:
             bridge_dir = Path(temp_dir)
@@ -4474,131 +4318,19 @@ class TestKH3ClientStatus(unittest.TestCase):
                 ["S3"],
             )
 
-    def test_last_save_loaded_display_describes_auto_and_manual_slots(self) -> None:
-        self.assertEqual(
-            ClientStatusSnapshotService.describe_last_save_loaded(
-                {
-                    "event": "runtime_save_file_open",
-                    "access_kind": "load",
-                    "save_slot": "AUTO",
-                    "slot_file": "kh3sv2/data/KHIII_slot0.bin",
-                }
-            ),
-            "Auto (slot 0)",
-        )
-        self.assertEqual(
-            ClientStatusSnapshotService.describe_last_save_loaded(
-                {
-                    "event": "runtime_save_file_open",
-                    "access_kind": "load",
-                    "slot_file": "kh3sv2/data/KHIII_slot4.bin",
-                }
-            ),
-            "Slot 4",
-        )
-        self.assertEqual(
-            ClientStatusSnapshotService.describe_last_save_loaded(
-                {
-                    "event": "runtime_save_file_open",
-                    "access_kind": "save",
-                    "slot_file": "kh3sv2/data/KHIII_slot4.bin",
-                }
-            ),
-            "-",
-        )
-
-
     def test_pending_item_display_prefers_runtime_delivery_payload_over_raw_ledger(self) -> None:
         self.assertEqual(
-            ClientStatusSnapshotService.display_pending_item_count(
+            display_pending_item_count(
                 {"pending_items": [], "native_delivery_ready": True,
                  "native_delivery_summary": {"pending_count": 23}},
             ),
             "23",
         )
         self.assertEqual(
-            ClientStatusSnapshotService.display_pending_item_count(
+            display_pending_item_count(
                 {"pending_items": [{"index": 1}, {"index": 2}]},
             ),
             "Waiting for KH3",
-        )
-
-    def test_save_slot_display_describes_auto_and_manual_slots(self) -> None:
-        self.assertEqual(
-            ClientStatusSnapshotService.describe_save_slot(
-                {
-                    "last_resolution": {
-                        "status": "matched",
-                        "save_slot": 0,
-                        "slot_file": "kh3sv2/data/KHIII_slot0.bin",
-                    },
-                }
-            ),
-            "Auto (slot 0)",
-        )
-        self.assertEqual(
-            ClientStatusSnapshotService.describe_save_slot(
-                {
-                    "last_resolution": {
-                        "status": "matched",
-                        "save_slot": 4,
-                        "slot_file": "kh3sv2/data/KHIII_slot4.bin",
-                    },
-                }
-            ),
-            "Slot 4",
-        )
-        self.assertEqual(
-            ClientStatusSnapshotService.describe_save_slot(
-                {
-                    "last_resolution": {
-                        "status": "matched",
-                        "save_slot": "AUTO",
-                        "slot_file": "kh3sv2/data/KHIII_slot0.bin",
-                    },
-                },
-                {
-                    "event": "runtime_display_save_slot",
-                    "status": "known",
-                    "save_slot": 2,
-                    "slot_file": "kh3sv2/data/KHIII_slot2.bin",
-                },
-            ),
-            "Slot 2",
-        )
-
-    def test_save_slot_display_prefers_active_runtime_current_slot(self) -> None:
-        self.assertEqual(
-            ClientStatusSnapshotService.describe_save_slot(
-                {},
-                {
-                    "event": "runtime_display_save_slot",
-                    "status": "known",
-                    "save_slot": 4,
-                    "slot_file": "kh3sv2/data/KHIII_slot4.bin",
-                },
-                {
-                    "event": "runtime_current_save_slot",
-                    "status": "known",
-                    "save_slot": "AUTO",
-                    "save_slot_label": "AUTO",
-                    "slot_file": "kh3sv2/data/KHIII_slot0.bin",
-                },
-            ),
-            "Auto (slot 0) | Last manual: Slot 4",
-        )
-
-    def test_save_slot_display_falls_back_to_slot_file_number(self) -> None:
-        self.assertEqual(
-            ClientStatusSnapshotService.describe_save_slot(
-                {
-                    "last_matched_resolution": {
-                        "status": "matched",
-                        "slot_file": "kh3sv2/data/KHIII_slot2.bin",
-                    },
-                }
-            ),
-            "Slot 2",
         )
 
     def test_slot_replay_display_pins_last_loaded_manual_slot_with_five_recent_slots(self) -> None:
@@ -4613,18 +4345,18 @@ class TestKH3ClientStatus(unittest.TestCase):
             },
         }
 
-        entries = ClientStatusSnapshotService.describe_slot_replay_entries(
-            {"slots": slots},
+        entries = build_replay_slot_summaries(ReplaySlotSelectionInput(
+            native_save_receipts={"slots": slots},
             last_runtime_save_load_event={
                 "access_kind": "load",
                 "save_slot": 1,
                 "slot_file": "kh3sv2/data/KHIII_slot1.bin",
                 "observed_at_utc": "2026-08-30T13:00:00+00:00",
             },
-        )
+        ))
 
-        self.assertEqual([entry["label"] for entry in entries], ["Auto", "S1", "S7", "S6", "S5", "S4"])
-        self.assertNotIn("last slot loaded", entries[1]["tooltip"])
+        self.assertEqual([entry.label for entry in entries], ["Auto", "S1", "S7", "S6", "S5", "S4"])
+        self.assertNotIn("last slot loaded", entries[1].tooltip)
 
     def test_replay_slots_keep_current_and_last_loaded_visible_including_auto(self) -> None:
         slots = {
@@ -4660,8 +4392,8 @@ class TestKH3ClientStatus(unittest.TestCase):
             },
         }
 
-        entries = ClientStatusSnapshotService.describe_slot_replay_entries(
-            {"slots": slots},
+        entries = build_replay_slot_summaries(ReplaySlotSelectionInput(
+            native_save_receipts={"slots": slots},
             runtime_display_save_slot={
                 "status": "known",
                 "save_slot": 99,
@@ -4669,48 +4401,50 @@ class TestKH3ClientStatus(unittest.TestCase):
                 "last_applied_index_at_save": 22,
                 "observed_at_utc": "2026-08-30T14:00:00+00:00",
             },
-        )
+        ))
 
-        self.assertEqual([entry["label"] for entry in entries], ["Auto", "S99", "S6", "S5", "S4", "S3"])
-        self.assertEqual(entries[1]["text"], "S99: AP22")
-        self.assertIn("Last saved: 2026-08-30T14:00:00+00:00", entries[1]["tooltip"])
+        self.assertEqual([entry.label for entry in entries], ["Auto", "S99", "S6", "S5", "S4", "S3"])
+        self.assertEqual(entries[1].text, "S99: AP22")
+        self.assertIn("Last saved: 2026-08-30T14:00:00+00:00", entries[1].tooltip)
 
     def test_slot_replay_tooltips_render_native_exact_membership(self) -> None:
-        entries = ClientStatusSnapshotService.describe_slot_replay_entries({"slots": {
+        slots = {
             "kh3sv2/data/KHIII_slot0.bin": {"last_applied_index_at_save": 0, "replay_preview_ready": True,
                 "pending_replay_items": [{"index": 1, "item_name": "Cure"}, {"index": 3, "item_name": "Blizzard"}]},
             "kh3sv2/data/KHIII_slot2.bin": {"last_applied_index_at_save": 3, "replay_preview_ready": True,
                 "pending_replay_items": []},
-        }})
-        by_label = {entry["label"]: entry for entry in entries}
-        self.assertEqual(by_label["Auto"]["text"], "AUTO: AP0")
-        self.assertIn("#1 Cure", by_label["Auto"]["tooltip"])
-        self.assertIn("#3 Blizzard", by_label["Auto"]["tooltip"])
-        self.assertNotIn("#2", by_label["Auto"]["tooltip"])
-        self.assertIn("No unapplied AP items", by_label["S2"]["tooltip"])
-
+        }
+        entries = build_replay_slot_summaries(ReplaySlotSelectionInput(native_save_receipts={"slots": slots}))
+        by_label = {entry.label: entry for entry in entries}
+        self.assertEqual(by_label["Auto"].text, "AUTO: AP0")
+        self.assertIn("#1 Cure", by_label["Auto"].tooltip)
+        self.assertIn("#3 Blizzard", by_label["Auto"].tooltip)
+        self.assertNotIn("#2", by_label["Auto"].tooltip)
+        self.assertIn("No unapplied AP items", by_label["S2"].tooltip)
 
     def test_slot_replay_tooltips_require_native_preview_and_keep_fresh_ledger(self) -> None:
         slots = {"kh3sv2/data/KHIII_slot1.bin": {"last_applied_index_at_save": 6,
             "replay_preview_ready": True, "pending_replay_items": [{"index": 9, "item_name": "Remote Blizzard"}]}}
-        entries = ClientStatusSnapshotService.describe_slot_replay_entries({"slots": slots},
+        entries = build_replay_slot_summaries(ReplaySlotSelectionInput(
+            native_save_receipts={"slots": slots},
             runtime_display_save_slot={"status": "known", "save_slot": 1, "replay_preview_ready": True,
                 "last_applied_index_at_save": 8,
-                "pending_replay_items": [{"index": 8, "item_name": "Stale item"}]})
-        self.assertEqual(next(entry["text"] for entry in entries if entry["label"] == "S1"), "S1: AP6")
-        tooltip = next(entry["tooltip"] for entry in entries if entry["label"] == "S1")
-        self.assertIn("#9 Remote Blizzard", tooltip)
-        self.assertNotIn("Stale item", tooltip)
+                "pending_replay_items": [{"index": 8, "item_name": "Stale item"}]},
+        ))
+        manual = next(entry for entry in entries if entry.label == "S1")
+        self.assertEqual(manual.text, "S1: AP6")
+        self.assertIn("#9 Remote Blizzard", manual.tooltip)
+        self.assertNotIn("Stale item", manual.tooltip)
         slots["kh3sv2/data/KHIII_slot1.bin"].pop("replay_preview_ready")
-        entries = ClientStatusSnapshotService.describe_slot_replay_entries({"slots": slots})
-        tooltip = next(entry["tooltip"] for entry in entries if entry["label"] == "S1")
+        entries = build_replay_slot_summaries(ReplaySlotSelectionInput(native_save_receipts={"slots": slots}))
+        tooltip = next(entry.tooltip for entry in entries if entry.label == "S1")
         self.assertIn("Native replay preview unavailable", tooltip)
         self.assertNotIn("#9", tooltip)
 
 
     def test_highest_ap_index_display_uses_max_item_index(self) -> None:
         self.assertEqual(
-            ClientStatusSnapshotService.describe_highest_ap_index(
+            describe_highest_ap_index(
                 {
                     "total_received_item_count": 3,
                     "applied_item_indices": [0, 9],
@@ -4721,7 +4455,7 @@ class TestKH3ClientStatus(unittest.TestCase):
             "15",
         )
         self.assertEqual(
-            ClientStatusSnapshotService.describe_highest_ap_index(
+            describe_highest_ap_index(
                 {
                     "total_received_item_count": 3,
                     "applied_item_indices": [],
@@ -4731,7 +4465,7 @@ class TestKH3ClientStatus(unittest.TestCase):
             "-",
         )
         self.assertEqual(
-            ClientStatusSnapshotService.describe_highest_ap_index(
+            describe_highest_ap_index(
                 {
                     "total_received_item_count": 14,
                     "applied_item_indices": [0, 1, 2, 3, 4, 5, 8, 10],

@@ -1,5 +1,4 @@
 import json
-from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import pytest
@@ -125,7 +124,6 @@ def test_native_ack_queue_retains_each_group(tmp_path):
 
 
 def test_debug_summary_uses_native_counts_without_loading_acknowledgement_history():
-    from ..client_support.presentation import ClientStatusPresenter
     from ..client_support.status_snapshot_service import ClientStatusSnapshotService
 
     counts = dict(received_count=4, pending_count=2, applied_count=2, highest_received_index=3)
@@ -138,28 +136,12 @@ def test_debug_summary_uses_native_counts_without_loading_acknowledgement_histor
         )
 
     service = ClientStatusSnapshotService(
-        presenter=None,
         protocol_payload_reader=read_protocol,
         sidecar_payload_reader=lambda _: {},
         latest_save_load_reader=lambda: {},
         current_save_slot_file="runtime_current_save_slot.json",
         display_save_slot_file="runtime_display_save_slot.json",
     )
-    payloads = service.load_inputs().as_presenter_payloads()
-    source = SimpleNamespace(
-        checked_locations=set(),
-        locations_checked=set(),
-        total_locations=0,
-        location_key_to_id={},
-        player_names={},
-        slot=None,
-        auth=None,
-        seed_name=None,
-        offline_seed_name=None,
-        bridge_dir=None,
-        server=None,
-        items_received=[],
-    )
-    snapshot = ClientStatusPresenter(source).build_status_snapshot_from_payloads(payloads)
-    assert snapshot.received_items == "4" and snapshot.pending_items == "2" and snapshot.applied_items == "2"
+    snapshot = service.build_snapshot()
+    assert snapshot.item_counts == "4 / 2 / 2"
     assert snapshot.highest_ap_index == "3"

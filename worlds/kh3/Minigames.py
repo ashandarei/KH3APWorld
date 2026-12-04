@@ -5,7 +5,6 @@ from .PackageResources import read_package_text
 
 MINIGAME_ITEM_REWARDS = json.loads(read_package_text(
     "data/minigame_item_rewards.json", module_file=__file__))
-MINIGAME_ITEM_STATE_FILE = "runtime_minigame_rewards.json"
 # Network items use the three base medals, rather than exposing the native
 # lottery's many stat/ability variants as indistinguishable AP item names.
 MINIGAME_MEDAL_ITEMS = {

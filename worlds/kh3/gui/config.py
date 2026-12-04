@@ -544,7 +544,7 @@ class ConfigView(View):
             return
         selection = (self.ctx.kh3_dir, self.paths["MoM Dir"].get().strip())
         presenter = self.ctx._get_client_status_presenter()
-        summary = await asyncio.to_thread(presenter.build_installed_runtime_summary, now=time.monotonic())
+        summary = await asyncio.to_thread(presenter.build_installed_runtime_summary)
         if self.app.closed or selection != (self.ctx.kh3_dir, self.paths["MoM Dir"].get().strip()):
             return
         self.app.update_title(summary.ue4ss_status, summary.goa_version)

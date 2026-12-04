@@ -36,13 +36,13 @@ class TestRuntimeInspectionCache(unittest.TestCase):
                 patch.object(client, "goa_mod_install_status", return_value={
                     "status": "current", "expected_version": "2.0.0",
                 }) as inspect:
-            self.assertEqual(presenter.build_installed_runtime_summary(now=0).goa_status, "Current v2.0.0")
-            presenter.build_installed_runtime_summary(now=3600)
+            self.assertEqual(presenter.build_installed_runtime_summary().goa_version, "v2.0.0")
+            presenter.build_installed_runtime_summary()
             inspect.assert_called_once_with(
                 ctx.kh3_mods_dir, cache_path=Path("cache.json"), allow_hash=True,
             )
             presenter.invalidate_goa_status_cache()
-            presenter.build_installed_runtime_summary(now=3601)
+            presenter.build_installed_runtime_summary()
             self.assertEqual(inspect.call_count, 2)
         ctx.goa_mod_status.assert_not_called()
 
@@ -67,7 +67,7 @@ class TestRuntimeInspectionCache(unittest.TestCase):
                     })
                     presenter = ClientStatusPresenter(ctx, runtime_status_loader=loader)
                     ctx.client_status_presenter = presenter
-                    self.assertFalse(presenter.build_installed_runtime_summary(now=0).installed)
+                    self.assertFalse(presenter.build_installed_runtime_summary().installed)
 
                     def download(*args, **kwargs):
                         ctx.goa_mod_status.return_value = {"status": installed_status}
@@ -76,12 +76,11 @@ class TestRuntimeInspectionCache(unittest.TestCase):
                             patch.object(client, "goa_mod_status_cache_path", return_value=Path("cache.json")):
                         ctx.ensure_goa_mod_installed()
 
-                    summary = presenter.build_installed_runtime_summary(now=1)
+                    summary = presenter.build_installed_runtime_summary()
                     self.assertEqual(summary.installed, installed_status == "current")
                     self.assertEqual(ctx.goa_mod_status.call_count, 2)
                     loader.assert_called_once_with(ctx.kh3_dir)
                     if summary.installed:
-                        self.assertEqual(summary.goa_status, "Current")
                         self.assertIn("already ready", summary.patch_tooltip)
 
     def test_failed_goa_download_rechecks_status(self):
@@ -92,12 +91,12 @@ class TestRuntimeInspectionCache(unittest.TestCase):
         ctx.refresh_goa_mod_status = ctx.goa_mod_status
         presenter = ClientStatusPresenter(ctx, runtime_status_loader=lambda _: {})
         ctx.client_status_presenter = presenter
-        presenter.build_installed_runtime_summary(now=0)
+        presenter.build_installed_runtime_summary()
         with patch.object(command_executor, "download_goa_mod", side_effect=OSError("partial install")), \
                 patch.object(client, "goa_mod_status_cache_path", return_value=Path("cache.json")):
             with self.assertRaises(OSError):
                 ctx.ensure_goa_mod_installed()
-        self.assertFalse(presenter.build_installed_runtime_summary(now=1).installed)
+        self.assertFalse(presenter.build_installed_runtime_summary().installed)
         self.assertEqual(ctx.goa_mod_status.call_count, 2)
 
     def test_goa_inspection_overlapping_install_does_not_cache_stale_status(self):
@@ -109,28 +108,28 @@ class TestRuntimeInspectionCache(unittest.TestCase):
             return {"status": "missing"}
 
         source.goa_mod_status = Mock(side_effect=inspect_before_install_finishes)
-        presenter.build_installed_runtime_summary(now=0)
+        presenter.build_installed_runtime_summary()
         source.goa_mod_status.side_effect = None
-        source.goa_mod_status.return_value = {"status": "current"}
-        summary = presenter.build_installed_runtime_summary(now=1)
-        self.assertEqual(summary.goa_status, "Current")
+        source.goa_mod_status.return_value = {"status": "current", "expected_version": "2.0.0"}
+        summary = presenter.build_installed_runtime_summary()
+        self.assertEqual(summary.goa_version, "v2.0.0")
         self.assertEqual(source.goa_mod_status.call_count, 2)
 
     def test_inspection_lasts_until_directory_change_or_explicit_invalidation(self):
         source = SimpleNamespace(kh3_dir=Path("egs"), goa_mod_status=Mock(return_value={}))
         loader = Mock(return_value={})
         presenter = ClientStatusPresenter(source, runtime_status_loader=loader)
-        presenter.build_installed_runtime_summary(now=0)
-        presenter.build_installed_runtime_summary(now=3600)
+        presenter.build_installed_runtime_summary()
+        presenter.build_installed_runtime_summary()
         loader.assert_called_once_with(Path("egs"))
         presenter.invalidate_goa_status_cache()
-        presenter.build_installed_runtime_summary(now=3601)
+        presenter.build_installed_runtime_summary()
         self.assertEqual(loader.call_count, 1)
         source.kh3_dir = Path("other-install")
-        presenter.build_installed_runtime_summary(now=3602)
+        presenter.build_installed_runtime_summary()
         self.assertEqual(loader.call_count, 2)
         presenter.invalidate_runtime_status_cache()
-        presenter.build_installed_runtime_summary(now=3603)
+        presenter.build_installed_runtime_summary()
         self.assertEqual(loader.call_count, 3)
 
     def test_failed_install_and_uninstall_invalidate_inspection(self):
