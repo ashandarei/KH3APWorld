@@ -7,12 +7,38 @@ from test.general import gen_steps, setup_multiworld
 from worlds.AutoWorld import call_all
 
 from .. import KH3World
+from ..MelodyOfMemory import music_chest_bonus_name
 from ..Options import KH3LocationPoolMode
 from ..Regions import KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME
 from ..Rules import is_junk_item
 
 
 class TestJunkFill(TestCase):
+    def test_melody_chest_and_song_bonus_follow_world_and_chest_junk_settings(self):
+        for chest_world, toggle in (("San Fransokyo", "junk_san_fransokyo_chests"),
+                                    ("The Caribbean", "junk_the_caribbean_chests")):
+            with self.subTest(toggle=toggle):
+                mw = setup_multiworld(KH3World, seed=42, options={
+                    "music_chest_count": 8, "music_chest_vanilla_conversion": 120,
+                    "toy_box_pool": "junk", toggle: 1,
+                })
+                distribute_items_restrictive(mw)
+                world = mw.worlds[1]
+                proof = world.create_item("Proof of Promises")
+                expected_settings = {"Toy Box": "toy_box_pool", chest_world: toggle}
+                for name in ("Toy Box", "San Fransokyo", "The Caribbean"):
+                    chests = [row for row in world.active_locations
+                              if row["world"] == name and row.get("music_chest_kind")]
+                    self.assertEqual({row["music_chest_kind"] for row in chests}, {"additional", "vanilla"}, name)
+                    setting = expected_settings.get(name)
+                    for chest in chests:
+                        for reward in (chest["name"], music_chest_bonus_name(chest["name"])):
+                            location = mw.get_location(reward, 1)
+                            self.assertEqual(location.junk_setting, setting, reward)
+                            self.assertEqual(location.item_rule(proof), setting is None, reward)
+                            if setting:
+                                self.assertTrue(is_junk_item(location.item), reward)
+
     def test_shared_skein_chest_routes_and_fill_follow_both_world_pools(self):
         cases = (
             # Graveyard pool, Re Mind pool, Ventus route, Kairi route, junk only
