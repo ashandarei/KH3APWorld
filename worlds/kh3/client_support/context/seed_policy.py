@@ -348,10 +348,9 @@ class ClientSeedPolicyMixin:
                 return False
             return True
 
-        result = self._get_seed_policy_service().disconnect_for_seed_guard(
+        self._get_seed_policy_service().disconnect_for_seed_guard(
             reason,
             status,
-            restart_required_seed=getattr(self, "kh3_restart_required_seed_id", None),
             set_restart_required_seed=lambda seed: setattr(self, "kh3_restart_required_seed_id", seed),
             stop_bridge=self.stop_integrated_bridge,
             clear_locations=clear_locations,
@@ -359,8 +358,6 @@ class ClientSeedPolicyMixin:
             write_bridge_files=self.write_bridge_files,
             schedule_disconnect=schedule_disconnect,
         )
-        self.kh3_restart_required_seed_id = result.restart_required_seed
-
         if reason == "save_seed_mismatch":
             recovery = getattr(getattr(self, "ui", None), "show_seed_guard_recovery", None)
             if callable(recovery):

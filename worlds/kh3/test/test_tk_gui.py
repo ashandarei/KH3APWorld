@@ -959,7 +959,6 @@ def test_seed_guard_recovery_deduplicates_pending_dialogs():
 @pytest.mark.parametrize("reason", ["save_seed_mismatch", "installed_pak_mismatch"])
 def test_seed_guard_disconnect_offers_save_recovery_only_for_save_mismatch(reason):
     from worlds.kh3.Client import KH3Context
-    from worlds.kh3.client_support.seed_policy_service import DisconnectPolicyResult
 
     ctx = KH3Context.__new__(KH3Context)
     ctx.seed_name = "AP_22222222222222222222"
@@ -967,9 +966,7 @@ def test_seed_guard_disconnect_offers_save_recovery_only_for_save_mismatch(reaso
     ctx.ui = SimpleNamespace(show_seed_guard_recovery=Mock())
     ctx.stop_integrated_bridge = Mock()
     ctx.write_bridge_files = Mock()
-    policy = Mock()
-    policy.disconnect_for_seed_guard.return_value = DisconnectPolicyResult("22222222222222222222", True)
-    ctx._get_seed_policy_service = Mock(return_value=policy)
+    ctx._get_seed_policy_service = Mock()
     ctx.disconnect_for_seed_guard(reason, "Mismatch: test")
     if reason == "save_seed_mismatch":
         ctx.ui.show_seed_guard_recovery.assert_called_once_with(status="Mismatch: test")

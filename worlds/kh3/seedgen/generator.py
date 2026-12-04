@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 from ..Pak import PakReader, pack_directory
-from ..RuntimeSeed import encode_document, metadata_payload, runtime_documents
+from ..RuntimeSeed import SETTINGS_FILE, encode_document, metadata_payload, project_runtime_documents
 from .localization import make_hints
 from .presentation import build_presentation
 from .remaps import add_runtime_settings
@@ -122,26 +122,29 @@ def generate_seed(root: Path, output: Path, seed: str, config: dict, items: dict
     build_presentation(tables, items, metadata, hints)
     fingerprint = backend_fingerprint(root)
     metadata["randomizer_backend"] = fingerprint
-    full_metadata = json_bytes(metadata)
+    if not race_mode:
+        full_metadata = json_bytes(metadata)
     metadata = metadata_payload(metadata)
-    documents = runtime_documents(metadata)
-    if len(encode_document("runtime_seed_settings.json", documents["runtime_seed_settings.json"])) > 1024 * 1024:
+    documents = {
+        filename: encode_document(filename, document)
+        for filename, document in project_runtime_documents(metadata).items()
+    }
+    if len(documents[SETTINGS_FILE]) > 1024 * 1024:
         raise ValueError("Native KH3 seed settings exceed the 1 MiB pak record limit")
     files = tables.encode()
     files[METADATA_PATH] = encode_document("kh3_ap_seed_metadata.json", metadata)
-    for filename, document in documents.items():
-        files["KINGDOM HEARTS III/Content/Archipelago/" + filename] = encode_document(filename, document)
+    for filename, encoded in documents.items():
+        files["KINGDOM HEARTS III/Content/Archipelago/" + filename] = encoded
     files[FINGERPRINT_PATH] = json_bytes(fingerprint)
-    spoiler = dict(
-        SeedName=seed,
-        AvailablePools=config.get("pools", {}),
-        Exceptions=config.get("exceptions", {}),
-        Limiters=config.get("limiters", {}),
-        Modifications=[],
-        RandomizerBackend=fingerprint,
-    )
     if not race_mode:
-        files["SpoilerLog.json"] = json_bytes(spoiler)
+        files["SpoilerLog.json"] = json_bytes({
+            "SeedName": seed,
+            "AvailablePools": config.get("pools", {}),
+            "Exceptions": config.get("exceptions", {}),
+            "Limiters": config.get("limiters", {}),
+            "Modifications": [],
+            "RandomizerBackend": fingerprint,
+        })
     output.mkdir(parents=True, exist_ok=True)
     staging_root = root / "wwwroot/pak/Seeds"
     staging_root.mkdir(parents=True, exist_ok=True)

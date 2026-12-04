@@ -89,7 +89,6 @@ from ..client_support.seed_guard import SeedGuardService
 from ..client_support.seed_import_service import KH3SeedPreparationResult
 from ..client_support.seed_policy_service import (
     KH3_MINIMUM_SEED_PAK_SIZE_BYTES,
-    DisconnectPolicyResult,
     InstalledPakDecision,
     SaveGuardResult,
     SaveSeedDecision,
@@ -3880,10 +3879,9 @@ class TestKH3ClientStatus(unittest.TestCase):
             )
             effects: list[str] = []
 
-            result = service.disconnect_for_seed_guard(
+            service.disconnect_for_seed_guard(
                 "save_seed_mismatch",
                 "Mismatch: test",
-                restart_required_seed=None,
                 set_restart_required_seed=lambda seed: effects.append(f"restart:{seed}"),
                 stop_bridge=lambda: effects.append("stop"),
                 clear_locations=lambda: effects.append("clear"),
@@ -3892,9 +3890,6 @@ class TestKH3ClientStatus(unittest.TestCase):
                 schedule_disconnect=lambda: effects.append("schedule") or True,
             )
 
-            self.assertIsInstance(result, DisconnectPolicyResult)
-            self.assertEqual(result.restart_required_seed, "85269139745991038903")
-            self.assertTrue(result.disconnect_scheduled)
             self.assertEqual(effects, [
                 "restart:85269139745991038903",
                 "stop",

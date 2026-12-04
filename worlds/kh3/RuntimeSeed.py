@@ -117,7 +117,8 @@ def encode_document(filename: str, payload: dict) -> bytes:
     return encoded
 
 
-def runtime_documents(metadata: dict) -> dict[str, dict]:
+def project_runtime_documents(metadata: dict) -> dict[str, dict]:
+    """Select the slot data, native settings and hint records for a seed."""
     slot_data = slot_payload(metadata.get("slot_data", {}))
     identity = slot_data.get("kh3_seed", {})
     settings = {key: value for key, value in metadata.items() if key in {
@@ -130,7 +131,12 @@ def runtime_documents(metadata: dict) -> dict[str, dict]:
     settings.update(schema="kh3ap.seed_settings.v1", seed_name=identity.get("seed_name", ""))
     hints = dict(schema="kh3ap.seed_hints.v1", seed_name=identity.get("seed_name", ""),
                  slot=metadata.get("slot", identity.get("slot")), reports=hint_reports(metadata))
-    documents = {"slot_data.json": slot_data, SETTINGS_FILE: settings, HINTS_FILE: hints}
+    return {"slot_data.json": slot_data, SETTINGS_FILE: settings, HINTS_FILE: hints}
+
+
+def runtime_documents(metadata: dict) -> dict[str, dict]:
+    """Return runtime records after validating their encoded size and depth."""
+    documents = project_runtime_documents(metadata)
     for filename, payload in documents.items():
         encode_document(filename, payload)
     return documents

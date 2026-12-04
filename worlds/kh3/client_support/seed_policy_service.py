@@ -52,14 +52,6 @@ class SaveGuardResult:
 
 
 @dataclass(frozen=True)
-class DisconnectPolicyResult:
-    """State consequences of a seed-guard disconnect."""
-
-    restart_required_seed: str | None
-    disconnect_scheduled: bool
-
-
-@dataclass(frozen=True)
 class SeedObservationResult:
     """Result of observing a room seed identity."""
 
@@ -341,14 +333,13 @@ class SeedPolicyService:
         reason: str,
         status: str,
         *,
-        restart_required_seed: str | None,
         set_restart_required_seed: Callable[[str | None], None],
         stop_bridge: Callable[[], None],
         clear_locations: Callable[[], None],
         reset_observations: Callable[[str], None],
         write_bridge_files: Callable[[], None],
         schedule_disconnect: Callable[[], bool],
-    ) -> DisconnectPolicyResult:
+    ) -> None:
         self.log_warning(
             "Disconnecting from Archipelago because KH3 seed guard blocked this connection: %s. %s",
             reason,
@@ -361,16 +352,13 @@ class SeedPolicyService:
                 "the running game can still emit runtime checks from the previous save."
             )
         if expected_seed:
-            restart_required_seed = expected_seed
             set_restart_required_seed(expected_seed)
         stop_bridge()
         clear_locations()
         reset_observations(f"seed_guard_blocked:{reason}")
         write_bridge_files()
-        scheduled = schedule_disconnect()
-        if not scheduled:
+        if not schedule_disconnect():
             self.log_info("KH3 seed guard could not schedule auto-disconnect because no asyncio loop is running.")
-        return DisconnectPolicyResult(restart_required_seed, scheduled)
 
     def observe_room_seed(
         self,
@@ -429,7 +417,6 @@ class SeedPolicyService:
 
 
 __all__ = [
-    "DisconnectPolicyResult",
     "InstalledPakDecision",
     "PakGuardResult",
     "SaveDirectoryDecision",

@@ -272,6 +272,25 @@ def test_invalid_generation_preserves_an_existing_output_pak(templates, tmp_path
     assert first.read_bytes() == previous
 
 
+def test_pak_settings_record_accepts_exactly_one_mib(templates, tmp_path):
+    config, items, metadata = inputs(templates)
+    slot = metadata["slot_data"]
+    slot["padding"] = ""
+    seed = metadata["seed"]
+    pak, _ = generate_seed(templates, tmp_path, seed, config, items, metadata)
+    settings_path = "KINGDOM HEARTS III/Content/Archipelago/runtime_seed_settings.json"
+    limit = 1024 * 1024
+    slot["padding"] = "x" * (limit - len(PakReader(pak).read(settings_path)))
+    generate_seed(templates, tmp_path, seed, config, items, metadata)
+    assert len(PakReader(pak).read(settings_path)) == limit
+
+    previous = pak.read_bytes()
+    slot["padding"] += "x"
+    with pytest.raises(ValueError, match="1 MiB pak record limit"):
+        generate_seed(templates, tmp_path, seed, config, items, metadata)
+    assert pak.read_bytes() == previous
+
+
 @pytest.mark.parametrize("heart_count", [3, 9, 30])
 def test_generated_heart_piece_capacity_supports_goal(templates, tmp_path, heart_count):
     config, items, metadata = inputs(templates)

@@ -137,8 +137,8 @@ def iter_kh3_slots(multidata: dict[str, Any], requested_slot: int | None = None)
     return kh3_slots
 
 
-def _host_tool_env() -> dict[str, str]:
-    """Return an environment safe for host tools started by a packaged client."""
+def _tool_download_env() -> dict[str, str]:
+    """Use host trust settings for download tools started by a packaged client."""
 
     # The AppImage appends private libraries to LD_LIBRARY_PATH and Steam
     # injects its game overlay through LD_PRELOAD. Host download tools
@@ -162,11 +162,6 @@ def _tool_download_uses_python_https() -> bool:
     # context from the KH3 generation worker thread. Host curl/wget run TLS in
     # a separate process and avoid taking down the client.
     return not (Utils.is_linux and Utils.is_frozen())
-
-
-def _tool_download_env() -> dict[str, str]:
-    """Use host trust settings without injecting an application CA bundle."""
-    return _host_tool_env()
 
 
 def _completed_process_output(result: subprocess.CompletedProcess[str]) -> str:
@@ -591,8 +586,7 @@ def generate_kh3_pak_from_container(
     if not container_path.is_file():
         raise KH3PakGenerationError(f"KH3 container not found: {container_path}")
 
-    # Reject malformed inputs before downloading tools, restoring dependencies,
-    # or replacing the previous generation's working assets.
+    # Reject malformed inputs before preparing the generation workspace.
     container_data = load_kh3_container_data(container_path)
     output_dir = Path(output_dir).expanduser().resolve() if output_dir else container_path.parent / "kh3-player-paks"
     return _generate_player_paks([container_data], output_dir)[0]
@@ -607,7 +601,6 @@ def _generate_player_paks(players: list[dict[str, Any]], output_dir: Path) -> li
             raise KH3PakGenerationError("KH3 seed is missing valid player, seed or randomizer settings.")
     work_dir = output_dir / "work"
     work_dir.mkdir(parents=True, exist_ok=True)
-    ensure_kh3_generation_tools_available()
     randomizer_root = prepare_randomizer_root(work_dir)
     extracted_data_path = prepare_extracted_data(work_dir)
     return [

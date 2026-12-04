@@ -82,7 +82,7 @@ def validate_solo_start(multiworld, fill_locations, progression_items):
     )
 
 
-def reserve_all_local_locations(multiworld):
+def reserve_all_local_locations(multiworld) -> None:
     """Prevent foreign early imports only when an all-local pool fills every slot."""
     players = {
         player: world.options.local_items.value
@@ -91,7 +91,7 @@ def reserve_all_local_locations(multiworld):
         and world.item_names <= world.options.local_items.value
     }
     if not players:
-        return {}
+        return
     required = Counter(item.player for item in multiworld.itempool
                        if item.location is None and item.player in players
                        and item.name in players[item.player])
@@ -103,10 +103,9 @@ def reserve_all_local_locations(multiworld):
                 f'{required[player]} locations for local items, but only '
                 f'{len(available[player])} unfilled locations remain. Check item links '
                 'and planned placements for conflicting imports.', multiworld=multiworld)
-    reserved = {}
     rule_cache = {}
     for player in players:
-        if not required[player] or required[player] != len(available[player]):
+        if required[player] != len(available[player]):
             continue
         for location in available[player]:
             old_rule = location.item_rule
@@ -114,5 +113,3 @@ def reserve_all_local_locations(multiworld):
             if key not in rule_cache:
                 rule_cache[key] = lambda item, p=player, rule=old_rule: item.player == p and rule(item)
             location.item_rule = rule_cache[key]
-        reserved[player] = required[player]
-    return reserved

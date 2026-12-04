@@ -164,11 +164,10 @@ class Asset:
             raise AssetError("Invalid custom version count")
         r.take(custom_count * 20)
         self.header_size_pos = r.pos
-        self.header_size = r.unpack("i")
-        if self.header_size != len(primary):
+        if r.unpack("i") != len(primary):
             raise AssetError("Expected a split cooked package")
         r.string()
-        self.flags = r.unpack("I")
+        r.take(4)  # package flags
         self.name_count_pos = r.pos
         name_count = r.unpack("i")
         self.name_offset = r.unpack("i")
@@ -182,8 +181,8 @@ class Asset:
         offset()  # gatherable text
         export_count = r.unpack("i")
         export_offset = offset()
-        self.import_count = r.unpack("i")
-        self.import_offset = offset()
+        import_count = r.unpack("i")
+        import_offset = offset()
         offset()
         r.unpack("i")
         offset()
@@ -224,14 +223,14 @@ class Asset:
             self.name_bytes.append(primary[start : r.pos])
         self.original_name_count = name_count
         self.name_end = r.pos
-        self.import_classes = []
-        for index in range(self.import_count):
+        import_classes = []
+        for index in range(import_count):
             ir = Reader(primary, self)
-            ir.pos = self.import_offset + index * 28
+            ir.pos = import_offset + index * 28
             ir.name()
             ir.name()
             ir.take(4)
-            self.import_classes.append(ir.name())
+            import_classes.append(ir.name())
         self.exports = []
         for index in range(export_count):
             entry = export_offset + index * 104
@@ -242,7 +241,7 @@ class Asset:
             guid_flag = er.take(4)
             guid = guid_flag + (er.take(16) if struct.unpack("<i", guid_flag)[0] else b"")
             rows = None
-            class_name = self.import_classes[-class_index - 1] if class_index < 0 else ""
+            class_name = import_classes[-class_index - 1] if class_index < 0 else ""
             if "DataTable" in class_name:
                 rows = {}
                 count = er.unpack("i")
