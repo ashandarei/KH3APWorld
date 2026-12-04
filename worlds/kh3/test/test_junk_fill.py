@@ -1,7 +1,7 @@
 from unittest import TestCase
 
 from BaseClasses import LocationProgressType
-from Fill import distribute_items_restrictive
+from Fill import distribute_items_restrictive, fill_restrictive
 from Options import OptionError
 from test.general import gen_steps, setup_multiworld
 from worlds.AutoWorld import call_all
@@ -101,18 +101,69 @@ class TestJunkFill(TestCase):
         distribute_items_restrictive(multiworld)
         self.assertTrue(multiworld.fulfills_accessibility())
 
-    def test_starting_portal_opens_the_only_eligible_progression_check(self):
+    def test_solo_fill_keeps_movement_available_for_a_level_up_opening(self):
+        mw = setup_multiworld(KH3World, seed=42, options={
+            "portal_unlocks": "party_members", "kh02_enabled": 1, "default_base_abilities": 0,
+        })
+        world = mw.worlds[1]
+        mw.push_precollected(world.create_item("Party Member: Sulley"))
+        mw.push_precollected(world.create_item("Party Member: Captain Jack Sparrow"))
+        level = mw.get_location("Level Ups - Sora Level 2", 1)
+        ship = mw.get_location("1st Ship Battle in The Caribbean - Over the Edge", 1)
+        castle = mw.get_location("0.2 - Castle Town - Chest DW_BOX002", 1)
+        aqua = world.create_item("Party Member: Aqua")
+        air_slide = world.create_item("Ability: Air Slide")
+
+        # Putting Air Slide in Aqua's chapter would leave only the level-up,
+        # which forbids portal items. Air Slide opens the ship check for Aqua.
+        self.assertTrue(level.can_fill(mw.state, air_slide))
+        self.assertFalse(level.can_fill(mw.state, aqua))
+        self.assertFalse(ship.can_reach(mw.state))
+        self.assertFalse(castle.can_reach(mw.state))
+        locations = [castle, ship, level]
+        progression = [aqua, air_slide]
+        KH3World.stage_fill_hook(mw, progression, [], [], locations)
+        fill_restrictive(mw, mw.state, locations, progression)
+        self.assertIs(level.item, air_slide)
+        self.assertIs(ship.item, aqua)
+
+    def test_solo_fill_keeps_a_scarce_shop_check_for_a_portal(self):
+        mw = setup_multiworld(KH3World, seed=42, options={"moogle_shop_checks": 2})
+        world = mw.worlds[1]
+        shop = mw.get_location("Moogle Shop - Archipelago Purchase 1", 1)
+        lobby = mw.get_location("Chest 1 (Large Chest, Monsters, Inc.: Lobby & Offices, Before Save Point)", 1)
+        toy_box = mw.get_location("Chest 1 (Large Chest, Andy's House, Near Save Point)", 1)
+        heart = world.create_item("Heart Piece")
+        gear = world.create_item("Happy Gear")
+        deputy = world.create_item("Favorite Deputy")
+        self.assertTrue(shop.can_fill(mw.state, heart))
+        self.assertFalse(lobby.can_reach(mw.state))
+        self.assertFalse(toy_box.can_reach(mw.state))
+
+        locations = [shop, lobby, toy_box]
+        progression = [heart, gear, deputy]
+        KH3World.stage_fill_hook(mw, progression, [], [], locations)
+        self.assertEqual(progression, [gear, deputy, heart])
+        fill_restrictive(mw, mw.state, locations, progression)
+        self.assertIs(shop.item, deputy)
+        self.assertIs(toy_box.item, gear)
+        self.assertIs(lobby.item, heart)
+
+    def test_starting_portal_opens_a_progression_check_beyond_the_hub(self):
         check = "Chest 1 (Large Chest, Monsters, Inc.: Lobby & Offices, Before Save Point)"
-        excluded = sorted(set(KH3World.location_name_to_id) - {check})
+        hub_check = "100 Acre Wood - EVENT_KEYBLADE_006 - RandomizedItem"
+        excluded = sorted(set(KH3World.location_name_to_id) - {check, hub_check})
         for mode in ("keyblades", "party_members", "mixed"):
             with self.subTest(mode=mode):
                 multiworld = setup_multiworld(
                     KH3World, steps=("generate_early", "create_regions", "create_items"), seed=103,
-                    options={"portal_unlocks": mode, "exclude_locations": excluded},
+                    options={"portal_unlocks": mode, "exclude_locations": excluded,
+                             "hundred_acre_wood_pool": "randomize"},
                 )
                 world = multiworld.worlds[1]
                 self.assertIn(world.portal_unlock_items["Monstropolis"], world.kh3_starting_inventory_items)
                 self.assertTrue(multiworld.get_location(check, 1).can_reach(multiworld.state))
+                self.assertTrue(multiworld.get_location(hub_check, 1).can_reach(multiworld.state))
 
     def test_junk_checks_take_filler_without_granting_pool_items(self):
         multiworld = setup_multiworld(

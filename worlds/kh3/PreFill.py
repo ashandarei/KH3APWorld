@@ -5,6 +5,8 @@ from BaseClasses import LocationProgressType
 from Fill import FillError
 from Options import OptionError
 
+from .Data import HEART_PIECE_ITEM_NAME
+
 
 def validate_junk_capacity(multiworld, fill_locations, filler_count):
     excluded = [loc for loc in fill_locations if loc.progress_type == LocationProgressType.EXCLUDED]
@@ -43,7 +45,30 @@ def validate_fixed_junk_rewards(multiworld):
                 )
 
 
-def validate_solo_start(multiworld, fill_locations, progression_items):
+def _preserve_opening_portal_checks(world, state, reachable, fill_locations, progression_items):
+    portal_names = set(world.portal_unlock_items.values())
+    portals = {item.name: item for item in progression_items
+               if item.player == world.player and item.name in portal_names
+               and not state.has(item.name, world.player)}
+    heart_count = sum(item.player == world.player and item.name == HEART_PIECE_ITEM_NAME
+                      for item in progression_items)
+    if not portals or not heart_count:
+        return
+    opening = set()
+    for location in reachable:
+        if any(location.can_fill(state, item, check_access=False) for item in portals.values()):
+            opening.add(location)
+            if len(opening) >= len(portals) + heart_count:
+                return
+    if opening:
+        # AP takes items from the end and tries locations from the front.
+        # Place Heart Pieces while the portals are still assumed, preferring
+        # later checks so the opening can hold the keys needed to reach them.
+        fill_locations.sort(key=opening.__contains__)
+        progression_items.sort(key=lambda item: item.player == world.player and item.name == HEART_PIECE_ITEM_NAME)
+
+
+def prepare_solo_progression_fill(multiworld, fill_locations, progression_items):
     if multiworld.players != 1 or not progression_items:
         return
 
@@ -57,6 +82,9 @@ def validate_solo_start(multiworld, fill_locations, progression_items):
             return
 
         reachable = [loc for loc in locations if loc.can_reach(state)]
+        if remaining is progression_items:
+            _preserve_opening_portal_checks(multiworld.worlds[1], state, reachable,
+                                            fill_locations, progression_items)
         # Let each reachable check supply every progression item it accepts.
         # A dead end even with this allowance is impossible in an actual fill.
         placeable = []
@@ -70,6 +98,11 @@ def validate_solo_start(multiworld, fill_locations, progression_items):
             return
         if not placeable:
             break
+        if remaining is progression_items:
+            # AP places progression from the end of this list. Give items that
+            # cannot go in the opening sphere first choice of later checks,
+            # while the items that can unlock those checks are still assumed.
+            progression_items[:] = placeable + blocked
         for item in placeable:
             state.collect(item, True)
         remaining = blocked
