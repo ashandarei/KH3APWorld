@@ -12,7 +12,6 @@ def test_json_source_catalog_reproduces_bundled_items_locations_and_runtime_flag
     assert extract_data.build_items(defaults, descriptions["value_display_names"]) == bundled["items"]
     locations = extract_data.build_locations(
         defaults,
-        descriptions["value_display_names"],
         descriptions["key_display_names"],
         descriptions["key_descriptions"],
         descriptions["chest_location_descriptions"],

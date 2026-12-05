@@ -297,7 +297,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
             ],
         }
         multidata = make_multidata()
-        multidata["locations"] = {1: {1263022897: (7001, 2, 0)}}
+        multidata["locations"] = {1: {1263022897: (7001, 2, 0)}, 2: {101: (2, 1, 1)}}
         multidata["datapackage"] = {
             "Kingdom Hearts III": {
                 "item_name_to_id": {
@@ -309,13 +309,14 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
                 "item_name_to_id": {
                     "Hookshot": 7001,
                 },
+                "location_name_to_id": {"Eastern Palace": 101},
             },
         }
 
         with (
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),
@@ -344,6 +345,10 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
         self.assertEqual(result.placement_summary["foreign_item_count"], 1)
         self.assertEqual(result.placement_summary["locations"][0]["export_token"], "AP_ITEM_1263022897")
         self.assertEqual(result.placement_summary["locations"][0]["runtime_token"], "AP_ITEM_000")
+        self.assertEqual(result.placement_summary["hint_location_count"], 1)
+        hint, = result.placement_summary["hint_locations"]
+        self.assertEqual((hint["ap_location_name"], hint["location_player_name"], hint["item_name"]),
+                         ("Eastern Palace", "alice", "Gummiphone"))
 
     def test_export_defaults_lucky_emblem_foreign_item_to_native_ap_token(self) -> None:
         default_options = {
@@ -396,7 +401,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
         with (
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),
@@ -462,7 +467,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
         with (
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),
@@ -534,7 +539,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
         with (
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),
@@ -594,7 +599,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
         with (
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),
@@ -669,7 +674,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
             }),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),

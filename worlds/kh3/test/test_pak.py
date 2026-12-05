@@ -14,7 +14,7 @@ import pytest
 
 from .. import Pak
 from ..client_support import seed_paks
-from ..Pak import BLOCK_SIZE, FOOTER, PakError, PakReader, pack_directory
+from ..Pak import BLOCK_SIZE, FOOTER, PakError, PakReader, pack_directory, pack_files
 
 
 @pytest.fixture
@@ -55,6 +55,11 @@ def test_python_roundtrip_and_deterministic_output(source, tmp_path, compress):
     pack_directory(source, first, compress=compress)
     pack_directory(source, second, compress=compress)
     assert first.read_bytes() == second.read_bytes()
+    members = {path.relative_to(source).as_posix(): path.read_bytes()
+               for path in sorted(source.rglob("*"), reverse=True) if path.is_file()}
+    from_memory = tmp_path / "from-memory.pak"
+    pack_files(members, from_memory, compress=compress)
+    assert from_memory.read_bytes() == first.read_bytes()
     reader = PakReader(first)
     assert reader.mount_point == "../../../"
     reader.extract(tmp_path / "out")
@@ -63,6 +68,21 @@ def test_python_roundtrip_and_deterministic_output(source, tmp_path, compress):
             name = path.relative_to(source).as_posix()
             assert reader.read(name) == path.read_bytes()
             assert (tmp_path / "out" / name).read_bytes() == path.read_bytes()
+
+
+@pytest.mark.parametrize("files, message", [
+    ({"../escape": b""}, "Unsafe pak path"),
+    ({"data": b"a", "Data": b"b"}, "duplicate"),
+    ({"a": b"ok", "b": b"123456789"}, "size limit"),
+])
+def test_invalid_memory_inputs_preserve_existing_pak(tmp_path, monkeypatch, files, message):
+    monkeypatch.setattr(Pak, "MAX_FILE_SIZE", 8)
+    output = tmp_path / "seed.pak"
+    output.write_bytes(b"previous pak")
+    with pytest.raises(PakError, match=message):
+        pack_files(files, output)
+    assert output.read_bytes() == b"previous pak"
+    assert list(tmp_path.iterdir()) == [output]
 
 
 def test_bidirectional_native_repak_compatibility(source, tmp_path, repak):

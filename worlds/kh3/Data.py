@@ -945,11 +945,24 @@ RAW_ITEM_RUNTIME_TOKEN_ALIASES = {
 }
 
 
+def restore_vanilla_item_names(data: dict) -> None:
+    """Resolve reward labels from the item catalog, preserving explicit labels in exporter inputs."""
+    names = {item["id"]: item["name"] for item in data["items"]}
+    for location in data["locations"]:
+        if "vanilla_item" in location and "vanilla_item_name" not in location:
+            token = location["vanilla_item"]
+            location["vanilla_item_name"] = names.get(token, token)
+        if "vanilla_items" in location and "vanilla_item_names" not in location:
+            location["vanilla_item_names"] = {
+                field: names.get(token, token) for field, token in location["vanilla_items"].items()
+            }
+
+
 def load_extracted_data() -> dict:
     try:
-        return finalize_location_catalogs(
-            json.loads(read_package_text(DATA_RESOURCE, module_file=__file__))
-        )
+        data = json.loads(read_package_text(DATA_RESOURCE, module_file=__file__))
+        restore_vanilla_item_names(data)
+        return finalize_location_catalogs(data)
     except FileNotFoundError as exc:
         raise FileNotFoundError(
             f"Missing KH3 extracted data file at {DATA_PACKAGE}:{DATA_RESOURCE}. "

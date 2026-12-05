@@ -116,11 +116,15 @@ def mod_list(data: bytes, enabled: bool) -> bytes:
 
 def payload(root: Path) -> dict[str, bytes]:
     from .runtime_release import companion_payload
-    resources = {name: _runtime_resource("runtime", "KH02", name) for name in SETUP}
-    missing = [name for name, resource in resources.items() if not resource.is_file()]
-    if missing:
-        raise FileNotFoundError("KH0.2 runtime payload is missing: " + ", ".join(missing))
-    files = {name: resource.read_bytes() for name, resource in resources.items()}
+    shared = _runtime_resource("runtime", "Win64", "KINGDOM HEARTS III")
+    vtable = shared.joinpath("VTableLayout.ini").read_bytes()
+    # KH0.2 has no PreDestroyFromReplication slot before BuildSubobjectMapping.
+    files = {
+        "MemberVariableLayout.ini": shared.joinpath("MemberVariableLayout.ini").read_bytes(),
+        "VTableLayout.ini": b"".join(line for line in vtable.splitlines(keepends=True)
+                                    if line.strip() != b"PreDestroyFromReplication"),
+        "UE4SS-settings.ini": _runtime_resource("runtime", "KH02", "UE4SS-settings.ini").read_bytes(),
+    }
     files[MOD], files[COMPANION_NOTICES] = companion_payload(_runtime_resource)
     # With override.txt selecting the executable directory, UE4SS's default
     # Mods path follows the loaded source even through a Linux document portal.

@@ -18,7 +18,7 @@ from worlds.AutoWorld import data_package_checksum
 from worlds.generic.Rules import exclusion_rules
 
 from .. import KH3World
-from .. import export_ap_kh3_randomized_options as exporter
+from ..export_ap_kh3_randomized_options import __main__ as exporter
 from ..Bridge import BridgeProtocolError
 from ..Data import local_seeded_reward_requires_bridge_delivery
 from ..export_ap_kh3_randomized_options import ALWAYS_ON_EVENT_IDS, export_randomized_options_from_bridge_data

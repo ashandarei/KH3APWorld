@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-import importlib
+import importlib.util
 import sys
 import traceback
 from pathlib import Path
@@ -166,9 +166,13 @@ class ConsoleReporter:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="KH3 external bridge runner.")
     parser.add_argument("bridge_dir", help="Path to a KH3 bridge directory containing slot_data.json")
+    backends = ["manual", "command-file", "observed-state", "save-files"]
+    if importlib.util.find_spec(f"{__package__}.RuntimeReader") is not None:
+        backends.append("runtime-savepoint")
+    backends.append("runtime-loot-events")
     parser.add_argument(
         "--backend",
-        choices=("manual", "command-file", "observed-state", "save-files", "runtime-savepoint", "runtime-loot-events"),
+        choices=tuple(backends),
         default="manual",
         help="External bridge backend to run.",
     )

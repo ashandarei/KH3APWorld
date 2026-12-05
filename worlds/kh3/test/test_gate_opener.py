@@ -9,9 +9,9 @@ from . import KH3TestBase
 from ..Data import resolve_item_runtime_token, resolve_runtime_token_display_name
 from ..Options import GateOpenerCount
 from ..Items import item_name_to_id
+from ..PakGenerator import KH3_EXTRACTED_DATA
 from ..export_ap_kh3_randomized_options import (
     ALWAYS_ON_EVENT_IDS,
-    EXTRACTED_DATA_PATH,
     bridge_only_item_runtime_token,
     build_item_name_to_token,
     export_randomized_options_from_bridge_data,
@@ -21,7 +21,7 @@ from ..export_ap_kh3_randomized_options import (
 
 class TestGateOpenerExport(TestCase):
     def test_all_registered_items_have_export_tokens(self):
-        mapping = build_item_name_to_token(load_json(EXTRACTED_DATA_PATH))
+        mapping = build_item_name_to_token(load_json(KH3_EXTRACTED_DATA))
         missing = [
             name for name in item_name_to_id
             if name not in mapping and bridge_only_item_runtime_token(name) is None
@@ -67,7 +67,7 @@ class TestGateOpenerExport(TestCase):
             result = export_randomized_options_from_bridge_data(
                 default_kh3=default_path,
                 default_kh3_overrides=None,
-                extracted_data_path=EXTRACTED_DATA_PATH,
+                extracted_data_path=KH3_EXTRACTED_DATA,
                 bridge_locations=bridge_locations,
                 slot=1,
                 slot_name="KH3",

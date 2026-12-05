@@ -21,8 +21,24 @@ INGREDIENTS_BY_ID = {f"FST_ITEM{index:02d}": name for index, name in enumerate(I
 INGREDIENT_SOURCE_TABLE = "Ingredient"
 INGREDIENT_WORLD_SOURCES = json.loads(read_package_text(
     "data/ingredient_sources.json", module_file=__file__))["ingredients"]
-INGREDIENT_SPOTS = json.loads(read_package_text(
-    "data/ingredient_checks.json", module_file=__file__))
+
+
+def _load_ingredient_spots() -> list[dict]:
+    rows = json.loads(read_package_text("data/ingredient_checks.json", module_file=__file__))
+    spots = []
+    for row in rows:
+        world, pickup, drops = row["world"], row["pickup"], row["drops"]
+        prefix = f"Ingredients+ - {world} - "
+        drop_label = "Possible drops: " + ", ".join(drops) if drops else "Drop unknown"
+        spots.append({
+            "id": row["id"], "name": prefix + pickup, "world": world,
+            "display_name": " / ".join(drops) if drops else "Unknown ingredient",
+            "description": f"{prefix}{row['area']} - {pickup} ({drop_label})",
+        })
+    return spots
+
+
+INGREDIENT_SPOTS = _load_ingredient_spots()
 INGREDIENT_SPOTS_BY_ID = {spot["id"]: spot for spot in INGREDIENT_SPOTS}
 CARIBBEAN_INGREDIENT_SPOT_IDS = frozenset(
     spot["id"] for spot in INGREDIENT_SPOTS if spot["world"] == "The Caribbean"

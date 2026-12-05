@@ -14,7 +14,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from ..Pak import PakReader, pack_directory
+from ..Pak import PakReader, pack_files
 from ..RuntimeSeed import SETTINGS_FILE, encode_document, metadata_payload, project_runtime_documents
 from .localization import make_hints
 from .presentation import build_presentation
@@ -150,20 +150,21 @@ def generate_seed(root: Path, output: Path, seed: str, config: dict, items: dict
     staging_root.mkdir(parents=True, exist_ok=True)
     staging = staging_root / hashlib.sha256(seed.encode("utf-8")).hexdigest()[:12]
     pak_path = output / pak_name(seed)
-    # Build from an isolated directory and atomically replace the pak only after all outputs validate.
+    # Keep the staged files and pak private until archive readback succeeds.
     with (tempfile.TemporaryDirectory(prefix="kh3-python-", dir=staging_root) as temporary,
           tempfile.TemporaryDirectory(prefix="kh3-pak-", dir=output) as pak_temporary):
         work = Path(temporary)
         payload = work / "payload"
         payload.mkdir()
+        payload_root = payload.resolve()
+        packed = Path(pak_temporary) / pak_path.name
+        pack_files(files, packed)
         for name, data in files.items():
             destination = payload / name
-            if not destination.resolve().is_relative_to(payload.resolve()):
+            if not destination.resolve().is_relative_to(payload_root):
                 raise ValueError(f"Seed payload path escapes staging: {name}")
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(data)
-        packed = Path(pak_temporary) / pak_path.name
-        pack_directory(payload, packed)
         if packed.stat().st_size < 5 * 1024:
             raise ValueError("Generated KH3 pak is incomplete")
         archive = PakReader(packed)

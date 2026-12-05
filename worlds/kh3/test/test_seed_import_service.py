@@ -71,7 +71,7 @@ class KH3SeedImportServiceTest(unittest.TestCase):
             service = KH3SeedImportService(run_manager=manager, mods_dir=manager.mods_dir,
                                            generated_root=root / "generated", process_running=lambda: False)
             with patch.object(zipfile.ZipFile, "read", autospec=True, side_effect=zipfile.ZipFile.read) as reads, \
-                    patch.object(generator, "pack_directory", wraps=generator.pack_directory) as packs:
+                    patch.object(generator, "pack_files", wraps=generator.pack_files) as packs:
                 imported = service.import_source(source)
             self.assertEqual(sum(call.args[1] == "room.archipelago" for call in reads.call_args_list), 1)
             self.assertEqual(packs.call_count, 2)

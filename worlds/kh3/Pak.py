@@ -13,6 +13,7 @@ import os
 import struct
 import tempfile
 import zlib
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path, PurePosixPath
 from typing import BinaryIO, Sequence
 
@@ -225,22 +226,39 @@ def pack_directory(source: Path | str, destination: Path | str, *,
         raise PakError(f"Pak input directory does not exist: {root}")
     if target.is_relative_to(root):
         raise PakError("Pak output must be outside the input directory")
-    files = sorted((path for path in root.rglob("*") if path.is_file()),
-                   key=lambda path: path.relative_to(root).as_posix())
-    names = [_safe_name(path.relative_to(root).as_posix()) for path in files]
+    names = (path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file())
+
+    def read_file(name: str) -> bytes:
+        path = root / name
+        if not path.resolve().is_relative_to(root):
+            raise PakError("Pak input contains a link outside the input directory")
+        if path.stat().st_size > MAX_FILE_SIZE:
+            raise PakError(f"Pak input exceeds size limit: {path}")
+        return path.read_bytes()
+
+    _write_pak(target, names, read_file, mount_point, compress)
+
+
+def pack_files(files: Mapping[str, bytes], destination: Path | str, *,
+               mount_point: str = "../../../", compress: bool = True) -> None:
+    """Pack already-encoded files using their paths relative to the mount point."""
+    _write_pak(Path(destination).resolve(), files, files.__getitem__, mount_point, compress)
+
+
+def _write_pak(target: Path, paths: Iterable[str], read_file: Callable[[str], bytes],
+               mount_point: str, compress: bool) -> None:
+    names = sorted(_safe_name(name) for name in paths)
     if len({name.casefold() for name in names}) != len(names):
         raise PakError("Input contains duplicate case-insensitive paths")
-    if any(not path.resolve().is_relative_to(root) for path in files):
-        raise PakError("Pak input contains a link outside the input directory")
 
     def write(stream: BinaryIO):
         stored_records = {"KINGDOM HEARTS III/Content/Archipelago/" + filename for filename in
                           ("runtime_seed_settings.json", "slot_data.json", "runtime_seed_hints.json")}
         records = []
-        for path, name in zip(files, names):
-            if path.stat().st_size > MAX_FILE_SIZE:
-                raise PakError(f"Pak input exceeds size limit: {path}")
-            raw = path.read_bytes()
+        for name in names:
+            raw = read_file(name)
+            if len(raw) > MAX_FILE_SIZE:
+                raise PakError(f"Pak input exceeds size limit: {name}")
             # The DLL reads these bounded records once per process. Stored data
             # needs neither extraction nor a codec during startup.
             codec = int(compress and bool(raw) and name not in stored_records)

@@ -2478,8 +2478,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_LBOX_001",
       "location_description": "Chest 29 (Large Chest, Realm of the Gods: Corridors, Near Save Point)",
-      "vanilla_item": "NAVI_MAP_HE01",
-      "vanilla_item_name": "Map: Realm of the Gods"
+      "vanilla_item": "NAVI_MAP_HE01"
     },
     {
       "name": "Olympus - Large Chest 2",
@@ -2488,8 +2487,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_LBOX_002",
       "location_description": "Chest 9 (Large Chest, Mount Olympus: Cliff Ascent, Below the Apple Tree)",
-      "vanilla_item": "NAVI_MAP_HE02",
-      "vanilla_item_name": "Map: Mount Olympus"
+      "vanilla_item": "NAVI_MAP_HE02"
     },
     {
       "name": "Olympus - Large Chest 3",
@@ -2498,8 +2496,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_LBOX_003",
       "location_description": "Chest 31 (Large Chest, Realm of the Gods: Apex, Within Breakable Dive Box)",
-      "vanilla_item": "ITEM_ELIXIR",
-      "vanilla_item_name": "Elixir"
+      "vanilla_item": "ITEM_ELIXIR"
     },
     {
       "name": "Olympus - Large Chest 4",
@@ -2508,8 +2505,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_LBOX_004",
       "location_description": "Chest 24 (Large Chest, Thebes: Overlook, Near Save Point)",
-      "vanilla_item": "NAVI_MAP_HE03",
-      "vanilla_item_name": "Map: Thebes"
+      "vanilla_item": "NAVI_MAP_HE03"
     },
     {
       "name": "Olympus - Small Chest 1",
@@ -2518,8 +2514,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_001",
       "location_description": "Chest 25 (Small Chest, Realm of the Gods: Courtyard, Hallway Under Stairs)",
-      "vanilla_item": "MAT_ITEM53",
-      "vanilla_item_name": "Fluorite"
+      "vanilla_item": "MAT_ITEM53"
     },
     {
       "name": "Olympus - Small Chest 2",
@@ -2528,8 +2523,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_002",
       "location_description": "Chest 26 (Small Chest, Realm of the Gods: Courtyard, Right of Entrance)",
-      "vanilla_item": "ITEM_FOCUSSUPPLY",
-      "vanilla_item_name": "Refocuser"
+      "vanilla_item": "ITEM_FOCUSSUPPLY"
     },
     {
       "name": "Olympus - Small Chest 3",
@@ -2538,8 +2532,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_003",
       "location_description": "Chest 27 (Small Chest, Realm of the Gods: Courtyard, Left of Entrance)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Olympus - Small Chest 4",
@@ -2548,8 +2541,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_004",
       "location_description": "Chest 28 (Small Chest, Realm of the Gods: Corridors, Near Lucky Emblem on Stairs Wall)",
-      "vanilla_item": "MAT_ITEM33",
-      "vanilla_item_name": "Mythril Shard"
+      "vanilla_item": "MAT_ITEM33"
     },
     {
       "name": "Olympus - Small Chest 6",
@@ -2558,8 +2550,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_006",
       "location_description": "Chest 30 (Small Chest, Realm of the Gods: Cloud Ridge, After Rail Gauntlet)",
-      "vanilla_item": "ITEM_FOCUSSUPPLY",
-      "vanilla_item_name": "Refocuser"
+      "vanilla_item": "ITEM_FOCUSSUPPLY"
     },
     {
       "name": "Olympus - Small Chest 8",
@@ -2568,8 +2559,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_008",
       "location_description": "Chest 32 (Small Chest, Realm of the Gods: Apex, 2nd Airstep Platform)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Olympus - Small Chest 9",
@@ -2578,8 +2568,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_009",
       "location_description": "Chest 1 (Small Chest, Mount Olympus: Ravine, Inside the Foot Statue)",
-      "vanilla_item": "ACC_ITEM12",
-      "vanilla_item_name": "Power Ring"
+      "vanilla_item": "ACC_ITEM12"
     },
     {
       "name": "Olympus - Small Chest 10",
@@ -2588,8 +2577,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_010",
       "location_description": "Chest 2 (Small Chest, Mount Olympus: Ravine, In the River)",
-      "vanilla_item": "ACC_ITEM40",
-      "vanilla_item_name": "Water Cufflink"
+      "vanilla_item": "ACC_ITEM40"
     },
     {
       "name": "Olympus - Small Chest 11",
@@ -2598,8 +2586,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_011",
       "location_description": "Chest 3 (Small Chest, Mount Olympus: Cliff Ascent, Cave Alcove Northwest Corner)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Olympus - Small Chest 12",
@@ -2608,8 +2595,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_012",
       "location_description": "Chest 4 (Small Chest, Mount Olympus: Cliff Ascent, Cave Alcove Southwest Corner)",
-      "vanilla_item": "ITEM_ALLCURE",
-      "vanilla_item_name": "Panacea"
+      "vanilla_item": "ITEM_ALLCURE"
     },
     {
       "name": "Olympus - Small Chest 13",
@@ -2618,8 +2604,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_013",
       "location_description": "Chest 5 (Small Chest, Mount Olympus: Cliff Ascent, Cave Alcove Northwest Corner)",
-      "vanilla_item": "ACC_ITEM03",
-      "vanilla_item_name": "Ability Ring"
+      "vanilla_item": "ACC_ITEM03"
     },
     {
       "name": "Olympus - Small Chest 14",
@@ -2628,8 +2613,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_014",
       "location_description": "Chest 6 (Small Chest, Mount Olympus: Cliff Ascent, On Lucky Emblem Mountain)",
-      "vanilla_item": "ACC_ITEM22",
-      "vanilla_item_name": "Bronze Necklace"
+      "vanilla_item": "ACC_ITEM22"
     },
     {
       "name": "Olympus - Small Chest 15",
@@ -2638,8 +2622,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_015",
       "location_description": "Chest 7 (Small Chest, Mount Olympus: Cliff Ascent, Near Lucky Emblem Mountain)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Olympus - Small Chest 16",
@@ -2648,8 +2631,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_016",
       "location_description": "Chest 8 (Small Chest, Mount Olympus: Cliff Ascent, South Side of 1st Scalable Wall)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Olympus - Small Chest 17",
@@ -2658,8 +2640,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_017",
       "location_description": "Chest 10 (Small Chest, Mount Olympus: Mountainside, Near the Top of the 1st Cliff)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Olympus - Small Chest 20",
@@ -2668,8 +2649,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_020",
       "location_description": "Chest 11 (Small Chest, Mount Olympus: Summit, Top of the 2nd Cliff)",
-      "vanilla_item": "MAT_ITEM53",
-      "vanilla_item_name": "Fluorite"
+      "vanilla_item": "MAT_ITEM53"
     },
     {
       "name": "Olympus - Small Chest 21",
@@ -2678,8 +2658,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_021",
       "location_description": "Chest 12 (Small Chest, Mount Olympus: Mountainside, High Platform After 1st Cliff)",
-      "vanilla_item": "ITEM_HIGHETHER",
-      "vanilla_item_name": "Hi-Ether"
+      "vanilla_item": "ITEM_HIGHETHER"
     },
     {
       "name": "Olympus - Small Chest 22",
@@ -2688,8 +2667,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_022",
       "location_description": "Chest 13 (Small Chest, Thebes: Alleyway, Upper Grass Platform)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Olympus - Small Chest 23",
@@ -2698,8 +2676,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_023",
       "location_description": "Chest 14 (Small Chest, Thebes: Alleyway, Inside Waterway)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Olympus - Small Chest 24",
@@ -2708,8 +2685,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_024",
       "location_description": "Chest 15 (Small Chest, Thebes: Agora, Near Lucky Emblem on Stairs)",
-      "vanilla_item": "MAT_ITEM53",
-      "vanilla_item_name": "Fluorite"
+      "vanilla_item": "MAT_ITEM53"
     },
     {
       "name": "Olympus - Small Chest 25",
@@ -2718,8 +2694,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_025",
       "location_description": "Chest 16 (Small Chest, Thebes: The Big Olive, Left Trinity Shield Path)",
-      "vanilla_item": "ITEM_ETHER",
-      "vanilla_item_name": "Ether"
+      "vanilla_item": "ITEM_ETHER"
     },
     {
       "name": "Olympus - Small Chest 26",
@@ -2728,8 +2703,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_026",
       "location_description": "Chest 17 (Small Chest, Thebes: The Big Olive, Platform Above the Lava Pit)",
-      "vanilla_item": "ITEM_MEGAPOTION",
-      "vanilla_item_name": "Mega-Potion"
+      "vanilla_item": "ITEM_MEGAPOTION"
     },
     {
       "name": "Olympus - Small Chest 27",
@@ -2738,8 +2712,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_027",
       "location_description": "Chest 18 (Small Chest, Thebes: Gardens, Break the Statue's Right Foot)",
-      "vanilla_item": "ACC_ITEM17",
-      "vanilla_item_name": "Magic Ring"
+      "vanilla_item": "ACC_ITEM17"
     },
     {
       "name": "Olympus - Small Chest 28",
@@ -2748,8 +2721,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_028",
       "location_description": "Chest 19 (Small Chest, Thebes: Overlook, Below Statue with Shield)",
-      "vanilla_item": "ITEM_ETHER",
-      "vanilla_item_name": "Ether"
+      "vanilla_item": "ITEM_ETHER"
     },
     {
       "name": "Olympus - Small Chest 29",
@@ -2758,8 +2730,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_029",
       "location_description": "Chest 20 (Small Chest, Thebes: Overlook, End of Left Trinity Shield Path)",
-      "vanilla_item": "PRT_ITEM03",
-      "vanilla_item_name": "Shield Belt"
+      "vanilla_item": "PRT_ITEM03"
     },
     {
       "name": "Olympus - Small Chest 30",
@@ -2768,8 +2739,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_030",
       "location_description": "Chest 21 (Small Chest, Thebes: Gardens, Near Save Point)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Olympus - Small Chest 31",
@@ -2778,8 +2748,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_031",
       "location_description": "Chest 22 (Small Chest, Thebes: Overlook, Northwest of Statue with Shield)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Olympus - Small Chest 33",
@@ -2788,8 +2757,7 @@
       "source_table": "TreasureHE",
       "source_id": "HE_SBOX_033",
       "location_description": "Chest 23 (Small Chest, Thebes: Overlook, Before Crossing the Roofs)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Twilight Town - Large Chest 1",
@@ -2798,8 +2766,7 @@
       "source_table": "TreasureTT",
       "source_id": "TT_LBOX_001",
       "location_description": "Chest 1 (Large Chest, The Neighborhood: Tram Common, Near Gummi Shop)",
-      "vanilla_item": "NAVI_MAP_TT01",
-      "vanilla_item_name": "Map: The Neighborhood"
+      "vanilla_item": "NAVI_MAP_TT01"
     },
     {
       "name": "Twilight Town - Small Chest 1",
@@ -2808,8 +2775,7 @@
       "source_table": "TreasureTT",
       "source_id": "TT_SBOX_001",
       "location_description": "Chest 2 (Small Chest, The Neighborhood: Tram Common, Near Theater)",
-      "vanilla_item": "MAT_ITEM33",
-      "vanilla_item_name": "Mythril Shard"
+      "vanilla_item": "MAT_ITEM33"
     },
     {
       "name": "Twilight Town - Small Chest 2",
@@ -2818,8 +2784,7 @@
       "source_table": "TreasureTT",
       "source_id": "TT_SBOX_002",
       "location_description": "Chest 3 (Small Chest, The Neighborhood: Tram Common, Underground Conduit Entrance)",
-      "vanilla_item": "MAT_ITEM53",
-      "vanilla_item_name": "Fluorite"
+      "vanilla_item": "MAT_ITEM53"
     },
     {
       "name": "Twilight Town - Small Chest 3",
@@ -2828,8 +2793,7 @@
       "source_table": "TreasureTT",
       "source_id": "TT_SBOX_003",
       "location_description": "Chest 4 (Small Chest, The Neighborhood: Tram Common, Rooftop)",
-      "vanilla_item": "MAT_ITEM53",
-      "vanilla_item_name": "Fluorite"
+      "vanilla_item": "MAT_ITEM53"
     },
     {
       "name": "Twilight Town - Small Chest 4",
@@ -2838,8 +2802,7 @@
       "source_table": "TreasureTT",
       "source_id": "TT_SBOX_004",
       "location_description": "Chest 5 (Small Chest, The Neighborhood: Tram Common, Near Le Grand Bistrot)",
-      "vanilla_item": "ITEM_HIGHPOTION",
-      "vanilla_item_name": "Hi-Potion"
+      "vanilla_item": "ITEM_HIGHPOTION"
     },
     {
       "name": "Twilight Town - Small Chest 5",
@@ -2848,8 +2811,7 @@
       "source_table": "TreasureTT",
       "source_id": "TT_SBOX_005",
       "location_description": "Chest 6 (Small Chest, Underground Conduit, Near The Woods Entrance)",
-      "vanilla_item": "ITEM_FOCUSSUPPLY",
-      "vanilla_item_name": "Refocuser"
+      "vanilla_item": "ITEM_FOCUSSUPPLY"
     },
     {
       "name": "Twilight Town - Small Chest 6",
@@ -2858,8 +2820,7 @@
       "source_table": "TreasureTT",
       "source_id": "TT_SBOX_006",
       "location_description": "Chest 7 (Small Chest, The Woods, On Northwest Log)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Twilight Town - Small Chest 7",
@@ -2868,8 +2829,7 @@
       "source_table": "TreasureTT",
       "source_id": "TT_SBOX_007",
       "location_description": "Chest 8 (Small Chest, The Woods, Inside Southwest Log)",
-      "vanilla_item": "ITEM_ETHER",
-      "vanilla_item_name": "Ether"
+      "vanilla_item": "ITEM_ETHER"
     },
     {
       "name": "Twilight Town - Small Chest 8",
@@ -2878,8 +2838,7 @@
       "source_table": "TreasureTT",
       "source_id": "TT_SBOX_008",
       "location_description": "Chest 9 (Small Chest, The Woods, Under Northeast Log)",
-      "vanilla_item": "MAT_ITEM53",
-      "vanilla_item_name": "Fluorite"
+      "vanilla_item": "MAT_ITEM53"
     },
     {
       "name": "Twilight Town - Small Chest 9",
@@ -2888,8 +2847,7 @@
       "source_table": "TreasureTT",
       "source_id": "TT_SBOX_009",
       "location_description": "Chest 10 (Small Chest, The Old Mansion, Right of Mansion Entrance)",
-      "vanilla_item": "ITEM_GUARDUP",
-      "vanilla_item_name": "Defense Boost"
+      "vanilla_item": "ITEM_GUARDUP"
     },
     {
       "name": "Toy Box - Large Chest 1",
@@ -2898,8 +2856,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_LBOX_001",
       "location_description": "Chest 1 (Large Chest, Andy's House, Near Save Point)",
-      "vanilla_item": "NAVI_MAP_TS01",
-      "vanilla_item_name": "Map: Andy's House"
+      "vanilla_item": "NAVI_MAP_TS01"
     },
     {
       "name": "Toy Box - Large Chest 2",
@@ -2908,8 +2865,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_LBOX_002",
       "location_description": "Chest 2 (Large Chest, Andy's House, Inside the Red Tool Box)",
-      "vanilla_item": "ITEM_ELIXIR",
-      "vanilla_item_name": "Elixir"
+      "vanilla_item": "ITEM_ELIXIR"
     },
     {
       "name": "Toy Box - Large Chest 3",
@@ -2918,8 +2874,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_LBOX_003",
       "location_description": "Chest 5 (Large Chest, Galaxy Toys: Main Floor 1F, Inside Space Capsule)",
-      "vanilla_item": "NAVI_MAP_TS02",
-      "vanilla_item_name": "Map: Galaxy Toys"
+      "vanilla_item": "NAVI_MAP_TS02"
     },
     {
       "name": "Toy Box - Large Chest 4",
@@ -2928,8 +2883,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_LBOX_004",
       "location_description": "Chest 13 (Large Chest, Galaxy Toys: Lower Vents, West of Save Point)",
-      "vanilla_item": "LSIGAME16",
-      "vanilla_item_name": "CK: Taxi Troubles"
+      "vanilla_item": "LSIGAME16"
     },
     {
       "name": "Toy Box - Large Chest 5",
@@ -2938,8 +2892,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_LBOX_005",
       "location_description": "Chest 24 (Large Chest, Galaxy Toys: Kid Korral, Tunnel Playground: Intersection)",
-      "vanilla_item": "LSIGAME20",
-      "vanilla_item_name": "CK: The Barnyard Battle"
+      "vanilla_item": "LSIGAME20"
     },
     {
       "name": "Toy Box - Large Chest 6",
@@ -2948,8 +2901,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_LBOX_006",
       "location_description": "Chest 29 (Large Chest, Galaxy Toys: Main Floor: 3F, East of Green Rail)",
-      "vanilla_item": "LSIGAME10",
-      "vanilla_item_name": "CK: Mickey Cuts Up"
+      "vanilla_item": "LSIGAME10"
     },
     {
       "name": "Toy Box - Small Chest 1",
@@ -2958,8 +2910,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_001",
       "location_description": "Chest 3 (Small Chest, Andy's House, On Northeast Shelf)",
-      "vanilla_item": "MAT_ITEM35",
-      "vanilla_item_name": "Mythril Gem"
+      "vanilla_item": "MAT_ITEM35"
     },
     {
       "name": "Toy Box - Small Chest 2",
@@ -2968,8 +2919,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_002",
       "location_description": "Chest 4 (Small Chest, Andy's House, Under the Bed)",
-      "vanilla_item": "MAT_ITEM53",
-      "vanilla_item_name": "Fluorite"
+      "vanilla_item": "MAT_ITEM53"
     },
     {
       "name": "Toy Box - Small Chest 3",
@@ -2978,8 +2928,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_003",
       "location_description": "Chest 6 (Small Chest, Galaxy Toys: Main Floor: 2F, Above Galaxy Toys Entrance)",
-      "vanilla_item": "PRT_ITEM36",
-      "vanilla_item_name": "Petite Ribbon"
+      "vanilla_item": "PRT_ITEM36"
     },
     {
       "name": "Toy Box - Small Chest 4",
@@ -2988,8 +2937,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_004",
       "location_description": "Chest 7 (Small Chest, Galaxy Toys: Main Floor: 3F, North of Green Rail)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Toy Box - Small Chest 5",
@@ -2998,8 +2946,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_005",
       "location_description": "Chest 8 (Small Chest, Galaxy Toys: Action Figures, Win Rumblin' Time Minigame)",
-      "vanilla_item": "ITEM_POWERUP",
-      "vanilla_item_name": "Strength Boost"
+      "vanilla_item": "ITEM_POWERUP"
     },
     {
       "name": "Toy Box - Small Chest 6",
@@ -3008,8 +2955,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_006",
       "location_description": "Chest 9 (Small Chest, Galaxy Toys: Action Figures, Southwest of Dissidia Figures)",
-      "vanilla_item": "ITEM_ETHER",
-      "vanilla_item_name": "Ether"
+      "vanilla_item": "ITEM_ETHER"
     },
     {
       "name": "Toy Box - Small Chest 7",
@@ -3018,8 +2964,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_007",
       "location_description": "Chest 10 (Small Chest, Galaxy Toys: Action Figures, Near Customer Service)",
-      "vanilla_item": "ACC_ITEM32",
-      "vanilla_item_name": "Soldier's Earring"
+      "vanilla_item": "ACC_ITEM32"
     },
     {
       "name": "Toy Box - Small Chest 8",
@@ -3028,8 +2973,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_008",
       "location_description": "Chest 11 (Small Chest, Galaxy Toys: Lower Vents, Near Lucky Emblem)",
-      "vanilla_item": "ITEM_FOCUSSUPPLY",
-      "vanilla_item_name": "Refocuser"
+      "vanilla_item": "ITEM_FOCUSSUPPLY"
     },
     {
       "name": "Toy Box - Small Chest 9",
@@ -3038,8 +2982,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_009",
       "location_description": "Chest 12 (Small Chest, Galaxy Toys: Lower Vents, Upper Level)",
-      "vanilla_item": "ITEM_ETHER",
-      "vanilla_item_name": "Ether"
+      "vanilla_item": "ITEM_ETHER"
     },
     {
       "name": "Toy Box - Small Chest 11",
@@ -3048,8 +2991,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_011",
       "location_description": "Chest 14 (Small Chest, Babies and Toddlers: Dolls, Near Upper Vents Entrance)",
-      "vanilla_item": "ACC_ITEM27",
-      "vanilla_item_name": "Gold Amulet"
+      "vanilla_item": "ACC_ITEM27"
     },
     {
       "name": "Toy Box - Small Chest 12",
@@ -3058,8 +3000,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_012",
       "location_description": "Chest 15 (Small Chest, Babies and Toddlers: Dolls, On Julia the Dress Queen Shelf)",
-      "vanilla_item": "WEP_DONALD_01",
-      "vanilla_item_name": "Mage's Staff+"
+      "vanilla_item": "WEP_DONALD_01"
     },
     {
       "name": "Toy Box - Small Chest 13",
@@ -3068,8 +3009,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_013",
       "location_description": "Chest 16 (Small Chest, Babies and Toddlers: Dolls, On Patchwork Animals Shelf)",
-      "vanilla_item": "MAT_ITEM53",
-      "vanilla_item_name": "Fluorite"
+      "vanilla_item": "MAT_ITEM53"
     },
     {
       "name": "Toy Box - Small Chest 14",
@@ -3078,8 +3018,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_014",
       "location_description": "Chest 17 (Small Chest, Babies and Toddlers: Dolls, Inside My Little House)",
-      "vanilla_item": "PRT_ITEM11",
-      "vanilla_item_name": "Fire Bangle"
+      "vanilla_item": "PRT_ITEM11"
     },
     {
       "name": "Toy Box - Small Chest 15",
@@ -3088,8 +3027,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_015",
       "location_description": "Chest 18 (Small Chest, Babies and Toddlers: Outdoors, Near Kid Korral Upper Entrance)",
-      "vanilla_item": "ITEM_HIGHETHER",
-      "vanilla_item_name": "Hi-Ether"
+      "vanilla_item": "ITEM_HIGHETHER"
     },
     {
       "name": "Toy Box - Small Chest 16",
@@ -3098,8 +3036,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_016",
       "location_description": "Chest 19 (Small Chest, Babies and Toddlers: Outdoors, Behind Wood Building Blocks)",
-      "vanilla_item": "PRT_ITEM42",
-      "vanilla_item_name": "Abas Chain"
+      "vanilla_item": "PRT_ITEM42"
     },
     {
       "name": "Toy Box - Small Chest 17",
@@ -3108,8 +3045,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_017",
       "location_description": "Chest 20 (Small Chest, Galaxy Toys: Video Games, Inside Checkout Counter)",
-      "vanilla_item": "ACC_ITEM04",
-      "vanilla_item_name": "Ability Ring+"
+      "vanilla_item": "ACC_ITEM04"
     },
     {
       "name": "Toy Box - Small Chest 18",
@@ -3118,8 +3054,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_018",
       "location_description": "Chest 21 (Small Chest, Galaxy Toys: Kid Korral, Climbing Playground: Blue Level)",
-      "vanilla_item": "MAT_ITEM53",
-      "vanilla_item_name": "Fluorite"
+      "vanilla_item": "MAT_ITEM53"
     },
     {
       "name": "Toy Box - Small Chest 19",
@@ -3128,8 +3063,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_019",
       "location_description": "Chest 22 (Small Chest, Galaxy Toys: Kid Korral, Climbing Playground: Yellow Level)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Toy Box - Small Chest 20",
@@ -3138,8 +3072,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_020",
       "location_description": "Chest 23 (Small Chest, Galaxy Toys: Kid Korral, Behind Dice Blocks East of Ball Pit)",
-      "vanilla_item": "ACC_ITEM13",
-      "vanilla_item_name": "Buster Ring"
+      "vanilla_item": "ACC_ITEM13"
     },
     {
       "name": "Toy Box - Small Chest 22",
@@ -3148,8 +3081,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_022",
       "location_description": "Chest 25 (Small Chest, Galaxy Toys: Kid Korral, Inside Ball Pit Area - North)",
-      "vanilla_item": "PRT_ITEM19",
-      "vanilla_item_name": "Thunder Trinket"
+      "vanilla_item": "PRT_ITEM19"
     },
     {
       "name": "Toy Box - Small Chest 23",
@@ -3158,8 +3090,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_023",
       "location_description": "Chest 26 (Small Chest, Galaxy Toys: Rest Area, Top of Drink Factory)",
-      "vanilla_item": "ACC_ITEM42",
-      "vanilla_item_name": "Fire Cufflink"
+      "vanilla_item": "ACC_ITEM42"
     },
     {
       "name": "Toy Box - Small Chest 24",
@@ -3168,8 +3099,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_024",
       "location_description": "Chest 27 (Small Chest, Galaxy Toys: Main Floor 1F, Back of Delivery Service Counter)",
-      "vanilla_item": "ITEM_HIGHFOCUSSUPPLY",
-      "vanilla_item_name": "Hi-Refocuser"
+      "vanilla_item": "ITEM_HIGHFOCUSSUPPLY"
     },
     {
       "name": "Toy Box - Small Chest 25",
@@ -3178,8 +3108,7 @@
       "source_table": "TreasureTS",
       "source_id": "TS_SBOX_025",
       "location_description": "Chest 28 (Small Chest, Babies and Toddlers: Outdoors, Inside Slide Set)",
-      "vanilla_item": "MAT_ITEM34",
-      "vanilla_item_name": "Mythril Stone"
+      "vanilla_item": "MAT_ITEM34"
     },
     {
       "name": "Kingdom of Corona - Large Chest 1",
@@ -3188,8 +3117,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_LBOX_001",
       "location_description": "Chest 7 (Large Chest, The Forest: Hills, Starting Area Up Against Tree)",
-      "vanilla_item": "NAVI_MAP_RA01",
-      "vanilla_item_name": "Map: The Forest"
+      "vanilla_item": "NAVI_MAP_RA01"
     },
     {
       "name": "Kingdom of Corona - Large Chest 2",
@@ -3198,8 +3126,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_LBOX_002",
       "location_description": "Chest 10 (Large Chest, The Forest: Marsh, West of Save Point Up Against Tree)",
-      "vanilla_item": "NAVI_MAP_RA02",
-      "vanilla_item_name": "Map: The Marsh"
+      "vanilla_item": "NAVI_MAP_RA02"
     },
     {
       "name": "Kingdom of Corona - Large Chest 3",
@@ -3208,8 +3135,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_LBOX_003",
       "location_description": "Chest 9 (Large Chest, The Forest: Hills, Inside Cave)",
-      "vanilla_item": "LSIGAME15",
-      "vanilla_item_name": "CK: Camping Out"
+      "vanilla_item": "LSIGAME15"
     },
     {
       "name": "Kingdom of Corona - Large Chest 4",
@@ -3218,8 +3144,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_LBOX_004",
       "location_description": "Chest 22 (Large Chest, The Forest: Wildflower Clearing, Northwest of Save Point)",
-      "vanilla_item": "LSIGAME18",
-      "vanilla_item_name": "CK: The Wayward Canary"
+      "vanilla_item": "LSIGAME18"
     },
     {
       "name": "Kingdom of Corona - Large Chest 5",
@@ -3228,8 +3153,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_LBOX_005",
       "location_description": "Chest 24 (Large Chest, The Kingdom: Thoroughfare, Perform on Barrel Near Save Point)",
-      "vanilla_item": "LSIGAME09",
-      "vanilla_item_name": "CK: The Karnival Kid"
+      "vanilla_item": "LSIGAME09"
     },
     {
       "name": "Kingdom of Corona - Large Chest 6",
@@ -3238,8 +3162,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_LBOX_006",
       "location_description": "Chest 14 (Large Chest, The Forest: Wetlands, Within Breakable Dive Rock)",
-      "vanilla_item": "ACC_ITEM43",
-      "vanilla_item_name": "Aero Cufflink"
+      "vanilla_item": "ACC_ITEM43"
     },
     {
       "name": "Kingdom of Corona - Small Chest 1",
@@ -3248,8 +3171,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_001",
       "location_description": "Chest 1 (Small Chest, The Forest: Tower, West of the Tower Near Pond)",
-      "vanilla_item": "PRT_ITEM47",
-      "vanilla_item_name": "Mask Rosette"
+      "vanilla_item": "PRT_ITEM47"
     },
     {
       "name": "Kingdom of Corona - Small Chest 2",
@@ -3258,8 +3180,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_002",
       "location_description": "Chest 2 (Small Chest, The Forest: Hills, Upper-Left Platform Before Marsh)",
-      "vanilla_item": "PRT_ITEM28",
-      "vanilla_item_name": "Elven Bandanna"
+      "vanilla_item": "PRT_ITEM28"
     },
     {
       "name": "Kingdom of Corona - Small Chest 3",
@@ -3268,8 +3189,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_003",
       "location_description": "Chest 3 (Small Chest, The Forest: Hills, Upper-Right Platform Before Marsh)",
-      "vanilla_item": "PRT_ITEM30",
-      "vanilla_item_name": "Wind Fan"
+      "vanilla_item": "PRT_ITEM30"
     },
     {
       "name": "Kingdom of Corona - Small Chest 4",
@@ -3278,8 +3198,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_004",
       "location_description": "Chest 4 (Small Chest, The Forest: Hills, A Gift from Rabbits)",
-      "vanilla_item": "ACC_ITEM25",
-      "vanilla_item_name": "Bronze Amulet"
+      "vanilla_item": "ACC_ITEM25"
     },
     {
       "name": "Kingdom of Corona - Small Chest 5",
@@ -3288,8 +3207,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_005",
       "location_description": "Chest 5 (Small Chest, The Forest: Hills, Surrounded by Bushes)",
-      "vanilla_item": "ITEM_ALLCURE",
-      "vanilla_item_name": "Panacea"
+      "vanilla_item": "ITEM_ALLCURE"
     },
     {
       "name": "Kingdom of Corona - Small Chest 6",
@@ -3298,8 +3216,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_006",
       "location_description": "Chest 6 (Small Chest, The Forest: Hills, Near Save Point Behind Log)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Kingdom of Corona - Small Chest 7",
@@ -3308,8 +3225,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_007",
       "location_description": "Chest 8 (Small Chest, The Forest: Hills, Across the Pond)",
-      "vanilla_item": "ITEM_FOCUSSUPPLY",
-      "vanilla_item_name": "Refocuser"
+      "vanilla_item": "ITEM_FOCUSSUPPLY"
     },
     {
       "name": "Kingdom of Corona - Small Chest 8",
@@ -3318,8 +3234,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_008",
       "location_description": "Chest 11 (Small Chest, The Forest: Marsh, Platform Southeast of Lucky Emblem)",
-      "vanilla_item": "ITEM_POTION",
-      "vanilla_item_name": "Potion"
+      "vanilla_item": "ITEM_POTION"
     },
     {
       "name": "Kingdom of Corona - Small Chest 9",
@@ -3328,8 +3243,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_009",
       "location_description": "Chest 12 (Small Chest, The Forest: Marsh, Within the Southwest River)",
-      "vanilla_item": "PRT_ITEM41",
-      "vanilla_item_name": "Shadow Anklet"
+      "vanilla_item": "PRT_ITEM41"
     },
     {
       "name": "Kingdom of Corona - Small Chest 10",
@@ -3338,8 +3252,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_010",
       "location_description": "Chest 13 (Small Chest, The Forest: Wetlands, North Platform After Chaos Carriage)",
-      "vanilla_item": "ACC_ITEM34",
-      "vanilla_item_name": "Mage's Earring"
+      "vanilla_item": "ACC_ITEM34"
     },
     {
       "name": "Kingdom of Corona - Small Chest 11",
@@ -3348,8 +3261,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_011",
       "location_description": "Chest 15 (Small Chest, The Forest: Wetlands, High Platform South of Dive Rock)",
-      "vanilla_item": "PRT_ITEM04",
-      "vanilla_item_name": "Defense Belt"
+      "vanilla_item": "PRT_ITEM04"
     },
     {
       "name": "Kingdom of Corona - Small Chest 12",
@@ -3358,8 +3270,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_012",
       "location_description": "Chest 16 (Small Chest, The Forest: Wetlands, Platform Near Wall Inside Cave)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "Kingdom of Corona - Small Chest 13",
@@ -3368,8 +3279,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_013",
       "location_description": "Chest 17 (Small Chest, The Forest: Wetlands, Southwest Corner Inside Cave)",
-      "vanilla_item": "MAT_ITEM34",
-      "vanilla_item_name": "Mythril Stone"
+      "vanilla_item": "MAT_ITEM34"
     },
     {
       "name": "Kingdom of Corona - Small Chest 14",
@@ -3378,8 +3288,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_014",
       "location_description": "Chest 18 (Small Chest, The Forest: Wetlands, West of Campsite Save Point)",
-      "vanilla_item": "ITEM_ETHER",
-      "vanilla_item_name": "Ether"
+      "vanilla_item": "ITEM_ETHER"
     },
     {
       "name": "Kingdom of Corona - Small Chest 15",
@@ -3388,8 +3297,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_015",
       "location_description": "Chest 19 (Small Chest, The Forest: Campsite, Platform Before Save Point)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "Kingdom of Corona - Small Chest 16",
@@ -3398,8 +3306,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_016",
       "location_description": "Chest 20 (Small Chest, The Forest: Shore, South of Bridge)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Kingdom of Corona - Small Chest 17",
@@ -3408,8 +3315,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_017",
       "location_description": "Chest 21 (Small Chest, The Forest: Wildflower Clearing, Hill West of Save Point)",
-      "vanilla_item": "ITEM_HIGHETHER",
-      "vanilla_item_name": "Hi-Ether"
+      "vanilla_item": "ITEM_HIGHETHER"
     },
     {
       "name": "Kingdom of Corona - Small Chest 18",
@@ -3418,8 +3324,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_018",
       "location_description": "Chest 23 (Small Chest, The Kingdom: Thoroughfare, Festival Dance Area)",
-      "vanilla_item": "ITEM_MAGICUP",
-      "vanilla_item_name": "Magic Boost"
+      "vanilla_item": "ITEM_MAGICUP"
     },
     {
       "name": "Kingdom of Corona - Small Chest 19",
@@ -3428,8 +3333,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_019",
       "location_description": "Chest 25 (Small Chest, The Kingdom: Thoroughfare, Next to Wall Near the Save Point)",
-      "vanilla_item": "ITEM_ETHER",
-      "vanilla_item_name": "Ether"
+      "vanilla_item": "ITEM_ETHER"
     },
     {
       "name": "Kingdom of Corona - Small Chest 20",
@@ -3438,8 +3342,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_020",
       "location_description": "Chest 26 (Small Chest, The Kingdom: Wharf, End of East Dock)",
-      "vanilla_item": "FOOD_ITEM41",
-      "vanilla_item_name": "Sea Bass en Papillote+"
+      "vanilla_item": "FOOD_ITEM41"
     },
     {
       "name": "Kingdom of Corona - Small Chest 21",
@@ -3448,8 +3351,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_021",
       "location_description": "Chest 27 (Small Chest, The Kingdom: Wharf, Top of the Mini-Tower)",
-      "vanilla_item": "ACC_ITEM18",
-      "vanilla_item_name": "Rune Ring"
+      "vanilla_item": "ACC_ITEM18"
     },
     {
       "name": "Kingdom of Corona - Small Chest 22",
@@ -3458,8 +3360,7 @@
       "source_table": "TreasureRA",
       "source_id": "RA_SBOX_022",
       "location_description": "Chest 28 (Small Chest, The Kingdom: Wharf, Hidden in Boxes and Barrels)",
-      "vanilla_item": "ITEM_HIGHPOTION",
-      "vanilla_item_name": "Hi-Potion"
+      "vanilla_item": "ITEM_HIGHPOTION"
     },
     {
       "name": "Monstropolis - Large Chest 1",
@@ -3468,8 +3369,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_LBOX_001",
       "location_description": "Chest 1 (Large Chest, Monsters, Inc.: Lobby & Offices, Before Save Point)",
-      "vanilla_item": "NAVI_MAP_MI01",
-      "vanilla_item_name": "Map: Monsters, Inc."
+      "vanilla_item": "NAVI_MAP_MI01"
     },
     {
       "name": "Monstropolis - Large Chest 2",
@@ -3478,8 +3378,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_LBOX_002",
       "location_description": "Chest 9 (Large Chest, The Factory: Basement, Near Save Point)",
-      "vanilla_item": "NAVI_MAP_MI02",
-      "vanilla_item_name": "Map: The Factory"
+      "vanilla_item": "NAVI_MAP_MI02"
     },
     {
       "name": "Monstropolis - Large Chest 3",
@@ -3488,8 +3387,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_LBOX_003",
       "location_description": "Chest 19 (Large Chest, The Power Plant: Tank Yard, Within Breakable Dive Box)",
-      "vanilla_item": "LSIGAME14",
-      "vanilla_item_name": "CK: Mickey's Circus"
+      "vanilla_item": "LSIGAME14"
     },
     {
       "name": "Monstropolis - Large Chest 4",
@@ -3498,8 +3396,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_LBOX_004",
       "location_description": "Chest 10 (Large Chest, The Factory: Ground Floor, Electrical Path from Second Floor)",
-      "vanilla_item": "LSIGAME13",
-      "vanilla_item_name": "CK: How to Play Golf"
+      "vanilla_item": "LSIGAME13"
     },
     {
       "name": "Monstropolis - Small Chest 1",
@@ -3508,8 +3405,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_001",
       "location_description": "Chest 2 (Small Chest, Monsters, Inc.: Lobby & Offices, Behind Canisters)",
-      "vanilla_item": "ITEM_HIGHPOTION",
-      "vanilla_item_name": "Hi-Potion"
+      "vanilla_item": "ITEM_HIGHPOTION"
     },
     {
       "name": "Monstropolis - Small Chest 2",
@@ -3518,8 +3414,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_002",
       "location_description": "Chest 3 (Small Chest, Monsters, Inc.: Laugh Floor, Behind Counter at Entrance)",
-      "vanilla_item": "ACC_ITEM06",
-      "vanilla_item_name": "Technician's Ring+"
+      "vanilla_item": "ACC_ITEM06"
     },
     {
       "name": "Monstropolis - Small Chest 3",
@@ -3528,8 +3423,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_003",
       "location_description": "Chest 4 (Small Chest, Monsters, Inc.: Laugh Floor, Back-Left Corner)",
-      "vanilla_item": "ITEM_FOCUSSUPPLY",
-      "vanilla_item_name": "Refocuser"
+      "vanilla_item": "ITEM_FOCUSSUPPLY"
     },
     {
       "name": "Monstropolis - Small Chest 5",
@@ -3538,8 +3432,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_005",
       "location_description": "Chest 11 (Small Chest, The Factory: Ground Floor, Behind Boxes Next to Door E6)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "Monstropolis - Small Chest 6",
@@ -3548,8 +3441,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_006",
       "location_description": "Chest 12 (Small Chest, The Factory: Ground Floor, Canister Platform Near Save Point)",
-      "vanilla_item": "PRT_ITEM46",
-      "vanilla_item_name": "Umbrella Rosette"
+      "vanilla_item": "PRT_ITEM46"
     },
     {
       "name": "Monstropolis - Small Chest 7",
@@ -3558,8 +3450,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_007",
       "location_description": "Chest 13 (Small Chest, The Factory: Second Floor, Middle of Lasers Path)",
-      "vanilla_item": "ITEM_HIGHPOTION",
-      "vanilla_item_name": "Hi-Potion"
+      "vanilla_item": "ITEM_HIGHPOTION"
     },
     {
       "name": "Monstropolis - Small Chest 8",
@@ -3568,8 +3459,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_008",
       "location_description": "Chest 14 (Small Chest, The Factory: Second Floor, Northwest Canister Platform)",
-      "vanilla_item": "ACC_ITEM14",
-      "vanilla_item_name": "Valor Ring"
+      "vanilla_item": "ACC_ITEM14"
     },
     {
       "name": "Monstropolis - Small Chest 9",
@@ -3578,8 +3468,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_009",
       "location_description": "Chest 15 (Small Chest, The Power Plant: Accessway, Near Moogle Shop)",
-      "vanilla_item": "PRT_ITEM45",
-      "vanilla_item_name": "Firefighter Rosette"
+      "vanilla_item": "PRT_ITEM45"
     },
     {
       "name": "Monstropolis - Small Chest 10",
@@ -3588,8 +3477,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_010",
       "location_description": "Chest 16 (Small Chest, The Power Plant: Accessway, Forced Fight Area)",
-      "vanilla_item": "PRT_ITEM38",
-      "vanilla_item_name": "Fira Bangle"
+      "vanilla_item": "PRT_ITEM38"
     },
     {
       "name": "Monstropolis - Small Chest 11",
@@ -3598,8 +3486,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_011",
       "location_description": "Chest 17 (Small Chest, The Power Plant: Accessway, Before Circluar Ramp)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "Monstropolis - Small Chest 12",
@@ -3608,8 +3495,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_012",
       "location_description": "Chest 18 (Small Chest, The Power Plant: Tank Yard, Platform Near Save Point)",
-      "vanilla_item": "ITEM_ETHER",
-      "vanilla_item_name": "Ether"
+      "vanilla_item": "ITEM_ETHER"
     },
     {
       "name": "Monstropolis - Small Chest 13",
@@ -3618,8 +3504,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_013",
       "location_description": "Chest 20 (Small Chest, The Power Plant: Vault Passage, Under Stairs)",
-      "vanilla_item": "ITEM_MEGAETHER",
-      "vanilla_item_name": "Mega-Ether"
+      "vanilla_item": "ITEM_MEGAETHER"
     },
     {
       "name": "Monstropolis - Small Chest 14",
@@ -3628,8 +3513,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_014",
       "location_description": "Chest 21 (Small Chest, The Power Plant: Vault Passage, Behind Flames)",
-      "vanilla_item": "ITEM_LASTELIXIR",
-      "vanilla_item_name": "Megalixir"
+      "vanilla_item": "ITEM_LASTELIXIR"
     },
     {
       "name": "Monstropolis - Small Chest 15",
@@ -3638,8 +3522,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_015",
       "location_description": "Chest 22 (Small Chest, The Power Plant: Accessway, Rest Area Before Bridge)",
-      "vanilla_item": "ITEM_HIGHFOCUSSUPPLY",
-      "vanilla_item_name": "Hi-Refocuser"
+      "vanilla_item": "ITEM_HIGHFOCUSSUPPLY"
     },
     {
       "name": "Monstropolis - Small Chest 16",
@@ -3648,8 +3531,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_016",
       "location_description": "Chest 5 (Small Chest, Monsters, Inc.: Upper Level, Across from Banana Flan)",
-      "vanilla_item": "ACC_ITEM33",
-      "vanilla_item_name": "Fencer's Earring"
+      "vanilla_item": "ACC_ITEM33"
     },
     {
       "name": "Monstropolis - Small Chest 17",
@@ -3658,8 +3540,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_017",
       "location_description": "Chest 6 (Small Chest, Monsters, Inc.: Lower Level, Near Many Doors)",
-      "vanilla_item": "WEP_GOOFY_05",
-      "vanilla_item_name": "Star Shield+"
+      "vanilla_item": "WEP_GOOFY_05"
     },
     {
       "name": "Monstropolis - Small Chest 18",
@@ -3668,8 +3549,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_018",
       "location_description": "Chest 7 (Small Chest, The Door Vault: Service Area, Right of Stairs)",
-      "vanilla_item": "ITEM_HIGHPOTION",
-      "vanilla_item_name": "Hi-Potion"
+      "vanilla_item": "ITEM_HIGHPOTION"
     },
     {
       "name": "Monstropolis - Small Chest 19",
@@ -3678,8 +3558,7 @@
       "source_table": "TreasureMI",
       "source_id": "MI_SBOX_019",
       "location_description": "Chest 8 (Small Chest, The Door Vault: Service Area, Elevator Post World Visit)",
-      "vanilla_item": "ACC_ITEM41",
-      "vanilla_item_name": "Thunder Cufflink"
+      "vanilla_item": "ACC_ITEM41"
     },
     {
       "name": "Arendelle - Large Chest 1",
@@ -3688,8 +3567,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_LBOX_001",
       "location_description": "Chest 1 (Large Chest, The North Mountain: Treescape, Near Moogle Shop)",
-      "vanilla_item": "NAVI_MAP_FZ01",
-      "vanilla_item_name": "Map: The North Mountain"
+      "vanilla_item": "NAVI_MAP_FZ01"
     },
     {
       "name": "Arendelle - Large Chest 2",
@@ -3698,8 +3576,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_LBOX_002",
       "location_description": "Chest 10 (Large Chest, The Labyrinth of Ice: Middle Tier, Secret Passage Behind Ice Wall)",
-      "vanilla_item": "NAVI_MAP_FZ02",
-      "vanilla_item_name": "Map: The Labyrinth of Ice"
+      "vanilla_item": "NAVI_MAP_FZ02"
     },
     {
       "name": "Arendelle - Large Chest 3",
@@ -3708,8 +3585,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_LBOX_003",
       "location_description": "Chest 8 (Large Chest, The North Mountain: Treescape, Within Breakable Dive Icicle)",
-      "vanilla_item": "LSIGAME07",
-      "vanilla_item_name": "CK: The Klondike Kid"
+      "vanilla_item": "LSIGAME07"
     },
     {
       "name": "Arendelle - Large Chest 4",
@@ -3718,8 +3594,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_LBOX_004",
       "location_description": "Chest 7 (Large Chest, The North Mountain: Snowfield, On a Snowy Rock)",
-      "vanilla_item": "LSIGAME06",
-      "vanilla_item_name": "CK: Mickey's Kitten Catch"
+      "vanilla_item": "LSIGAME06"
     },
     {
       "name": "Arendelle - Large Chest 5",
@@ -3728,8 +3603,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_LBOX_005",
       "location_description": "Chest 14 (Large Chest, The Labyrinth of Ice: Lower Tier, Hidden Alcove Close to Save Point)",
-      "vanilla_item": "LSIGAME22",
-      "vanilla_item_name": "CK: Backyard Sports"
+      "vanilla_item": "LSIGAME22"
     },
     {
       "name": "Arendelle - Large Chest 6",
@@ -3738,8 +3612,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_LBOX_006",
       "location_description": "Chest 9 (Large Chest, The North Mountain: Snowfield, Within Breakable Dive Icicle)",
-      "vanilla_item": "MAT_ITEM56",
-      "vanilla_item_name": "Orichalcum"
+      "vanilla_item": "MAT_ITEM56"
     },
     {
       "name": "Arendelle - Small Chest 1",
@@ -3748,8 +3621,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_001",
       "location_description": "Chest 2 (Small Chest, The North Mountain: Treescape, Snowy Rock Behind Trees)",
-      "vanilla_item": "PRT_ITEM15",
-      "vanilla_item_name": "Blizzard Choker"
+      "vanilla_item": "PRT_ITEM15"
     },
     {
       "name": "Arendelle - Small Chest 2",
@@ -3758,8 +3630,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_002",
       "location_description": "Chest 3 (Small Chest, The North Mountain: Treescape, Behind Snowy Bushes)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "Arendelle - Small Chest 4",
@@ -3768,8 +3639,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_004",
       "location_description": "Chest 4 (Small Chest, The North Mountain: Gorge, High Platform Near Icicles)",
-      "vanilla_item": "ITEM_ELIXIR",
-      "vanilla_item_name": "Elixir"
+      "vanilla_item": "ITEM_ELIXIR"
     },
     {
       "name": "Arendelle - Small Chest 5",
@@ -3778,8 +3648,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_005",
       "location_description": "Chest 5 (Small Chest, The North Mountain: Gorge, East Alcove with Popcats)",
-      "vanilla_item": "PRT_ITEM05",
-      "vanilla_item_name": "Guardian Belt"
+      "vanilla_item": "PRT_ITEM05"
     },
     {
       "name": "Arendelle - Small Chest 7",
@@ -3788,8 +3657,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_007",
       "location_description": "Chest 6 (Small Chest, The North Mountain: Snowfield, East Path After Save Point)",
-      "vanilla_item": "ACC_ITEM19",
-      "vanilla_item_name": "Force Ring"
+      "vanilla_item": "ACC_ITEM19"
     },
     {
       "name": "Arendelle - Small Chest 11",
@@ -3798,8 +3666,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_011",
       "location_description": "Chest 11 (Small Chest, The Labyrinth of Ice: Upper Tier, Left of Exit Portal)",
-      "vanilla_item": "PRT_ITEM23",
-      "vanilla_item_name": "Dark Anklet"
+      "vanilla_item": "PRT_ITEM23"
     },
     {
       "name": "Arendelle - Small Chest 12",
@@ -3808,8 +3675,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_012",
       "location_description": "Chest 12 (Small Chest, The Labyrinth of Ice: Middle Tier, High Platform at East Corner)",
-      "vanilla_item": "PRT_ITEM48",
-      "vanilla_item_name": "Snowman Rosette"
+      "vanilla_item": "PRT_ITEM48"
     },
     {
       "name": "Arendelle - Small Chest 13",
@@ -3818,8 +3684,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_013",
       "location_description": "Chest 13 (Small Chest, The Labyrinth of Ice: Upper Tier, Right of Exit Portal)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "Arendelle - Small Chest 15",
@@ -3828,8 +3693,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_015",
       "location_description": "Chest 15 (Small Chest, The Labyrinth of Ice: Middle Tier, End of Hidden Rail Gauntlet Route)",
-      "vanilla_item": "ACC_ITEM44",
-      "vanilla_item_name": "Blizzard Cufflink"
+      "vanilla_item": "ACC_ITEM44"
     },
     {
       "name": "Arendelle - Small Chest 16",
@@ -3838,8 +3702,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_016",
       "location_description": "Chest 16 (Small Chest, The North Mountain: Valley of Ice, Upper-Right Path Near Save Point)",
-      "vanilla_item": "ITEM_HIGHPOTION",
-      "vanilla_item_name": "Hi-Potion"
+      "vanilla_item": "ITEM_HIGHPOTION"
     },
     {
       "name": "Arendelle - Small Chest 17",
@@ -3848,8 +3711,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_017",
       "location_description": "Chest 17 (Small Chest, The North Mountain: Valley of Ice, Across from the Ice Wall)",
-      "vanilla_item": "ITEM_FOCUSSUPPLY",
-      "vanilla_item_name": "Refocuser"
+      "vanilla_item": "ITEM_FOCUSSUPPLY"
     },
     {
       "name": "Arendelle - Small Chest 19",
@@ -3858,8 +3720,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_019",
       "location_description": "Chest 18 (Small Chest, The North Mountain: Valley of Ice, Past the Trees After Helping Olaf)",
-      "vanilla_item": "ITEM_HIGHETHER",
-      "vanilla_item_name": "Hi-Ether"
+      "vanilla_item": "ITEM_HIGHETHER"
     },
     {
       "name": "Arendelle - Small Chest 20",
@@ -3868,8 +3729,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_020",
       "location_description": "Chest 19 (Small Chest, The North Mountain: Valley of Ice, East Upper Platform)",
-      "vanilla_item": "PRT_ITEM16",
-      "vanilla_item_name": "Blizzara Choker"
+      "vanilla_item": "PRT_ITEM16"
     },
     {
       "name": "Arendelle - Small Chest 22",
@@ -3878,8 +3738,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_022",
       "location_description": "Chest 20 (Small Chest, The North Mountain: Valley of Ice, Very High Southwest Platform)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Arendelle - Small Chest 23",
@@ -3888,8 +3747,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_023",
       "location_description": "Chest 21 (Small Chest, The North Mountain: Frozen Wall, South of 1st Superjump)",
-      "vanilla_item": "ITEM_MEGAETHER",
-      "vanilla_item_name": "Mega-Ether"
+      "vanilla_item": "ITEM_MEGAETHER"
     },
     {
       "name": "Arendelle - Small Chest 24",
@@ -3898,8 +3756,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_024",
       "location_description": "Chest 22 (Small Chest, The North Mountain: Frozen Wall, Hidden Northwest Alcove)",
-      "vanilla_item": "ACC_ITEM26",
-      "vanilla_item_name": "Silver Amulet"
+      "vanilla_item": "ACC_ITEM26"
     },
     {
       "name": "Arendelle - Small Chest 25",
@@ -3908,8 +3765,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_025",
       "location_description": "Chest 23 (Small Chest, The North Mountain: Frozen Wall, Very High Ledge East of Exit)",
-      "vanilla_item": "WEP_DONALD_05",
-      "vanilla_item_name": "Magician's Wand+"
+      "vanilla_item": "WEP_DONALD_05"
     },
     {
       "name": "Arendelle - Small Chest 27",
@@ -3918,8 +3774,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_027",
       "location_description": "Chest 24 (Small Chest, The North Mountain: Foothills, High Platform Near Lucky Emblem)",
-      "vanilla_item": "ACC_ITEM35",
-      "vanilla_item_name": "Slayer's Earring"
+      "vanilla_item": "ACC_ITEM35"
     },
     {
       "name": "Arendelle - Small Chest 29",
@@ -3928,8 +3783,7 @@
       "source_table": "TreasureFZ",
       "source_id": "FZ_SBOX_029",
       "location_description": "Chest 25 (Small Chest, The North Mountain: Foothills, Last Southwest Corner)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "The Caribbean - Large Chest 1",
@@ -3938,8 +3792,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_001",
       "location_description": "Chest 51 (Large Chest, Port Royal: Docks, North Side Near Docks)",
-      "vanilla_item": "NAVI_MAP_CA01",
-      "vanilla_item_name": "Map: Port Royal Waters"
+      "vanilla_item": "NAVI_MAP_CA01"
     },
     {
       "name": "The Caribbean - Large Chest 2",
@@ -3948,8 +3801,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_002",
       "location_description": "Chest 17 (Large Chest, Isla de los Mastiles, Inside Cave)",
-      "vanilla_item": "NAVI_MAP_CA04",
-      "vanilla_item_name": "Map: Huddled Isles"
+      "vanilla_item": "NAVI_MAP_CA04"
     },
     {
       "name": "The Caribbean - Large Chest 3",
@@ -3958,8 +3810,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_003",
       "location_description": "Chest 18 (Large Chest, Ship's End, On a Sunken Ship)",
-      "vanilla_item": "NAVI_MAP_CA03",
-      "vanilla_item_name": "Map: Ship's End"
+      "vanilla_item": "NAVI_MAP_CA03"
     },
     {
       "name": "The Caribbean - Large Chest 4",
@@ -3968,8 +3819,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_004",
       "location_description": "Chest 19 (Large Chest, Sandbar Isle, On Left Island Surrounded by Water)",
-      "vanilla_item": "NAVI_MAP_CA05",
-      "vanilla_item_name": "Map: Sandbar Isle"
+      "vanilla_item": "NAVI_MAP_CA05"
     },
     {
       "name": "The Caribbean - Large Chest 5",
@@ -3978,8 +3828,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_005",
       "location_description": "Chest 20 (Large Chest, Huddled Isles, Near Save Point)",
-      "vanilla_item": "NAVI_MAP_CA02",
-      "vanilla_item_name": "Map: Isla de los Mastiles"
+      "vanilla_item": "NAVI_MAP_CA02"
     },
     {
       "name": "The Caribbean - Large Chest 6",
@@ -3988,8 +3837,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_006",
       "location_description": "Chest 47 (Large Chest, Port Royal: Fort, In the Prison Cell)",
-      "vanilla_item": "LSIGAME11",
-      "vanilla_item_name": "CK: Mickey's Prison Escape"
+      "vanilla_item": "LSIGAME11"
     },
     {
       "name": "The Caribbean - Large Chest 7",
@@ -3998,8 +3846,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_007",
       "location_description": "Chest 4 (Large Chest, Huddled Isles: Undersea Cavern, 4th Dead End)",
-      "vanilla_item": "LSIGAME08",
-      "vanilla_item_name": "CK: Fishin' Frenzy"
+      "vanilla_item": "LSIGAME08"
     },
     {
       "name": "The Caribbean - Large Chest 8",
@@ -4008,8 +3855,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_008",
       "location_description": "Chest 10 (Large Chest, Isla Verdemontana, Within Breakable Dive Box)",
-      "vanilla_item": "LSIGAME21",
-      "vanilla_item_name": "CK: Cast Out to Sea"
+      "vanilla_item": "LSIGAME21"
     },
     {
       "name": "The Caribbean - Large Chest 9",
@@ -4018,8 +3864,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_009",
       "location_description": "Chest 13 (Large Chest, Confinement Island, Ambush Alcove)",
-      "vanilla_item": "LSIGAME17",
-      "vanilla_item_name": "CK: Beach Party"
+      "vanilla_item": "LSIGAME17"
     },
     {
       "name": "The Caribbean - Large Chest 10",
@@ -4028,8 +3873,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_010",
       "location_description": "Chest 15 (Large Chest, Huddled Isles: Undersea Cavern, Lightning Angler's Lair)",
-      "vanilla_item": "KEY_ITEM10",
-      "vanilla_item_name": "Ocean Heartbinder"
+      "vanilla_item": "KEY_ITEM10"
     },
     {
       "name": "The Caribbean - Large Chest 11",
@@ -4038,8 +3882,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_LBOX_011",
       "location_description": "Chest 6 (Large Chest, Isla de los Mastiles, Within Breakable Dive Box)",
-      "vanilla_item": "ACC_ITEM23",
-      "vanilla_item_name": "Silver Necklace"
+      "vanilla_item": "ACC_ITEM23"
     },
     {
       "name": "The Caribbean - Small Chest 1",
@@ -4048,8 +3891,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_001",
       "location_description": "Chest 46 (Small Chest, Port Royal: Fort, Northeast Side of Rampart)",
-      "vanilla_item": "ITEM_HIGHFOCUSSUPPLY",
-      "vanilla_item_name": "Hi-Refocuser"
+      "vanilla_item": "ITEM_HIGHFOCUSSUPPLY"
     },
     {
       "name": "The Caribbean - Small Chest 2",
@@ -4058,8 +3900,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_002",
       "location_description": "Chest 48 (Small Chest, Port Royal: Seaport, Behind the Waterfall)",
-      "vanilla_item": "ACC_ITEM20",
-      "vanilla_item_name": "Sorcerer's Ring"
+      "vanilla_item": "ACC_ITEM20"
     },
     {
       "name": "The Caribbean - Small Chest 3",
@@ -4068,8 +3909,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_003",
       "location_description": "Chest 49 (Small Chest, Port Royal: Seaport, North Dock Near Water)",
-      "vanilla_item": "ITEM_HIGHPOTION",
-      "vanilla_item_name": "Hi-Potion"
+      "vanilla_item": "ITEM_HIGHPOTION"
     },
     {
       "name": "The Caribbean - Small Chest 4",
@@ -4078,8 +3918,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_004",
       "location_description": "Chest 50 (Small Chest, Port Royal: Seaport, Under the Bridge Near Settlement)",
-      "vanilla_item": "ITEM_MEGAETHER",
-      "vanilla_item_name": "Mega-Ether"
+      "vanilla_item": "ITEM_MEGAETHER"
     },
     {
       "name": "The Caribbean - Small Chest 5",
@@ -4088,8 +3927,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_005",
       "location_description": "Chest 52 (Small Chest, Port Royal: Settlement, South Side On Roof)",
-      "vanilla_item": "ITEM_TENT",
-      "vanilla_item_name": "Tent"
+      "vanilla_item": "ITEM_TENT"
     },
     {
       "name": "The Caribbean - Small Chest 6",
@@ -4098,8 +3936,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_006",
       "location_description": "Chest 53 (Small Chest, Port Royal: Docks, Southwest Corner Near Building)",
-      "vanilla_item": "ITEM_HIGHETHER",
-      "vanilla_item_name": "Hi-Ether"
+      "vanilla_item": "ITEM_HIGHETHER"
     },
     {
       "name": "The Caribbean - Small Chest 7",
@@ -4108,8 +3945,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_007",
       "location_description": "Chest 54 (Small Chest, Port Royal: Underwater, In a Broken Ship)",
-      "vanilla_item": "ITEM_ELIXIR",
-      "vanilla_item_name": "Elixir"
+      "vanilla_item": "ITEM_ELIXIR"
     },
     {
       "name": "The Caribbean - Small Chest 8",
@@ -4118,8 +3954,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_008",
       "location_description": "Chest 55 (Small Chest, Port Royal: Settlement, West Side Behind Boxes)",
-      "vanilla_item": "ITEM_MEGAPOTION",
-      "vanilla_item_name": "Mega-Potion"
+      "vanilla_item": "ITEM_MEGAPOTION"
     },
     {
       "name": "The Caribbean - Small Chest 9",
@@ -4128,8 +3963,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_009",
       "location_description": "Chest 56 (Small Chest, Port Royal: Seaport, Behind the Waterfall)",
-      "vanilla_item": "ITEM_ETHER",
-      "vanilla_item_name": "Ether"
+      "vanilla_item": "ITEM_ETHER"
     },
     {
       "name": "The Caribbean - Small Chest 10",
@@ -4138,8 +3972,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_010",
       "location_description": "Chest 1 (Small Chest, Huddled Isles, Within a Sunken Ship)",
-      "vanilla_item": "ACC_ITEM10",
-      "vanilla_item_name": "Master's Ring"
+      "vanilla_item": "ACC_ITEM10"
     },
     {
       "name": "The Caribbean - Small Chest 11",
@@ -4148,8 +3981,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_011",
       "location_description": "Chest 2 (Small Chest, Huddled Isles: Undersea Cavern, 2nd Dead End)",
-      "vanilla_item": "MAT_ITEM55",
-      "vanilla_item_name": "Adamantite"
+      "vanilla_item": "MAT_ITEM55"
     },
     {
       "name": "The Caribbean - Small Chest 12",
@@ -4158,8 +3990,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_012",
       "location_description": "Chest 3 (Small Chest, Huddled Isles: Undersea Cavern, 3rd Dead End)",
-      "vanilla_item": "MAT_ITEM56",
-      "vanilla_item_name": "Orichalcum"
+      "vanilla_item": "MAT_ITEM56"
     },
     {
       "name": "The Caribbean - Small Chest 13",
@@ -4168,8 +3999,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_013",
       "location_description": "Chest 5 (Small Chest, Isla de los Mastiles: Underwater Alcove)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "The Caribbean - Small Chest 14",
@@ -4178,8 +4008,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_014",
       "location_description": "Chest 7 (Small Chest, Ship's End, Within a Sunken Ship)",
-      "vanilla_item": "ACC_ITEM38",
-      "vanilla_item_name": "Cosmic Arts"
+      "vanilla_item": "ACC_ITEM38"
     },
     {
       "name": "The Caribbean - Small Chest 15",
@@ -4188,8 +4017,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_015",
       "location_description": "Chest 8 (Small Chest, Ship's End, Within a Sunken Ship)",
-      "vanilla_item": "ITEM_MEGAETHER",
-      "vanilla_item_name": "Mega-Ether"
+      "vanilla_item": "ITEM_MEGAETHER"
     },
     {
       "name": "The Caribbean - Small Chest 16",
@@ -4198,8 +4026,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_016",
       "location_description": "Chest 9 (Small Chest, Isla Verdemontana, Top of 1st Cliff)",
-      "vanilla_item": "MAT_ITEM58",
-      "vanilla_item_name": "Electrum"
+      "vanilla_item": "MAT_ITEM58"
     },
     {
       "name": "The Caribbean - Small Chest 17",
@@ -4208,8 +4035,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_017",
       "location_description": "Chest 11 (Small Chest, Sandbar Isle: Underwater Alcove)",
-      "vanilla_item": "MAT_ITEM58",
-      "vanilla_item_name": "Electrum"
+      "vanilla_item": "MAT_ITEM58"
     },
     {
       "name": "The Caribbean - Small Chest 18",
@@ -4218,8 +4044,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_018",
       "location_description": "Chest 12 (Small Chest, Exile Island)",
-      "vanilla_item": "MAT_ITEM57",
-      "vanilla_item_name": "Orichalcum+"
+      "vanilla_item": "MAT_ITEM57"
     },
     {
       "name": "The Caribbean - Small Chest 19",
@@ -4228,8 +4053,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_019",
       "location_description": "Chest 14 (Small Chest, The Gateway of Regret)",
-      "vanilla_item": "ACC_ITEM46",
-      "vanilla_item_name": "Yin-Yang Cufflink"
+      "vanilla_item": "ACC_ITEM46"
     },
     {
       "name": "The Caribbean - Small Chest 20",
@@ -4238,8 +4062,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_020",
       "location_description": "Chest 16 (Small Chest, Horseshoe Island)",
-      "vanilla_item": "PRT_ITEM34",
-      "vanilla_item_name": "Acrisius"
+      "vanilla_item": "PRT_ITEM34"
     },
     {
       "name": "The Caribbean - Small Chest 21",
@@ -4248,8 +4071,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_021",
       "location_description": "Chest 21 (Small Chest, Huddled Isles, Within a Sunken Ship)",
-      "vanilla_item": "ITEM_ALLCURE",
-      "vanilla_item_name": "Panacea"
+      "vanilla_item": "ITEM_ALLCURE"
     },
     {
       "name": "The Caribbean - Small Chest 22",
@@ -4258,8 +4080,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_022",
       "location_description": "Chest 22 (Small Chest, Huddled Isles, Within a Sunken Ship)",
-      "vanilla_item": "ITEM_MEGAPOTION",
-      "vanilla_item_name": "Mega-Potion"
+      "vanilla_item": "ITEM_MEGAPOTION"
     },
     {
       "name": "The Caribbean - Small Chest 23",
@@ -4268,8 +4089,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_023",
       "location_description": "Chest 23 (Small Chest, Isla de los Mastiles: Underwater Alcove)",
-      "vanilla_item": "PRT_ITEM49",
-      "vanilla_item_name": "Insulator Rosette"
+      "vanilla_item": "PRT_ITEM49"
     },
     {
       "name": "The Caribbean - Small Chest 24",
@@ -4278,8 +4098,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_024",
       "location_description": "Chest 24 (Small Chest, Isla de los Mastiles: Underwater Alcove)",
-      "vanilla_item": "MAT_ITEM55",
-      "vanilla_item_name": "Adamantite"
+      "vanilla_item": "MAT_ITEM55"
     },
     {
       "name": "The Caribbean - Small Chest 25",
@@ -4288,8 +4107,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_025",
       "location_description": "Chest 45 (Small Chest, The Leviathan)",
-      "vanilla_item": "ACC_ITEM45",
-      "vanilla_item_name": "Celestriad"
+      "vanilla_item": "ACC_ITEM45"
     },
     {
       "name": "The Caribbean - Small Chest 26",
@@ -4298,8 +4116,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_026",
       "location_description": "Chest 25 (Small Chest, Isla Verdemontana, Top of 2nd Cliff)",
-      "vanilla_item": "MAT_ITEM56",
-      "vanilla_item_name": "Orichalcum"
+      "vanilla_item": "MAT_ITEM56"
     },
     {
       "name": "The Caribbean - Small Chest 27",
@@ -4308,8 +4125,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_027",
       "location_description": "Chest 26 (Small Chest, Sandbar Isle: Underwater, North Side)",
-      "vanilla_item": "MAT_ITEM52",
-      "vanilla_item_name": "Hungry Crystal"
+      "vanilla_item": "MAT_ITEM52"
     },
     {
       "name": "The Caribbean - Small Chest 28",
@@ -4318,8 +4134,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_028",
       "location_description": "Chest 27 (Small Chest, Sandbar Isle, On Right Island Surrounded by Water)",
-      "vanilla_item": "MAT_ITEM55",
-      "vanilla_item_name": "Adamantite"
+      "vanilla_item": "MAT_ITEM55"
     },
     {
       "name": "The Caribbean - Small Chest 29",
@@ -4328,8 +4143,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_029",
       "location_description": "Chest 28 (Small Chest, Sandbar Isle: Underwater, South Side Near Seaweed)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "The Caribbean - Small Chest 30",
@@ -4338,8 +4152,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_030",
       "location_description": "Chest 29 (Small Chest, Sandbar Isle: Underwater, South Side Near Broken Box)",
-      "vanilla_item": "MAT_ITEM56",
-      "vanilla_item_name": "Orichalcum"
+      "vanilla_item": "MAT_ITEM56"
     },
     {
       "name": "The Caribbean - Small Chest 31",
@@ -4348,8 +4161,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_031",
       "location_description": "Chest 30 (Small Chest, Sandbar Isle: Underwater, South Side On Rock Near Surface)",
-      "vanilla_item": "MAT_ITEM55",
-      "vanilla_item_name": "Adamantite"
+      "vanilla_item": "MAT_ITEM55"
     },
     {
       "name": "The Caribbean - Small Chest 32",
@@ -4358,8 +4170,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_032",
       "location_description": "Chest 31 (Small Chest, Sandbar Isle: Underwater Alcove, Inside the Lucky Emblem)",
-      "vanilla_item": "MAT_ITEM58",
-      "vanilla_item_name": "Electrum"
+      "vanilla_item": "MAT_ITEM58"
     },
     {
       "name": "The Caribbean - Small Chest 33",
@@ -4368,8 +4179,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_033",
       "location_description": "Chest 32 (Small Chest, Sandbar Isle: Underwater Alcove, Inside the Lucky Emblem)",
-      "vanilla_item": "MAT_ITEM55",
-      "vanilla_item_name": "Adamantite"
+      "vanilla_item": "MAT_ITEM55"
     },
     {
       "name": "The Caribbean - Small Chest 34",
@@ -4378,8 +4188,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_034",
       "location_description": "Chest 33 (Small Chest, Sandbar Isle: Underwater Alcove)",
-      "vanilla_item": "MAT_ITEM56",
-      "vanilla_item_name": "Orichalcum"
+      "vanilla_item": "MAT_ITEM56"
     },
     {
       "name": "The Caribbean - Small Chest 35",
@@ -4388,8 +4197,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_035",
       "location_description": "Chest 34 (Small Chest, Sandbar Isle: Underwater Alcove)",
-      "vanilla_item": "WEP_GOOFY_09",
-      "vanilla_item_name": "Storm Anchor+"
+      "vanilla_item": "WEP_GOOFY_09"
     },
     {
       "name": "The Caribbean - Small Chest 36",
@@ -4398,8 +4206,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_036",
       "location_description": "Chest 35 (Small Chest, Sandbar Isle: Underwater Alcove)",
-      "vanilla_item": "MAT_ITEM58",
-      "vanilla_item_name": "Electrum"
+      "vanilla_item": "MAT_ITEM58"
     },
     {
       "name": "The Caribbean - Small Chest 37",
@@ -4408,8 +4215,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_037",
       "location_description": "Chest 36 (Small Chest, Sandbar Isle: Underwater Alcove)",
-      "vanilla_item": "MAT_ITEM56",
-      "vanilla_item_name": "Orichalcum"
+      "vanilla_item": "MAT_ITEM56"
     },
     {
       "name": "The Caribbean - Small Chest 38",
@@ -4418,8 +4224,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_038",
       "location_description": "Chest 37 (Small Chest, Sandbar Isle: Underwater Alcove)",
-      "vanilla_item": "MAT_ITEM55",
-      "vanilla_item_name": "Adamantite"
+      "vanilla_item": "MAT_ITEM55"
     },
     {
       "name": "The Caribbean - Small Chest 39",
@@ -4428,8 +4233,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_039",
       "location_description": "Chest 38 (Small Chest, Sandbar Isle: Underwater Alcove)",
-      "vanilla_item": "MAT_ITEM58",
-      "vanilla_item_name": "Electrum"
+      "vanilla_item": "MAT_ITEM58"
     },
     {
       "name": "The Caribbean - Small Chest 40",
@@ -4438,8 +4242,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_040",
       "location_description": "Chest 39 (Small Chest, Sandbar Isle: Underwater Alcove)",
-      "vanilla_item": "MAT_ITEM55",
-      "vanilla_item_name": "Adamantite"
+      "vanilla_item": "MAT_ITEM55"
     },
     {
       "name": "The Caribbean - Small Chest 41",
@@ -4448,8 +4251,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_041",
       "location_description": "Chest 40 (Small Chest, Sandbar Isle: Underwater Alcove)",
-      "vanilla_item": "MAT_ITEM52",
-      "vanilla_item_name": "Hungry Crystal"
+      "vanilla_item": "MAT_ITEM52"
     },
     {
       "name": "The Caribbean - Small Chest 42",
@@ -4458,8 +4260,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_042",
       "location_description": "Chest 41 (Small Chest, Horseshoe Island, Behind Rocks)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "The Caribbean - Small Chest 43",
@@ -4468,8 +4269,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_043",
       "location_description": "Chest 42 (Small Chest, Horseshoe Island)",
-      "vanilla_item": "PRT_ITEM12",
-      "vanilla_item_name": "Firaga Bangle"
+      "vanilla_item": "PRT_ITEM12"
     },
     {
       "name": "The Caribbean - Small Chest 44",
@@ -4478,8 +4278,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_044",
       "location_description": "Chest 43 (Small Chest, Horseshoe Island)",
-      "vanilla_item": "PRT_ITEM17",
-      "vanilla_item_name": "Blizzaga Choker"
+      "vanilla_item": "PRT_ITEM17"
     },
     {
       "name": "The Caribbean - Small Chest 45",
@@ -4488,8 +4287,7 @@
       "source_table": "TreasureCA",
       "source_id": "CA_SBOX_045",
       "location_description": "Chest 44 (Small Chest, Horseshoe Island)",
-      "vanilla_item": "PRT_ITEM25",
-      "vanilla_item_name": "Chaos Anklet"
+      "vanilla_item": "PRT_ITEM25"
     },
     {
       "name": "San Fransokyo - Large Chest 1",
@@ -4498,8 +4296,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_LBOX_001",
       "location_description": "Chest 3 (Large Chest, The City: South District, On Sidewalk North of M Building)",
-      "vanilla_item": "NAVI_MAP_BX01",
-      "vanilla_item_name": "Map: The City"
+      "vanilla_item": "NAVI_MAP_BX01"
     },
     {
       "name": "San Fransokyo - Large Chest 5",
@@ -4508,8 +4305,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_LBOX_005",
       "location_description": "Chest 34 (Large Chest, The City: Central District, On the Red Circle Platform)",
-      "vanilla_item": "LSIGAME19",
-      "vanilla_item_name": "CK: Mickey's Mechanical Man"
+      "vanilla_item": "LSIGAME19"
     },
     {
       "name": "San Fransokyo - Large Chest 6",
@@ -4518,8 +4314,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_LBOX_006",
       "location_description": "Chest 35 (Large Chest, The City: South District, On Top of M Building)",
-      "vanilla_item": "LSIGAME12",
-      "vanilla_item_name": "CK: How to Play Baseball"
+      "vanilla_item": "LSIGAME12"
     },
     {
       "name": "San Fransokyo - Large Chest 7",
@@ -4528,8 +4323,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_LBOX_007",
       "location_description": "Chest 36 (Large Chest, The City: Central District, Within Breakable Dive Object)",
-      "vanilla_item": "LSIGAME23",
-      "vanilla_item_name": "CK: Mickey Steps Out"
+      "vanilla_item": "LSIGAME23"
     },
     {
       "name": "San Fransokyo - Small Chest 1",
@@ -4538,8 +4332,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_001",
       "location_description": "Chest 1 (Small Chest, The City: Central District, Top of East Building Under Platform)",
-      "vanilla_item": "PRT_ITEM33",
-      "vanilla_item_name": "Aegis Chain"
+      "vanilla_item": "PRT_ITEM33"
     },
     {
       "name": "San Fransokyo - Small Chest 2",
@@ -4548,8 +4341,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_002",
       "location_description": "Chest 2 (Small Chest, The City: South District, Southeast Building Roof, South Side)",
-      "vanilla_item": "ACC_ITEM08",
-      "vanilla_item_name": "Skill Ring+"
+      "vanilla_item": "ACC_ITEM08"
     },
     {
       "name": "San Fransokyo - Small Chest 3",
@@ -4558,8 +4350,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_003",
       "location_description": "Chest 4 (Small Chest, The City: South District, Underneath West Ramp to Highway)",
-      "vanilla_item": "ITEM_HIGHFOCUSSUPPLY",
-      "vanilla_item_name": "Hi-Refocuser"
+      "vanilla_item": "ITEM_HIGHFOCUSSUPPLY"
     },
     {
       "name": "San Fransokyo - Small Chest 4",
@@ -4568,8 +4359,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_004",
       "location_description": "Chest 5 (Small Chest, The City: North District, South of Monorail Behind Boxes)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "San Fransokyo - Small Chest 5",
@@ -4578,8 +4368,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_005",
       "location_description": "Chest 6 (Small Chest, The City: North District), Northeast Building Lower Platform",
-      "vanilla_item": "MAT_ITEM58",
-      "vanilla_item_name": "Electrum"
+      "vanilla_item": "MAT_ITEM58"
     },
     {
       "name": "San Fransokyo - Small Chest 6",
@@ -4588,8 +4377,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_006",
       "location_description": "Chest 7 (Small Chest, The City: South District, On Sidewalk East of M Building)",
-      "vanilla_item": "ACC_ITEM15",
-      "vanilla_item_name": "Phantom Ring"
+      "vanilla_item": "ACC_ITEM15"
     },
     {
       "name": "San Fransokyo - Small Chest 7",
@@ -4598,8 +4386,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_007",
       "location_description": "Chest 8 (Small Chest, The City: Central District, Between the Air Vents)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "San Fransokyo - Small Chest 8",
@@ -4608,8 +4395,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_008",
       "location_description": "Chest 9 (Small Chest, The City: Central District, Upper Level of Blue Circle Building)",
-      "vanilla_item": "ITEM_MEGAETHER",
-      "vanilla_item_name": "Mega-Ether"
+      "vanilla_item": "ITEM_MEGAETHER"
     },
     {
       "name": "San Fransokyo - Small Chest 9",
@@ -4618,8 +4404,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_009",
       "location_description": "Chest 10 (Small Chest, The City: North District, South of Monorail East Side)",
-      "vanilla_item": "MAT_ITEM55",
-      "vanilla_item_name": "Adamantite"
+      "vanilla_item": "MAT_ITEM55"
     },
     {
       "name": "San Fransokyo - Small Chest 10",
@@ -4628,8 +4413,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_010",
       "location_description": "Chest 11 (Small Chest, The City: South District, On Top of Triple Billboards Building)",
-      "vanilla_item": "ITEM_MEGAPOTION",
-      "vanilla_item_name": "Mega-Potion"
+      "vanilla_item": "ITEM_MEGAPOTION"
     },
     {
       "name": "San Fransokyo - Small Chest 11",
@@ -4638,8 +4422,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_011",
       "location_description": "Chest 12 (Small Chest, The City: South District, On Top of Triple Billboards Building)",
-      "vanilla_item": "PRT_ITEM20",
-      "vanilla_item_name": "Thundaga Trinket"
+      "vanilla_item": "PRT_ITEM20"
     },
     {
       "name": "San Fransokyo - Small Chest 12",
@@ -4648,8 +4431,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_012",
       "location_description": "Chest 13 (Small Chest, The City: North District, Underneath Monorail West Side)",
-      "vanilla_item": "ITEM_ELIXIR",
-      "vanilla_item_name": "Elixir"
+      "vanilla_item": "ITEM_ELIXIR"
     },
     {
       "name": "San Fransokyo - Small Chest 13",
@@ -4658,8 +4440,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_013",
       "location_description": "Chest 14 (Small Chest, The City: North District, On Sloped Roof North of Monorail)",
-      "vanilla_item": "PRT_ITEM31",
-      "vanilla_item_name": "Storm Fan"
+      "vanilla_item": "PRT_ITEM31"
     },
     {
       "name": "San Fransokyo - Small Chest 14",
@@ -4668,8 +4449,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_014",
       "location_description": "Chest 15 (Small Chest, The City: North District, On Flat Roof North on Monorail)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "San Fransokyo - Small Chest 15",
@@ -4678,8 +4458,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_015",
       "location_description": "Chest 16 (Small Chest, The City: Central District, Balcony Underneath West Ramp)",
-      "vanilla_item": "ITEM_MAGICUP",
-      "vanilla_item_name": "Magic Boost"
+      "vanilla_item": "ITEM_MAGICUP"
     },
     {
       "name": "San Fransokyo - Small Chest 16",
@@ -4688,8 +4467,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_016",
       "location_description": "Chest 17 (Small Chest, The City: Central District, Next to Green Roofs Building)",
-      "vanilla_item": "ITEM_HIGHETHER",
-      "vanilla_item_name": "Hi-Ether"
+      "vanilla_item": "ITEM_HIGHETHER"
     },
     {
       "name": "San Fransokyo - Small Chest 17",
@@ -4698,8 +4476,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_017",
       "location_description": "Chest 18 (Small Chest, The City: South District, On Top of Triple Billboards Building)",
-      "vanilla_item": "ITEM_MEGAETHER",
-      "vanilla_item_name": "Mega-Ether"
+      "vanilla_item": "ITEM_MEGAETHER"
     },
     {
       "name": "San Fransokyo - Small Chest 18",
@@ -4708,8 +4485,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_018",
       "location_description": "Chest 19 (Small Chest, The City: North District, Northeast Building On Roof)",
-      "vanilla_item": "WEP_DONALD_07",
-      "vanilla_item_name": "Nirvana+"
+      "vanilla_item": "WEP_DONALD_07"
     },
     {
       "name": "San Fransokyo - Small Chest 19",
@@ -4718,8 +4494,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_019",
       "location_description": "Chest 20 (Small Chest, The City: South District, Southeast of Save Point)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "San Fransokyo - Small Chest 20",
@@ -4728,8 +4503,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_020",
       "location_description": "Chest 21 (Small Chest, The City: South District, On Sidewalk at M Building)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "San Fransokyo - Small Chest 21",
@@ -4738,8 +4512,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_021",
       "location_description": "Chest 22 (Small Chest, The City: North District, Near Save Point in Parking Lot)",
-      "vanilla_item": "MAT_ITEM55",
-      "vanilla_item_name": "Adamantite"
+      "vanilla_item": "MAT_ITEM55"
     },
     {
       "name": "San Fransokyo - Small Chest 22",
@@ -4748,8 +4521,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_022",
       "location_description": "Chest 23 (Small Chest, The City: Central District, North of Breakable Dive Object)",
-      "vanilla_item": "PRT_ITEM27",
-      "vanilla_item_name": "Divine Bandanna"
+      "vanilla_item": "PRT_ITEM27"
     },
     {
       "name": "San Fransokyo - Small Chest 23",
@@ -4758,8 +4530,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_023",
       "location_description": "Chest 24 (Small Chest, The City: Central District, Lower Level of Blue Circle Building)",
-      "vanilla_item": "ITEM_HIGHFOCUSSUPPLY",
-      "vanilla_item_name": "Hi-Refocuser"
+      "vanilla_item": "ITEM_HIGHFOCUSSUPPLY"
     },
     {
       "name": "San Fransokyo - Small Chest 24",
@@ -4768,8 +4539,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_024",
       "location_description": "Chest 25 (Small Chest, The City: Central District, On Railing Underneath Highway)",
-      "vanilla_item": "ACC_ITEM37",
-      "vanilla_item_name": "Star Charm"
+      "vanilla_item": "ACC_ITEM37"
     },
     {
       "name": "San Fransokyo - Small Chest 25",
@@ -4778,8 +4548,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_025",
       "location_description": "Chest 26 (Small Chest, The City: Central District, Southeast of Red Circle Platform)",
-      "vanilla_item": "MAT_ITEM58",
-      "vanilla_item_name": "Electrum"
+      "vanilla_item": "MAT_ITEM58"
     },
     {
       "name": "San Fransokyo - Small Chest 26",
@@ -4788,8 +4557,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_026",
       "location_description": "Chest 27 (Small Chest, The City: South District, East of Save Point Above Highway)",
-      "vanilla_item": "PRT_ITEM07",
-      "vanilla_item_name": "Buster Band"
+      "vanilla_item": "PRT_ITEM07"
     },
     {
       "name": "San Fransokyo - Small Chest 27",
@@ -4798,8 +4566,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_027",
       "location_description": "Chest 28 (Small Chest, The City: North District, On Building Railing Above Monorail)",
-      "vanilla_item": "ITEM_MAGICUP",
-      "vanilla_item_name": "Magic Boost"
+      "vanilla_item": "ITEM_MAGICUP"
     },
     {
       "name": "San Fransokyo - Small Chest 28",
@@ -4808,8 +4575,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_028",
       "location_description": "Chest 29 (Small Chest, The City: North District, Alleyway Behind Boxes)",
-      "vanilla_item": "ITEM_POWERUP",
-      "vanilla_item_name": "Strength Boost"
+      "vanilla_item": "ITEM_POWERUP"
     },
     {
       "name": "San Fransokyo - Small Chest 29",
@@ -4818,8 +4584,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_029",
       "location_description": "Chest 30 (Small Chest, The City: Central District, Top of East Building Under Platform)",
-      "vanilla_item": "PRT_ITEM24",
-      "vanilla_item_name": "Midnight Anklet"
+      "vanilla_item": "PRT_ITEM24"
     },
     {
       "name": "San Fransokyo - Small Chest 30",
@@ -4828,8 +4593,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_030",
       "location_description": "Chest 31 (Small Chest, The City: South District, On Building Southeast of M Building)",
-      "vanilla_item": "ITEM_MEGAPOTION",
-      "vanilla_item_name": "Mega-Potion"
+      "vanilla_item": "ITEM_MEGAPOTION"
     },
     {
       "name": "San Fransokyo - Small Chest 31",
@@ -4838,8 +4602,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_031",
       "location_description": "Chest 32 (Small Chest, The City: North District, Alleyway East of Boxes)",
-      "vanilla_item": "MAT_ITEM54",
-      "vanilla_item_name": "Damascus"
+      "vanilla_item": "MAT_ITEM54"
     },
     {
       "name": "San Fransokyo - Small Chest 32",
@@ -4848,8 +4611,7 @@
       "source_table": "TreasureBX",
       "source_id": "BX_SBOX_032",
       "location_description": "Chest 33 (Small Chest, The City: North District, Top of Building Above Monorail)",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Keyblade Graveyard - Large Chest 1",
@@ -4858,8 +4620,7 @@
       "source_table": "TreasureKG",
       "source_id": "KG_LBOX_001",
       "location_description": "Chest 1 (Large Chest, The Badlands, Before Save Point)",
-      "vanilla_item": "NAVI_MAP_KG01",
-      "vanilla_item_name": "Map: The Badlands"
+      "vanilla_item": "NAVI_MAP_KG01"
     },
     {
       "name": "Keyblade Graveyard - Large Chest 2",
@@ -4868,8 +4629,7 @@
       "source_table": "TreasureKG",
       "source_id": "KG_LBOX_002",
       "location_description": "Chest 3 (Large Chest, The Skein of Severance: Trail of Valediction, Near Save Point)",
-      "vanilla_item": "NAVI_MAP_KG02",
-      "vanilla_item_name": "Map: The Skein of Severance"
+      "vanilla_item": "NAVI_MAP_KG02"
     },
     {
       "name": "Keyblade Graveyard - Small Chest 1",
@@ -4878,8 +4638,7 @@
       "source_table": "TreasureKG",
       "source_id": "KG_SBOX_001",
       "location_description": "Chest 4 (Small Chest, The Skein of Severance: Trail of Valediction, Path Between 1st Org. XIII Fights)",
-      "vanilla_item": "ITEM_LASTELIXIR",
-      "vanilla_item_name": "Megalixir"
+      "vanilla_item": "ITEM_LASTELIXIR"
     },
     {
       "name": "Keyblade Graveyard - Small Chest 2",
@@ -4888,8 +4647,7 @@
       "source_table": "TreasureKG",
       "source_id": "KG_SBOX_002",
       "location_description": "Chest 5 (Small Chest, The Skein of Severance: Trail of Valediction, Switch Floor Maze)",
-      "vanilla_item": "ITEM_MEGAPOTION",
-      "vanilla_item_name": "Mega-Potion"
+      "vanilla_item": "ITEM_MEGAPOTION"
     },
     {
       "name": "Keyblade Graveyard - Small Chest 3",
@@ -4898,8 +4656,7 @@
       "source_table": "TreasureKG",
       "source_id": "KG_SBOX_003",
       "location_description": "Chest 6 (Small Chest, The Skein of Severance: Twist of Isolation, Path Between 2nd Org. XIII Fights)",
-      "vanilla_item": "ITEM_MEGAETHER",
-      "vanilla_item_name": "Mega-Ether"
+      "vanilla_item": "ITEM_MEGAETHER"
     },
     {
       "name": "Keyblade Graveyard - Small Chest 4",
@@ -4908,8 +4665,7 @@
       "source_table": "TreasureKG",
       "source_id": "KG_SBOX_004",
       "location_description": "Chest 2 (Small Chest, The Badlands, After Save Point)",
-      "vanilla_item": "PRT_ITEM09",
-      "vanilla_item_name": "Cosmic Belt"
+      "vanilla_item": "PRT_ITEM09"
     },
     {
       "name": "The Final World - Large Chest 1",
@@ -4918,8 +4674,7 @@
       "source_table": "TreasureEW",
       "source_id": "EW_LBOX_001",
       "location_description": "Chest 1 (Large Chest, The Final World, Between Two Portals)",
-      "vanilla_item": "MAT_ITEM57",
-      "vanilla_item_name": "Orichalcum+"
+      "vanilla_item": "MAT_ITEM57"
     },
     {
       "name": "Re Mind - Large Chest 1",
@@ -4928,8 +4683,7 @@
       "source_table": "TreasureBT",
       "source_id": "BT_LBOX_001",
       "location_description": "Chest 1 (Large Chest, The Stairway to the Sky, Near Save Point)",
-      "vanilla_item": "NAVI_MAP_BT01",
-      "vanilla_item_name": "Map: The Stairway to the Sky"
+      "vanilla_item": "NAVI_MAP_BT01"
     },
     {
       "name": "Re Mind - Large Chest 2",
@@ -4938,8 +4692,7 @@
       "source_table": "TreasureBT",
       "source_id": "BT_LBOX_002",
       "location_description": "Chest 2 (Large Chest, Breezy Quarter, Near Moogle Shop)",
-      "vanilla_item": "NAVI_MAP_BT02",
-      "vanilla_item_name": "Map: Breezy Quarter"
+      "vanilla_item": "NAVI_MAP_BT02"
     },
     {
       "name": "Re Mind - Small Chest 1",
@@ -4948,8 +4701,7 @@
       "source_table": "TreasureBT",
       "source_id": "BT_SBOX_001",
       "location_description": "Chest 3 (Small Chest, Breezy Quarter, Upper Area North of Save Point)",
-      "vanilla_item": "ITEM_LASTELIXIR",
-      "vanilla_item_name": "Megalixir"
+      "vanilla_item": "ITEM_LASTELIXIR"
     },
     {
       "name": "Re Mind - Small Chest 2",
@@ -4958,8 +4710,7 @@
       "source_table": "TreasureBT",
       "source_id": "BT_SBOX_002",
       "location_description": "Chest 4 (Small Chest, Breezy Quarter, Within the Windmill Tower)",
-      "vanilla_item": "FOOD_ITEM56",
-      "vanilla_item_name": "Tarte Aux Fruits+"
+      "vanilla_item": "FOOD_ITEM56"
     },
     {
       "name": "Re Mind - Small Chest 3",
@@ -4968,8 +4719,7 @@
       "source_table": "TreasureBT",
       "source_id": "BT_SBOX_003",
       "location_description": "Chest 5 (Small Chest, Breezy Quarter, Near the Windmill Tower)",
-      "vanilla_item": "MAT_ITEM48",
-      "vanilla_item_name": "Wellspring Crystal"
+      "vanilla_item": "MAT_ITEM48"
     },
     {
       "name": "Re Mind - Small Chest 4",
@@ -4978,8 +4728,7 @@
       "source_table": "TreasureBT",
       "source_id": "BT_SBOX_004",
       "location_description": "Chest 6 (Small Chest, Breezy Quarter, Waterway Below Battle Arena)",
-      "vanilla_item": "MAT_ITEM47",
-      "vanilla_item_name": "Wellspring Gem"
+      "vanilla_item": "MAT_ITEM47"
     },
     {
       "name": "Re Mind - Small Chest 5",
@@ -4988,8 +4737,7 @@
       "source_table": "TreasureBT",
       "source_id": "BT_SBOX_005",
       "location_description": "Chest 7 (Small Chest, Breezy Quarter, South of Fountain Near Stairs)",
-      "vanilla_item": "ITEM_MEGAETHER",
-      "vanilla_item_name": "Mega-Ether"
+      "vanilla_item": "ITEM_MEGAETHER"
     },
     {
       "name": "Re Mind - Small Chest 6",
@@ -4998,8 +4746,7 @@
       "source_table": "TreasureBT",
       "source_id": "BT_SBOX_006",
       "location_description": "Chest 8 (Small Chest, Breezy Quarter, South of Daybreak Town's History)",
-      "vanilla_item": "MAT_ITEM58",
-      "vanilla_item_name": "Electrum"
+      "vanilla_item": "MAT_ITEM58"
     },
     {
       "name": "Re Mind - Small Chest 7",
@@ -5008,8 +4755,7 @@
       "source_table": "TreasureBT",
       "source_id": "BT_SBOX_007",
       "location_description": "Chest 9 (Small Chest, Breezy Quarter, Northmost Corner)",
-      "vanilla_item": "MAT_ITEM52",
-      "vanilla_item_name": "Hungry Crystal"
+      "vanilla_item": "MAT_ITEM52"
     },
     {
       "name": "Olympus - EVENT_001 - RandomizedItem",
@@ -5019,8 +4765,7 @@
       "source_id": "EVENT_001",
       "subtype": "RandomizedItem",
       "location_description": "Forge Knight's Shield+ for Goofy",
-      "vanilla_item": "WEP_GOOFY_01",
-      "vanilla_item_name": "Knight's Shield+"
+      "vanilla_item": "WEP_GOOFY_01"
     },
     {
       "name": "Olympus - EVENT_002 - RandomizedItem",
@@ -5030,8 +4775,7 @@
       "source_id": "EVENT_002",
       "subtype": "RandomizedItem",
       "location_description": "Find Golden Herc Figure in Thebes: Alleyway, In Building",
-      "vanilla_item": "KEY_ITEM11",
-      "vanilla_item_name": "Golden Herc Figure"
+      "vanilla_item": "KEY_ITEM11"
     },
     {
       "name": "Olympus - EVENT_003 - RandomizedItem",
@@ -5041,8 +4785,7 @@
       "source_id": "EVENT_003",
       "subtype": "RandomizedItem",
       "location_description": "Find Golden Herc Figure in Thebes: Garden, Digged-Up Pit",
-      "vanilla_item": "KEY_ITEM11",
-      "vanilla_item_name": "Golden Herc Figure"
+      "vanilla_item": "KEY_ITEM11"
     },
     {
       "name": "Olympus - EVENT_004 - RandomizedItem",
@@ -5052,8 +4795,7 @@
       "source_id": "EVENT_004",
       "subtype": "RandomizedItem",
       "location_description": "Find Golden Herc Figure in Thebes: Garden, In Building",
-      "vanilla_item": "KEY_ITEM11",
-      "vanilla_item_name": "Golden Herc Figure"
+      "vanilla_item": "KEY_ITEM11"
     },
     {
       "name": "Olympus - EVENT_005 - RandomizedItem",
@@ -5063,8 +4805,7 @@
       "source_id": "EVENT_005",
       "subtype": "RandomizedItem",
       "location_description": "Find Golden Herc Figure in Thebes: Overlook, On Statue's Shield",
-      "vanilla_item": "KEY_ITEM11",
-      "vanilla_item_name": "Golden Herc Figure"
+      "vanilla_item": "KEY_ITEM11"
     },
     {
       "name": "Olympus - EVENT_006 - RandomizedItem",
@@ -5074,8 +4815,7 @@
       "source_id": "EVENT_006",
       "subtype": "RandomizedItem",
       "location_description": "Find Golden Herc Figure in Thebes: Agora, Near Save Point",
-      "vanilla_item": "KEY_ITEM11",
-      "vanilla_item_name": "Golden Herc Figure"
+      "vanilla_item": "KEY_ITEM11"
     },
     {
       "name": "Olympus - EVENT_007 - RandomizedItem",
@@ -5085,8 +4825,7 @@
       "source_id": "EVENT_007",
       "subtype": "RandomizedItem",
       "location_description": "Return All Golden Herc Figures",
-      "vanilla_item": "PRT_ITEM01",
-      "vanilla_item_name": "Hero's Belt"
+      "vanilla_item": "PRT_ITEM01"
     },
     {
       "name": "Olympus - EVENT_KEYBLADE_001 - RandomizedItem",
@@ -5095,8 +4834,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_001",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_01",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_01"
+      "vanilla_item": "WEP_KEYBLADE_SO_01"
     },
     {
       "name": "Twilight Town - EVENT_KEYBLADE_002 - RandomizedItem",
@@ -5105,8 +4843,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_002",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_02",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_02"
+      "vanilla_item": "WEP_KEYBLADE_SO_02"
     },
     {
       "name": "Twilight Town - EVENT_CKGAME_001 - RandomizedItem",
@@ -5115,8 +4852,7 @@
       "source_table": "Event",
       "source_id": "EVENT_CKGAME_001",
       "subtype": "RandomizedItem",
-      "vanilla_item": "LSIGAME01",
-      "vanilla_item_name": "CK: Giantland"
+      "vanilla_item": "LSIGAME01"
     },
     {
       "name": "Toy Box - EVENT_KEYBLADE_003 - RandomizedItem",
@@ -5125,8 +4861,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_003",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_03",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_03"
+      "vanilla_item": "WEP_KEYBLADE_SO_03"
     },
     {
       "name": "Toy Box - EVENT_HEARTBINDER_002 - RandomizedItem",
@@ -5135,8 +4870,7 @@
       "source_table": "Event",
       "source_id": "EVENT_HEARTBINDER_002",
       "subtype": "RandomizedItem",
-      "vanilla_item": "KEY_ITEM07",
-      "vanilla_item_name": "Pixel Heartbinder"
+      "vanilla_item": "KEY_ITEM07"
     },
     {
       "name": "Kingdom of Corona - EVENT_KEYBLADE_004 - RandomizedItem",
@@ -5145,8 +4879,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_004",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_04",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_04"
+      "vanilla_item": "WEP_KEYBLADE_SO_04"
     },
     {
       "name": "Monstropolis - EVENT_008 - RandomizedItem",
@@ -5155,8 +4888,7 @@
       "source_table": "Event",
       "source_id": "EVENT_008",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM01",
-      "vanilla_item_name": "Laughter Pin"
+      "vanilla_item": "ACC_ITEM01"
     },
     {
       "name": "Monstropolis - EVENT_KEYBLADE_005 - RandomizedItem",
@@ -5165,8 +4897,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_005",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_05",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_05"
+      "vanilla_item": "WEP_KEYBLADE_SO_05"
     },
     {
       "name": "Monstropolis - EVENT_HEARTBINDER_003 - RandomizedItem",
@@ -5175,8 +4906,7 @@
       "source_table": "Event",
       "source_id": "EVENT_HEARTBINDER_003",
       "subtype": "RandomizedItem",
-      "vanilla_item": "KEY_ITEM09",
-      "vanilla_item_name": "Pride Heartbinder"
+      "vanilla_item": "KEY_ITEM09"
     },
     {
       "name": "100 Acre Wood - EVENT_KEYBLADE_006 - RandomizedItem",
@@ -5185,8 +4915,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_006",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_07",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_07"
+      "vanilla_item": "WEP_KEYBLADE_SO_07"
     },
     {
       "name": "Arendelle - EVENT_KEYBLADE_007 - RandomizedItem",
@@ -5195,8 +4924,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_007",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_06",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_06"
+      "vanilla_item": "WEP_KEYBLADE_SO_06"
     },
     {
       "name": "San Fransokyo - EVENT_009 - RandomizedItem",
@@ -5205,8 +4933,7 @@
       "source_table": "Event",
       "source_id": "EVENT_009",
       "subtype": "RandomizedItem",
-      "vanilla_item": "PRT_ITEM02",
-      "vanilla_item_name": "Hero's Glove"
+      "vanilla_item": "PRT_ITEM02"
     },
     {
       "name": "San Fransokyo - EVENT_KEYBLADE_009 - RandomizedItem",
@@ -5215,8 +4942,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_009",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_08",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_08"
+      "vanilla_item": "WEP_KEYBLADE_SO_08"
     },
     {
       "name": "San Fransokyo - EVENT_HEARTBINDER_004 - RandomizedItem",
@@ -5225,8 +4951,7 @@
       "source_table": "Event",
       "source_id": "EVENT_HEARTBINDER_004",
       "subtype": "RandomizedItem",
-      "vanilla_item": "KEY_ITEM08",
-      "vanilla_item_name": "'Ohana Heartbinder"
+      "vanilla_item": "KEY_ITEM08"
     },
     {
       "name": "San Fransokyo - EVENT_KEYITEM_002 - RandomizedItem",
@@ -5235,8 +4960,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYITEM_002",
       "subtype": "RandomizedItem",
-      "vanilla_item": "KEY_ITEM03",
-      "vanilla_item_name": "AR Device"
+      "vanilla_item": "KEY_ITEM03"
     },
     {
       "name": "The Caribbean - EVENT_KEYBLADE_008 - RandomizedItem",
@@ -5245,8 +4969,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_008",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_09",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_09"
+      "vanilla_item": "WEP_KEYBLADE_SO_09"
     },
     {
       "name": "Keyblade Graveyard - EVENT_KEYBLADE_011 - RandomizedItem",
@@ -5255,8 +4978,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_011",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_018",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_018"
+      "vanilla_item": "WEP_KEYBLADE_SO_018"
     },
     {
       "name": "Unreality - EVENT_KEYITEM_005 - RandomizedItem",
@@ -5265,8 +4987,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYITEM_005",
       "subtype": "RandomizedItem",
-      "vanilla_item": "KEY_ITEM14",
-      "vanilla_item_name": "Proof of Fantasy"
+      "vanilla_item": "KEY_ITEM14"
     },
     {
       "name": "Unreality - EVENT_YOZORA_001 - RandomizedItem",
@@ -5275,8 +4996,7 @@
       "source_table": "Event",
       "source_id": "EVENT_YOZORA_001",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM112",
-      "vanilla_item_name": "Crystal Regalia+"
+      "vanilla_item": "ACC_ITEM112"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_001a - RandomizedItem",
@@ -5286,8 +5006,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_001a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM02",
-      "vanilla_item_name": "Secret Report 1"
+      "vanilla_item": "REPORT_ITEM02"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_002a - RandomizedItem",
@@ -5297,8 +5016,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_002a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM03",
-      "vanilla_item_name": "Secret Report 2"
+      "vanilla_item": "REPORT_ITEM03"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_003a - RandomizedItem",
@@ -5308,8 +5026,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_003a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM04",
-      "vanilla_item_name": "Secret Report 3"
+      "vanilla_item": "REPORT_ITEM04"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_004a - RandomizedItem",
@@ -5319,8 +5036,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_004a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM05",
-      "vanilla_item_name": "Secret Report 4"
+      "vanilla_item": "REPORT_ITEM05"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_005a - RandomizedItem",
@@ -5330,8 +5046,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_005a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM06",
-      "vanilla_item_name": "Secret Report 5"
+      "vanilla_item": "REPORT_ITEM06"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_006a - RandomizedItem",
@@ -5341,8 +5056,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_006a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM07",
-      "vanilla_item_name": "Secret Report 6"
+      "vanilla_item": "REPORT_ITEM07"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_007a - RandomizedItem",
@@ -5352,8 +5066,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_007a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM08",
-      "vanilla_item_name": "Secret Report 7"
+      "vanilla_item": "REPORT_ITEM08"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_008a - RandomizedItem",
@@ -5363,8 +5076,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_008a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM09",
-      "vanilla_item_name": "Secret Report 8"
+      "vanilla_item": "REPORT_ITEM09"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_009a - RandomizedItem",
@@ -5374,8 +5086,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_009a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM10",
-      "vanilla_item_name": "Secret Report 9"
+      "vanilla_item": "REPORT_ITEM10"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_010a - RandomizedItem",
@@ -5385,8 +5096,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_010a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM11",
-      "vanilla_item_name": "Secret Report 10"
+      "vanilla_item": "REPORT_ITEM11"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_011a - RandomizedItem",
@@ -5396,8 +5106,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_011a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM12",
-      "vanilla_item_name": "Secret Report 11"
+      "vanilla_item": "REPORT_ITEM12"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_012a - RandomizedItem",
@@ -5407,8 +5116,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_012a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM13",
-      "vanilla_item_name": "Secret Report 12"
+      "vanilla_item": "REPORT_ITEM13"
     },
     {
       "name": "Battlegate Reports - EVENT_REPORT_013a - RandomizedItem",
@@ -5418,8 +5126,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_013a",
       "subtype": "RandomizedItem",
-      "vanilla_item": "REPORT_ITEM14",
-      "vanilla_item_name": "Secret Report 13"
+      "vanilla_item": "REPORT_ITEM14"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_001b - RandomizedItem",
@@ -5429,8 +5136,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_001b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM42",
-      "vanilla_item_name": "Fire Cufflink"
+      "vanilla_item": "ACC_ITEM42"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_002b - RandomizedItem",
@@ -5440,8 +5146,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_002b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "PRT_ITEM10",
-      "vanilla_item_name": "Cosmic Belt+"
+      "vanilla_item": "PRT_ITEM10"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_003b - RandomizedItem",
@@ -5451,8 +5156,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_003b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "MAT_ITEM59",
-      "vanilla_item_name": "Evanescent Crystal"
+      "vanilla_item": "MAT_ITEM59"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_004b - RandomizedItem",
@@ -5462,8 +5166,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_004b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ITEM_LASTELIXIR",
-      "vanilla_item_name": "Megalixir"
+      "vanilla_item": "ITEM_LASTELIXIR"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_005b - RandomizedItem",
@@ -5473,8 +5176,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_005b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM41",
-      "vanilla_item_name": "Thunder Cufflink"
+      "vanilla_item": "ACC_ITEM41"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_006b - RandomizedItem",
@@ -5484,8 +5186,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_006b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "MAT_ITEM60",
-      "vanilla_item_name": "Illusory Crystal"
+      "vanilla_item": "MAT_ITEM60"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_007b - RandomizedItem",
@@ -5495,8 +5196,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_007b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM43",
-      "vanilla_item_name": "Aero Cufflink"
+      "vanilla_item": "ACC_ITEM43"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_008b - RandomizedItem",
@@ -5506,8 +5206,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_008b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "MAT_ITEM60",
-      "vanilla_item_name": "Illusory Crystal"
+      "vanilla_item": "MAT_ITEM60"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_009b - RandomizedItem",
@@ -5517,8 +5216,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_009b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "MAT_ITEM59",
-      "vanilla_item_name": "Evanescent Crystal"
+      "vanilla_item": "MAT_ITEM59"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_010b - RandomizedItem",
@@ -5528,8 +5226,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_010b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM40",
-      "vanilla_item_name": "Water Cufflink"
+      "vanilla_item": "ACC_ITEM40"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_011b - RandomizedItem",
@@ -5539,8 +5236,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_011b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM46",
-      "vanilla_item_name": "Yin-Yang Cufflink"
+      "vanilla_item": "ACC_ITEM46"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_012b - RandomizedItem",
@@ -5550,8 +5246,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_012b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM44",
-      "vanilla_item_name": "Blizzard Cufflink"
+      "vanilla_item": "ACC_ITEM44"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_013b - RandomizedItem",
@@ -5561,8 +5256,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_013b",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM45",
-      "vanilla_item_name": "Celestriad"
+      "vanilla_item": "ACC_ITEM45"
     },
     {
       "name": "Battlegate Rewards - EVENT_REPORT_014 - RandomizedItem",
@@ -5572,8 +5266,7 @@
       "source_table": "Event",
       "source_id": "EVENT_REPORT_014",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM39",
-      "vanilla_item_name": "Crystal Regalia"
+      "vanilla_item": "ACC_ITEM39"
     },
     {
       "name": "Data Battles - EVENT_DATAB_001 - RandomizedItem",
@@ -5582,8 +5275,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_001",
       "subtype": "RandomizedItem",
-      "vanilla_item": "PRT_ITEM52",
-      "vanilla_item_name": "Master Belt"
+      "vanilla_item": "PRT_ITEM52"
     },
     {
       "name": "Data Battles - EVENT_DATAB_002 - RandomizedItem",
@@ -5592,8 +5284,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_002",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ITEM_GUARDUP",
-      "vanilla_item_name": "Defense Boost"
+      "vanilla_item": "ITEM_GUARDUP"
     },
     {
       "name": "Data Battles - EVENT_DATAB_003 - RandomizedItem",
@@ -5602,8 +5293,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_003",
       "subtype": "RandomizedItem",
-      "vanilla_item": "PRT_ITEM50",
-      "vanilla_item_name": "Power Weight"
+      "vanilla_item": "PRT_ITEM50"
     },
     {
       "name": "Data Battles - EVENT_DATAB_004 - RandomizedItem",
@@ -5612,8 +5302,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_004",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Data Battles - EVENT_DATAB_005 - RandomizedItem",
@@ -5622,8 +5311,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_005",
       "subtype": "RandomizedItem",
-      "vanilla_item": "PRT_ITEM51",
-      "vanilla_item_name": "Magic Weight"
+      "vanilla_item": "PRT_ITEM51"
     },
     {
       "name": "Data Battles - EVENT_DATAB_006 - RandomizedItem",
@@ -5632,8 +5320,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_006",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ITEM_MAGICUP",
-      "vanilla_item_name": "Magic Boost"
+      "vanilla_item": "ITEM_MAGICUP"
     },
     {
       "name": "Data Battles - EVENT_DATAB_007 - RandomizedItem",
@@ -5642,8 +5329,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_007",
       "subtype": "RandomizedItem",
-      "vanilla_item": "PRT_ITEM51",
-      "vanilla_item_name": "Magic Weight"
+      "vanilla_item": "PRT_ITEM51"
     },
     {
       "name": "Data Battles - EVENT_DATAB_008 - RandomizedItem",
@@ -5652,8 +5338,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_008",
       "subtype": "RandomizedItem",
-      "vanilla_item": "PRT_ITEM50",
-      "vanilla_item_name": "Power Weight"
+      "vanilla_item": "PRT_ITEM50"
     },
     {
       "name": "Data Battles - EVENT_DATAB_009 - RandomizedItem",
@@ -5662,8 +5347,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_009",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ITEM_POWERUP",
-      "vanilla_item_name": "Strength Boost"
+      "vanilla_item": "ITEM_POWERUP"
     },
     {
       "name": "Data Battles - EVENT_DATAB_010 - RandomizedItem",
@@ -5672,8 +5356,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_010",
       "subtype": "RandomizedItem",
-      "vanilla_item": "PRT_ITEM50",
-      "vanilla_item_name": "Power Weight"
+      "vanilla_item": "PRT_ITEM50"
     },
     {
       "name": "Data Battles - EVENT_DATAB_011 - RandomizedItem",
@@ -5682,8 +5365,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_011",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Data Battles - EVENT_DATAB_012 - RandomizedItem",
@@ -5692,8 +5374,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_012",
       "subtype": "RandomizedItem",
-      "vanilla_item": "PRT_ITEM51",
-      "vanilla_item_name": "Magic Weight"
+      "vanilla_item": "PRT_ITEM51"
     },
     {
       "name": "Data Battles - EVENT_DATAB_013 - RandomizedItem",
@@ -5702,8 +5383,7 @@
       "source_table": "Event",
       "source_id": "EVENT_DATAB_013",
       "subtype": "RandomizedItem",
-      "vanilla_item": "ACC_ITEM111",
-      "vanilla_item_name": "Breakthrough"
+      "vanilla_item": "ACC_ITEM111"
     },
     {
       "name": "Always On - EVENT_KEYBLADE_012 - RandomizedItem",
@@ -5712,8 +5392,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_012",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_013",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_013"
+      "vanilla_item": "WEP_KEYBLADE_SO_013"
     },
     {
       "name": "Always On - EVENT_KEYBLADE_013 - RandomizedItem",
@@ -5722,8 +5401,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYBLADE_013",
       "subtype": "RandomizedItem",
-      "vanilla_item": "WEP_KEYBLADE_SO_014",
-      "vanilla_item_name": "WEP_KEYBLADE_SO_014"
+      "vanilla_item": "WEP_KEYBLADE_SO_014"
     },
     {
       "name": "Always On - EVENT_HEARTBINDER_001 - RandomizedItem",
@@ -5732,8 +5410,7 @@
       "source_table": "Event",
       "source_id": "EVENT_HEARTBINDER_001",
       "subtype": "RandomizedItem",
-      "vanilla_item": "KEY_ITEM06",
-      "vanilla_item_name": "Dream Heartbinder"
+      "vanilla_item": "KEY_ITEM06"
     },
     {
       "name": "Always On - EVENT_KEYITEM_001 - RandomizedItem",
@@ -5742,8 +5419,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYITEM_001",
       "subtype": "RandomizedItem",
-      "vanilla_item": "KEY_ITEM02",
-      "vanilla_item_name": "Gummiphone"
+      "vanilla_item": "KEY_ITEM02"
     },
     {
       "name": "Always On - EVENT_KEYITEM_003 - RandomizedItem",
@@ -5752,8 +5428,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYITEM_003",
       "subtype": "RandomizedItem",
-      "vanilla_item": "KEY_ITEM15",
-      "vanilla_item_name": "Proof of Promises"
+      "vanilla_item": "KEY_ITEM15"
     },
     {
       "name": "Always On - EVENT_KEYITEM_004 - RandomizedItem",
@@ -5762,8 +5437,7 @@
       "source_table": "Event",
       "source_id": "EVENT_KEYITEM_004",
       "subtype": "RandomizedItem",
-      "vanilla_item": "KEY_ITEM16",
-      "vanilla_item_name": "Proof of Times Past"
+      "vanilla_item": "KEY_ITEM16"
     },
     {
       "name": "Olympus - Victory Bonus 001",
@@ -5776,12 +5450,6 @@
         "Sora_Ability1": "ETresAbilityKind::QUICK_SHAFT",
         "Sora_Ability2": "ETresAbilityKind::FLASH_STEP",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP10",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Quick Slash",
-        "Sora_Ability2": "Ability: Flash Step",
-        "Sora_Bonus1": "Bonus: HP +10",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -5797,12 +5465,6 @@
         "Sora_Ability2": "ETresAbilityKind::AERIAL_SWEEP",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Radial Blaster",
-        "Sora_Ability2": "Ability: Aerial Sweep",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -5814,12 +5476,6 @@
       "ap_enabled": false,
       "vanilla_items": {
         "Sora_Ability1": "ITEM_POTION",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Potion",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
@@ -5837,12 +5493,6 @@
         "Sora_Ability2": "ETresAbilityKind::FINAL_HEAVEN",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP10",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Aerial Dive",
-        "Sora_Ability2": "Ability: Last Charge",
-        "Sora_Bonus1": "Bonus: HP +10",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -5857,12 +5507,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP10",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Heart Piece",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: HP +10",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -5873,12 +5517,6 @@
       "source_id": "Vbonus_007",
       "location_description": "Olympus - Thebes: Alleyway Heartless",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -5897,12 +5535,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP10",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: HP +10",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -5917,12 +5549,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP5",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +5",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -5933,12 +5559,6 @@
       "source_id": "Vbonus_011",
       "location_description": "Olympus - Realm of the Gods: Courtyard Satyrs",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -5957,12 +5577,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP10",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: HP +10",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -5977,12 +5591,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_FIRE",
         "Sora_Bonus2": "ETresVictoryBonusKind::MELEM_WATER"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Fire",
-        "Sora_Bonus2": "Magic: Water"
       }
     },
     {
@@ -5997,12 +5605,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_CURE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: MP Safety",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Cure",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6013,12 +5615,6 @@
       "source_id": "Vbonus_015",
       "location_description": "Twilight Town - The Woods Powerwilds",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6037,12 +5633,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_BLIZZARD",
         "Sora_Bonus2": "ETresVictoryBonusKind::HP_UP10"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Blizzard",
-        "Sora_Bonus2": "Bonus: HP +10"
       }
     },
     {
@@ -6057,12 +5647,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "KEY_ITEM17",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Aerial Recovery",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Heart Piece",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6073,12 +5657,6 @@
       "source_id": "Vbonus_018",
       "location_description": "Toy Box - Galaxy Toys: Main Floor: 1F Gigas",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6097,12 +5675,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Speed Slash",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6117,12 +5689,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::MP_UP5"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: High Jump",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "Bonus: MP +5"
       }
     },
     {
@@ -6136,12 +5702,6 @@
         "Sora_Ability1": "KEY_ITEM17",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_THUNDER",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Heart Piece",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Thunder",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -6157,12 +5717,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::ACC_SLOT_UP1",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: Accessory Slot +1",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6176,12 +5730,6 @@
         "Sora_Ability1": "ETresAbilityKind::AIR_DOWN",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP10",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Falling Slash",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: HP +10",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -6197,12 +5745,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_AERO",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Aero",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6213,12 +5755,6 @@
       "source_id": "Vbonus_025",
       "location_description": "Kingdom of Corona - The Forest: Hills Chief Puffs & Puffballs",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6237,12 +5773,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "KEY_ITEM17",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Counter Slash",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Heart Piece",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6257,12 +5787,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP5",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Superjump",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +5",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6274,12 +5798,6 @@
       "location_description": "Kingdom of Corona - The Kingdom: Wharf Nobodies",
       "vanilla_items": {
         "Sora_Ability1": "ETresAbilityKind::SLASH_UPPER",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Rising Spiral",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
@@ -6297,12 +5815,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::DEF_SLOT_UP1",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: Armor Slot +1",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6316,12 +5828,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP10",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: HP +10",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -6337,12 +5843,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "KEY_ITEM17",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Counter Impact",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Heart Piece",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6353,12 +5853,6 @@
       "source_id": "Vbonus_033",
       "location_description": "Monstropolis - Monsters Inc.: Laugh Floor Unversed",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6377,12 +5871,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_FIRE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Fire",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6393,12 +5881,6 @@
       "source_id": "Vbonus_035",
       "location_description": "Monstropolis - The Factory: Second Floor Heartless & Unversed",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6417,12 +5899,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Combo Master",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6436,12 +5912,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_WATER",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Water",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -6457,12 +5927,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::ITEM_SLOT_UP1",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: Item Slot +1",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6474,12 +5938,6 @@
       "location_description": "Monstropolis - The Power Plant: Tank Yard Unversed",
       "vanilla_items": {
         "Sora_Ability1": "ETresAbilityKind::CHARGE_THRUST",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Triple Rush",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
@@ -6497,12 +5955,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_CURE",
         "Sora_Bonus2": "ETresVictoryBonusKind::HP_UP10"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Cure",
-        "Sora_Bonus2": "Bonus: HP +10"
       }
     },
     {
@@ -6517,12 +5969,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "KEY_ITEM17",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Groundbreaker",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Heart Piece",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6533,12 +5979,6 @@
       "source_id": "Vbonus_042",
       "location_description": "The Labyrinth of Ice: Middle Tier Ninjas I",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6557,12 +5997,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_THUNDER",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Thunder",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6573,12 +6007,6 @@
       "source_id": "Vbonus_044",
       "location_description": "The Labyrinth of Ice: Middle Tier Ninjas III",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6597,12 +6025,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Risk Dodge",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6617,12 +6039,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_BLIZZARD",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Blizzard",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6634,12 +6050,6 @@
       "location_description": "Frozen Slider (Story) Frost Serpents",
       "vanilla_items": {
         "Sora_Ability1": "ETresAbilityKind::DOUBLEFLIGHT",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Doubleflight",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
@@ -6657,12 +6067,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::ACC_SLOT_UP1"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Air Slide",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "Bonus: Accessory Slot +1"
       }
     },
     {
@@ -6677,12 +6081,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::MP_UP5"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Superslide",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "Bonus: MP +5"
       }
     },
     {
@@ -6693,12 +6091,6 @@
       "source_id": "Vbonus_051",
       "location_description": "Defeat Metal Troll in San Fransokyo: The Bridge",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6717,12 +6109,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "KEY_ITEM17",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Focus Syphon",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Heart Piece",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6733,12 +6119,6 @@
       "source_id": "Vbonus_053",
       "location_description": "The City Heartless at Hiro's indicator in San Fransokyo - The City (Day)",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6757,12 +6137,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_FIRE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Fire",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6774,12 +6148,6 @@
       "location_description": "Rescue Big Hero 6 from Darkubes in San Fransokyo - The City (Night)",
       "vanilla_items": {
         "Sora_Ability1": "ETresAbilityKind::SUPERSLIDE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Superslide",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
@@ -6797,12 +6165,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::DEF_SLOT_UP1",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: Armor Slot +1",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6817,12 +6179,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_AERO",
         "Sora_Bonus2": "ETresVictoryBonusKind::HP_UP10"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Aero",
-        "Sora_Bonus2": "Bonus: HP +10"
       }
     },
     {
@@ -6837,12 +6193,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Counter Kick",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6853,12 +6203,6 @@
       "source_id": "Vbonus_059",
       "location_description": "1st Ship Battle in The Caribbean - Over the Edge",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6877,12 +6221,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Air Slide",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6896,12 +6234,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_THUNDER",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Thunder",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -6917,12 +6249,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::ITEM_SLOT_UP1",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: Item Slot +1",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6937,12 +6263,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Magic Flash",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6953,12 +6273,6 @@
       "source_id": "Vbonus_064",
       "location_description": "3rd Ship Battle in The Caribbean: The High Seas - Forsaken Isle",
       "vanilla_items": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
@@ -6977,12 +6291,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -6997,12 +6305,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::HP_UP10"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Payback Strike",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "Bonus: HP +10"
       }
     },
     {
@@ -7017,12 +6319,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_AERO",
         "Sora_Bonus2": "ETresVictoryBonusKind::MP_UP5"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Aero",
-        "Sora_Bonus2": "Bonus: MP +5"
       }
     },
     {
@@ -7037,12 +6333,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::ITEM_SLOT_UP1"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Final Blow",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "Bonus: Item Slot +1"
       }
     },
     {
@@ -7056,12 +6346,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_CURE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Cure",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -7077,12 +6361,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP5",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +5",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -7096,12 +6374,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP10",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: HP +10",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -7117,12 +6389,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP5",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +5",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -7136,12 +6402,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP10",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: HP +10",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -7157,12 +6417,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP10",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: HP +10",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -7174,12 +6428,6 @@
       "location_description": "10,000 Enemy Fight in The Keyblade Graveyard: The Badlands b",
       "vanilla_items": {
         "Sora_Ability1": "ETresAbilityKind::GLIDE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "Ability: Glide",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::NONE",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
@@ -7197,12 +6445,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP5",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: HP +5",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -7216,12 +6458,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::HP_UP5",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: HP +5",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -7237,12 +6473,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::ITEM_SLOT_UP1",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: Item Slot +1",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -7256,12 +6486,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP3",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +3",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -7277,12 +6501,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP3",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +3",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -7296,12 +6514,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP3",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +3",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -7317,12 +6529,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP3",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +3",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -7336,12 +6542,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP3",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +3",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -7357,12 +6557,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP3",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +3",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -7376,12 +6570,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP3",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +3",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -7397,12 +6585,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MP_UP3",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: MP +3",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
     {
@@ -7416,12 +6598,6 @@
         "Sora_Ability1": "ETresAbilityKind::NONE",
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::ITEM_SLOT_UP1",
-        "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Bonus: Item Slot +1",
         "Sora_Bonus2": "ETresVictoryBonusKind::NONE"
       }
     },
@@ -7437,12 +6613,6 @@
         "Sora_Ability2": "ETresAbilityKind::NONE",
         "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_BLIZZARD",
         "Sora_Bonus2": "ETresVictoryBonusKind::HP_UP10"
-      },
-      "vanilla_item_names": {
-        "Sora_Ability1": "ETresAbilityKind::NONE",
-        "Sora_Ability2": "ETresAbilityKind::NONE",
-        "Sora_Bonus1": "Magic: Blizzard",
-        "Sora_Bonus2": "Bonus: HP +10"
       }
     },
     {
@@ -7451,8 +6621,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "1",
-      "vanilla_item": "ITEM_APUP",
-      "vanilla_item_name": "AP Boost"
+      "vanilla_item": "ITEM_APUP"
     },
     {
       "name": "Lucky Emblems - Milestone 3",
@@ -7460,8 +6629,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "3",
-      "vanilla_item": "ITEM_MEGAPOTION",
-      "vanilla_item_name": "Mega-Potion"
+      "vanilla_item": "ITEM_MEGAPOTION"
     },
     {
       "name": "Lucky Emblems - Milestone 5",
@@ -7469,8 +6637,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "5",
-      "vanilla_item": "ACC_ITEM09",
-      "vanilla_item_name": "Expert's Ring"
+      "vanilla_item": "ACC_ITEM09"
     },
     {
       "name": "Lucky Emblems - Milestone 10",
@@ -7478,8 +6645,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "10",
-      "vanilla_item": "PRT_ITEM40",
-      "vanilla_item_name": "Thundara Trinket"
+      "vanilla_item": "PRT_ITEM40"
     },
     {
       "name": "Lucky Emblems - Milestone 15",
@@ -7487,8 +6653,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "15",
-      "vanilla_item": "ACC_ITEM36",
-      "vanilla_item_name": "Moon Amulet"
+      "vanilla_item": "ACC_ITEM36"
     },
     {
       "name": "Lucky Emblems - Milestone 20",
@@ -7496,8 +6661,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "20",
-      "vanilla_item": "ITEM_MAGICUP",
-      "vanilla_item_name": "Magic Boost"
+      "vanilla_item": "ITEM_MAGICUP"
     },
     {
       "name": "Lucky Emblems - Milestone 25",
@@ -7505,8 +6669,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "25",
-      "vanilla_item": "ACC_ITEM37",
-      "vanilla_item_name": "Star Charm"
+      "vanilla_item": "ACC_ITEM37"
     },
     {
       "name": "Lucky Emblems - Milestone 30",
@@ -7514,8 +6677,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "30",
-      "vanilla_item": "PRT_ITEM37",
-      "vanilla_item_name": "Ribbon"
+      "vanilla_item": "PRT_ITEM37"
     },
     {
       "name": "Lucky Emblems - Milestone 35",
@@ -7523,8 +6685,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "35",
-      "vanilla_item": "PRT_ITEM08",
-      "vanilla_item_name": "Buster Band+"
+      "vanilla_item": "PRT_ITEM08"
     },
     {
       "name": "Lucky Emblems - Milestone 40",
@@ -7532,8 +6693,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "40",
-      "vanilla_item": "ITEM_POWERUP",
-      "vanilla_item_name": "Strength Boost"
+      "vanilla_item": "ITEM_POWERUP"
     },
     {
       "name": "Lucky Emblems - Milestone 45",
@@ -7541,8 +6701,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "45",
-      "vanilla_item": "ACC_ITEM24",
-      "vanilla_item_name": "Master's Necklace"
+      "vanilla_item": "ACC_ITEM24"
     },
     {
       "name": "Lucky Emblems - Milestone 50",
@@ -7550,8 +6709,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "50",
-      "vanilla_item": "ACC_ITEM21",
-      "vanilla_item_name": "Wisdom Ring"
+      "vanilla_item": "ACC_ITEM21"
     },
     {
       "name": "Lucky Emblems - Milestone 55",
@@ -7559,8 +6717,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "55",
-      "vanilla_item": "ITEM_GUARDUP",
-      "vanilla_item_name": "Defense Boost"
+      "vanilla_item": "ITEM_GUARDUP"
     },
     {
       "name": "Lucky Emblems - Milestone 60",
@@ -7568,8 +6725,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "60",
-      "vanilla_item": "ACC_ITEM16",
-      "vanilla_item_name": "Orichalcum Ring"
+      "vanilla_item": "ACC_ITEM16"
     },
     {
       "name": "Lucky Emblems - Milestone 65",
@@ -7577,8 +6733,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "65",
-      "vanilla_item": "PRT_ITEM10",
-      "vanilla_item_name": "Cosmic Belt+"
+      "vanilla_item": "PRT_ITEM10"
     },
     {
       "name": "Lucky Emblems - Milestone 70",
@@ -7586,8 +6741,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "70",
-      "vanilla_item": "PRT_ITEM44",
-      "vanilla_item_name": "Royal Ribbon"
+      "vanilla_item": "PRT_ITEM44"
     },
     {
       "name": "Lucky Emblems - Milestone 80",
@@ -7595,8 +6749,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "80",
-      "vanilla_item": "MAT_ITEM57",
-      "vanilla_item_name": "Orichalcum+"
+      "vanilla_item": "MAT_ITEM57"
     },
     {
       "name": "Lucky Emblems - Milestone 90",
@@ -7604,8 +6757,7 @@
       "world": "Lucky Emblems",
       "source_table": "LuckyMark",
       "source_id": "90",
-      "vanilla_item": "ACC_ITEM31",
-      "vanilla_item_name": "Mickey Clasp"
+      "vanilla_item": "ACC_ITEM31"
     },
     {
       "name": "Level Ups - Sora Level 2",
@@ -7614,11 +6766,6 @@
       "source_table": "LevelUp",
       "source_id": "2",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7634,11 +6781,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7648,11 +6790,6 @@
       "source_table": "LevelUp",
       "source_id": "4",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7668,11 +6805,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7682,11 +6814,6 @@
       "source_table": "LevelUp",
       "source_id": "6",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7702,11 +6829,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7716,11 +6838,6 @@
       "source_table": "LevelUp",
       "source_id": "8",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7736,11 +6853,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7750,11 +6862,6 @@
       "source_table": "LevelUp",
       "source_id": "10",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7770,11 +6877,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7784,11 +6886,6 @@
       "source_table": "LevelUp",
       "source_id": "12",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7804,11 +6901,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7818,11 +6910,6 @@
       "source_table": "LevelUp",
       "source_id": "14",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7838,11 +6925,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7852,11 +6934,6 @@
       "source_table": "LevelUp",
       "source_id": "16",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7872,11 +6949,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7886,11 +6958,6 @@
       "source_table": "LevelUp",
       "source_id": "18",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7906,11 +6973,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7920,11 +6982,6 @@
       "source_table": "LevelUp",
       "source_id": "20",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7940,11 +6997,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7954,11 +7006,6 @@
       "source_table": "LevelUp",
       "source_id": "22",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -7974,11 +7021,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -7988,11 +7030,6 @@
       "source_table": "LevelUp",
       "source_id": "24",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8008,11 +7045,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8022,11 +7054,6 @@
       "source_table": "LevelUp",
       "source_id": "26",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8042,11 +7069,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8056,11 +7078,6 @@
       "source_table": "LevelUp",
       "source_id": "28",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8076,11 +7093,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8090,11 +7102,6 @@
       "source_table": "LevelUp",
       "source_id": "30",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8110,11 +7117,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8124,11 +7126,6 @@
       "source_table": "LevelUp",
       "source_id": "32",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8144,11 +7141,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8158,11 +7150,6 @@
       "source_table": "LevelUp",
       "source_id": "34",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8178,11 +7165,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8192,11 +7174,6 @@
       "source_table": "LevelUp",
       "source_id": "36",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8212,11 +7189,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8226,11 +7198,6 @@
       "source_table": "LevelUp",
       "source_id": "38",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8246,11 +7213,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8260,11 +7222,6 @@
       "source_table": "LevelUp",
       "source_id": "40",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8280,11 +7237,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8294,11 +7246,6 @@
       "source_table": "LevelUp",
       "source_id": "42",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8314,11 +7261,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8328,11 +7270,6 @@
       "source_table": "LevelUp",
       "source_id": "44",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8348,11 +7285,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8362,11 +7294,6 @@
       "source_table": "LevelUp",
       "source_id": "46",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8382,11 +7309,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8396,11 +7318,6 @@
       "source_table": "LevelUp",
       "source_id": "48",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
@@ -8416,11 +7333,6 @@
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
       }
     },
     {
@@ -8430,11 +7342,6 @@
       "source_table": "LevelUp",
       "source_id": "50",
       "vanilla_items": {
-        "TypeA": "ETresAbilityKind::NONE",
-        "TypeB": "ETresAbilityKind::NONE",
-        "TypeC": "ETresAbilityKind::NONE"
-      },
-      "vanilla_item_names": {
         "TypeA": "ETresAbilityKind::NONE",
         "TypeB": "ETresAbilityKind::NONE",
         "TypeC": "ETresAbilityKind::NONE"

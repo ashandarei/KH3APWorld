@@ -131,6 +131,14 @@ sys.argv = ["synthetic", "--invalid-on-import"]
 with patch.object(argparse.ArgumentParser, "parse_args", side_effect=AssertionError("parsed argv")):
     import worlds.kh3.ExternalBridge
     import worlds.kh3.external_bridge_cli
+    from worlds.kh3.client_support.bridge_runtime import run_integrated_bridge_worker
+    from worlds.kh3.client_support.debug_bundle import export_kh3_debug_bundle
+assert "worlds.kh3.MemoryProbe" not in sys.modules
+assert "worlds.kh3.RuntimeReader" not in sys.modules
+with patch.dict(sys.modules, {"worlds.kh3.RuntimeReader": None}):
+    parser = worlds.kh3.external_bridge_cli.build_parser()
+    assert "runtime-savepoint" not in parser.format_help()
+    assert parser.parse_args(["synthetic", "--backend", "save-files"]).backend == "save-files"
 """
         env = dict(os.environ)
         env["KH3_SAVE_DIR"] = str(Path(tempfile.gettempdir()) / "kh3-cli-synthetic-saves")
