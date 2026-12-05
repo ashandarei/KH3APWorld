@@ -24,7 +24,7 @@ class TestCharacterUnlocks(KH3TestBase):
             location = self.multiworld.get_location(name, self.player)
             self.assertTrue(location.locked)
             self.assertEqual((location.item.name, location.item.player), (item, self.player))
-            self.assertEqual(location.item.classification, ItemClassification.progression)
+            self.assertEqual(location.item.classification, ItemClassification.useful)
             self.assertTrue(location.item_rule(location.item))
             self.assertFalse(any(reward.name == item for reward in self.multiworld.itempool))
             row = next(row for row in self.world.active_locations if row["name"] == name)
@@ -80,7 +80,7 @@ class TestCharacterUnlocks(KH3TestBase):
         reward = self.multiworld.get_location("Data Battles - Unlock Riku", self.player)
         self.assertTrue(reward.locked)
         self.assertEqual((reward.item.name, reward.item.player), ("Playable Character: Riku", self.player))
-        self.assertEqual(reward.item.classification, ItemClassification.progression)
+        self.assertEqual(reward.item.classification, ItemClassification.useful)
         self.assertFalse(any(item.name == reward.item.name for item in self.multiworld.itempool))
         row = next(row for row in self.world.build_runtime_slot_data()["bridge"]["locations"]
                    if row["ap_location_name"] == reward.name)
@@ -122,6 +122,7 @@ class TestCharacterUnlocksWithKH02(TestCharacterUnlocks):
         reward = self.multiworld.get_location("0.2 - Unlock Aqua", self.player)
         self.assertTrue(reward.locked)
         self.assertEqual(reward.item.name, "Playable Character: Aqua")
+        self.assertEqual(reward.item.classification, ItemClassification.useful)
         row = next(row for row in self.world.active_locations if row["name"] == reward.name)
         self.assertEqual(row["source_table"], "KH02")
         self.assertEqual(row["kh02_flag"], "BattleBonus_DW_dw_10_DevilWave")
@@ -144,48 +145,37 @@ class TestCharacterUnlocksWithJunkWorlds(KH3TestBase):
 class TestAllyMovement(KH3TestBase):
     options = {"default_base_abilities": False, "wall_run_mode": "shared"}
 
-    def test_ally_unlock_opens_a_chest_requiring_both_movement_abilities(self):
+    def test_character_unlocks_do_not_supply_movement_for_chests(self):
         chest = self.get_location_by_source("TreasureHE", "HE_SBOX_011")
-        for name in CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME:
-            with self.subTest(character=name):
-                state = CollectionState(self.multiworld)
-                for item in ("Hero's Origin", "Ability: Superjump", "Ability: Wall Kick"):
-                    state.collect(self.world.create_item(item), True)
-                self.assertFalse(chest.can_reach(state))
-                ally = self.world.create_item(name)
-                state.collect(ally, True)
-                self.assertTrue(chest.can_reach(state))
-                state.remove(ally)
-                self.assertFalse(chest.can_reach(state))
-
-    def test_each_ally_supplies_both_movement_abilities_and_removal_revokes_them(self):
-        movement = ((frozenset({"Ability: Doubleflight"}), frozenset({"Ability: Air Slide"})),)
-        rule = requirement_rule(movement)
-        restored = self.world.rule_from_dict(rule.to_dict())
-        for name in CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME:
-            with self.subTest(character=name):
-                state = CollectionState(self.multiworld)
-                item = self.world.create_item(name)
-                for candidate in (rule.resolve(self.world), restored.resolve(self.world)):
-                    self.assertFalse(candidate(state))
-                    state.collect(item, True)
-                    self.assertTrue(candidate(state))
-                    state.remove(item)
-                    self.assertFalse(candidate(state))
-
-    def test_counted_requirements_count_capabilities_without_double_counting_allies(self):
-        abilities = frozenset({"Ability: Doubleflight", "Ability: Air Slide", "Ability: Glide"})
-        two = requirement_rule(((CountedRequirement(abilities, 2),),)).resolve(self.world)
-        three = requirement_rule(((CountedRequirement(abilities, 3),),)).resolve(self.world)
         state = CollectionState(self.multiworld)
-        for name in CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME:
+        for name in ("Hero's Origin", "Ability: Superjump", "Ability: Wall Kick"):
             state.collect(self.world.create_item(name), True)
-            self.assertTrue(two(state))
-            self.assertFalse(three(state))
-        state.collect(self.world.create_item("Ability: Air Slide"), True)
-        self.assertFalse(three(state))
-        state.collect(self.world.create_item("Ability: Glide"), True)
-        self.assertTrue(three(state))
+        # Exercise the access rule even when AP skips useful items during collection.
+        for name in CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME:
+            state.add_item(name, self.player)
+        self.assertFalse(chest.can_reach(state))
+        slide = self.world.create_item("Ability: Air Slide")
+        state.collect(slide, True)
+        self.assertFalse(chest.can_reach(state))
+        state.collect(self.world.create_item("Ability: Doubleflight"), True)
+        self.assertTrue(chest.can_reach(state))
+        state.remove(slide)
+        self.assertFalse(chest.can_reach(state))
+
+    def test_counted_movement_uses_distinct_owned_abilities_after_rule_round_trip(self):
+        names = frozenset({"Ability: Doubleflight", "Ability: Air Slide", "Ability: High Jump"})
+        rule = requirement_rule(((CountedRequirement(names, 2),),))
+        for candidate in (rule, self.world.rule_from_dict(rule.to_dict())):
+            check = candidate.resolve(self.world)
+            state = CollectionState(self.multiworld)
+            for name in CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME:
+                state.add_item(name, self.player)
+            self.assertFalse(check(state))
+            for _ in range(2):
+                state.collect(self.world.create_item("Ability: Doubleflight"), True)
+            self.assertFalse(check(state))
+            state.collect(self.world.create_item("Ability: High Jump"), True)
+            self.assertTrue(check(state))
 
 
 class TestAllyCharactersDisabled(TestAllyMovement):

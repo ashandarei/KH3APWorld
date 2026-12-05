@@ -1142,6 +1142,8 @@ class KH3World(World):
             raise ValueError("Vanilla Orichalcum+ cannot be randomized; use Ultima Weapon Shard instead.")
         code = self.item_name_to_id.get(name)
         classification = classify_item(name)
+        if name == "Playable Character: Roxas" and self.options.chestsanity and self.options.roxas_chestsanity:
+            classification = ItemClassification.progression
         if (name == ENDYMION and self.options.include_space.value
                 and self.options.include_space_superbosses.value):
             # Schwarzgeist still needs its 200-speed ship, independently of zone access.
