@@ -37,7 +37,7 @@ class KH3Item(Item):
 
 def classify_item(name: str) -> ItemClassification:
     if name in CHARACTER_UNLOCK_ITEM_NAMES:
-        return ItemClassification.progression
+        return ItemClassification.useful
     if name == "Gate Opener":
         return ItemClassification.useful
     if name in SPACE_PARTS or name in SPACE_COSMETICS:

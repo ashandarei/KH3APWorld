@@ -24,7 +24,7 @@ class TestCharacterUnlocks(KH3TestBase):
             location = self.multiworld.get_location(name, self.player)
             self.assertTrue(location.locked)
             self.assertEqual((location.item.name, location.item.player), (item, self.player))
-            self.assertEqual(location.item.classification, ItemClassification.progression)
+            self.assertEqual(location.item.classification, ItemClassification.useful)
             self.assertTrue(location.item_rule(location.item))
             self.assertFalse(any(reward.name == item for reward in self.multiworld.itempool))
             row = next(row for row in self.world.active_locations if row["name"] == name)
@@ -80,7 +80,7 @@ class TestCharacterUnlocks(KH3TestBase):
         reward = self.multiworld.get_location("Data Battles - Unlock Riku", self.player)
         self.assertTrue(reward.locked)
         self.assertEqual((reward.item.name, reward.item.player), ("Playable Character: Riku", self.player))
-        self.assertEqual(reward.item.classification, ItemClassification.progression)
+        self.assertEqual(reward.item.classification, ItemClassification.useful)
         self.assertFalse(any(item.name == reward.item.name for item in self.multiworld.itempool))
         row = next(row for row in self.world.build_runtime_slot_data()["bridge"]["locations"]
                    if row["ap_location_name"] == reward.name)
@@ -122,6 +122,7 @@ class TestCharacterUnlocksWithKH02(TestCharacterUnlocks):
         reward = self.multiworld.get_location("0.2 - Unlock Aqua", self.player)
         self.assertTrue(reward.locked)
         self.assertEqual(reward.item.name, "Playable Character: Aqua")
+        self.assertEqual(reward.item.classification, ItemClassification.useful)
         row = next(row for row in self.world.active_locations if row["name"] == reward.name)
         self.assertEqual(row["source_table"], "KH02")
         self.assertEqual(row["kh02_flag"], "BattleBonus_DW_dw_10_DevilWave")
@@ -147,9 +148,11 @@ class TestAllyMovement(KH3TestBase):
     def test_character_unlocks_do_not_supply_movement_for_chests(self):
         chest = self.get_location_by_source("TreasureHE", "HE_SBOX_011")
         state = CollectionState(self.multiworld)
-        for name in ("Hero's Origin", "Ability: Superjump", "Ability: Wall Kick",
-                     *CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME):
+        for name in ("Hero's Origin", "Ability: Superjump", "Ability: Wall Kick"):
             state.collect(self.world.create_item(name), True)
+        # Exercise the access rule even when AP skips useful items during collection.
+        for name in CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME:
+            state.add_item(name, self.player)
         self.assertFalse(chest.can_reach(state))
         slide = self.world.create_item("Ability: Air Slide")
         state.collect(slide, True)
@@ -166,7 +169,7 @@ class TestAllyMovement(KH3TestBase):
             check = candidate.resolve(self.world)
             state = CollectionState(self.multiworld)
             for name in CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME:
-                state.collect(self.world.create_item(name), True)
+                state.add_item(name, self.player)
             self.assertFalse(check(state))
             for _ in range(2):
                 state.collect(self.world.create_item("Ability: Doubleflight"), True)
