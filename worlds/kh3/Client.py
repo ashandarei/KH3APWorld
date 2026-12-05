@@ -184,7 +184,14 @@ from .client_support.context.runtime import ClientRuntimeMixin
 RUNTIME_DISPLAY_SAVE_SLOT_FILE = "runtime_display_save_slot.json"
 _RESERVED_HINT_NAMES = {name.casefold() for name in KH3World.all_item_and_group_names}
 _CHAT_ITEM_ALIASES = {
-    "!getitem": {alias.casefold(): item for alias, item in CHARACTER_UNLOCK_ITEM_ALIASES.items()},
+    "!getitem": {
+        **{alias.casefold(): item for alias, item in CHARACTER_UNLOCK_ITEM_ALIASES.items()},
+        **{
+            item.partition(": ")[2].casefold(): item
+            for item in KH3World.item_name_to_id
+            if item.startswith(("Ability: ", "Unlock: "))
+        },
+    },
     "!hint": {
         alias.casefold(): item for alias, item in KH3World.item_name_aliases.items()
         if alias.casefold() not in _RESERVED_HINT_NAMES and item in KH3World.item_name_to_id

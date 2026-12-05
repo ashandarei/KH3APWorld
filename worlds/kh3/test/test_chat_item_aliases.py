@@ -9,6 +9,20 @@ from ..Client import KH3Context
 
 
 class TestChatItemAliases(IsolatedAsyncioTestCase):
+    async def test_getitem_accepts_bare_ability_and_unlock_names(self):
+        ctx = KH3Context.__new__(KH3Context)
+        ctx.send_msgs = AsyncMock()
+        processor = ctx.command_processor(ctx)
+        for command, expected in (
+            ("!getitem doubleflight", "!getitem Ability: Doubleflight"),
+            ("!GETITEM  wAlL rUn", "!getitem Unlock: Wall Run"),
+            ("!getitem magic", "!getitem Unlock: Magic"),
+        ):
+            with self.subTest(command=command), patch("CommonClient.async_start") as start:
+                processor(command)
+                await start.call_args.args[0]
+                ctx.send_msgs.assert_awaited_with([{"cmd": "Say", "text": expected}])
+
     async def test_character_aliases_send_canonical_commands_to_stock_hosts(self):
         ctx = KH3Context.__new__(KH3Context)
         ctx.send_msgs = AsyncMock()
@@ -46,7 +60,9 @@ class TestChatItemAliasBoundaries(TestCase):
         for text in (
             "", "pc: aqua", "!getitem", "!getitem pc: unknown",
             "!getitem pc: aqua extra", "!getitem Playable Character: Aqua",
-            "!getitem Magic: Fire", "hello pc: aqua", "!hint", "!hint Magic",
+            "!getitem Ability: Doubleflight", "!getitem Unlock: Wall Run",
+            "!getitem doubleflight extra", "!getitem Fire", "!getitem Magic: Fire",
+            "hello pc: aqua", "!hint", "!hint Magic",
             "!hint Everything", "!hint Magic: Fire", "!hint unknown",
             f"!hint {KH3World.item_name_to_id['Magic: Fire']}", "!hint_location Fire",
         ):
