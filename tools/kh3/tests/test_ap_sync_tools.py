@@ -316,7 +316,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
         with (
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),
@@ -401,7 +401,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
         with (
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),
@@ -467,7 +467,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
         with (
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),
@@ -539,7 +539,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
         with (
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),
@@ -599,7 +599,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
         with (
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),
@@ -674,7 +674,7 @@ class TestKh3ExactExporterHelpers(unittest.TestCase):
             }),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_default_kh3", return_value=default_options),
             patch("worlds.kh3.export_ap_kh3_randomized_options.load_json", return_value=extracted_data),
-            patch("worlds.kh3.export_ap_kh3_randomized_options.load_multidata", return_value=wire_multidata(multidata)),
+            patch("worlds.kh3.export_ap_kh3_randomized_options.__main__.load_multidata", return_value=wire_multidata(multidata)),
         ):
             result = export_randomized_options(SimpleNamespace(
                 ap_zip=Path("AP_test.zip"),

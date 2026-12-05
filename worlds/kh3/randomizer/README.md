@@ -26,7 +26,7 @@ UE4SS DLL. Newly generated seeds are the supported target.
 
 `wwwroot/DefaultKH3.ArchipelagoOverrides.json` carries AP-specific catalog fixes
 without editing the upstream `wwwroot/DefaultKH3.json` directly. Both
-`../extract_data.py` and `../export_ap_kh3_randomized_options.py` recursively
+`../extract_data.py` and `../export_ap_kh3_randomized_options/__init__.py` recursively
 merge it into the base catalog before extracting locations or exporting rewards.
 Nested fields replace matching values; missing categories, rows and fields are
 added. This is generator input, not a runtime configuration file.

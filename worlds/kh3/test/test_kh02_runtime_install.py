@@ -222,17 +222,25 @@ def test_packaged_payload_downloads_companion_and_reuses_verified_loader(tmp_pat
     from ..kh02 import runtime_release
     from .. import RuntimeDownload
     from ..installer_support import resources
+
+    def active_lines(data):
+        return [line for line in data.splitlines() if line.strip() and not line.lstrip().startswith(b";")]
+
     root = tmp_path / "game"
     for name in RuntimeDownload.DLL_NAMES:
         put(root, name, b"test-release-" + name.encode())
+    layouts = ("MemberVariableLayout.ini", "VTableLayout.ini")
+    expected_layouts = {name: runtime._runtime_resource("runtime", "KH02", name).read_bytes() for name in layouts}
     archive = tmp_path / "test.apworld"
     with zipfile.ZipFile(archive, "w") as bundle:
         from ..kh02.runtime_release import CONFIG_NAME
         config = json.loads(runtime._runtime_resource("runtime", "KH02", CONFIG_NAME).read_bytes())
         config.update(source="release", size=len(b"downloaded probe"), sha256=runtime.digest(b"downloaded probe"))
         bundle.writestr("kh3/runtime/KH02/" + CONFIG_NAME, json.dumps(config))
-        for name in runtime.SETUP:
-            bundle.writestr("kh3/runtime/KH02/" + name, b"ModsFolderPath =\n")
+        bundle.writestr("kh3/runtime/KH02/UE4SS-settings.ini", b"ModsFolderPath =\n")
+        for name in layouts:
+            shared = runtime._runtime_resource("runtime", "Win64", "KINGDOM HEARTS III", name)
+            bundle.writestr("kh3/runtime/Win64/KINGDOM HEARTS III/" + name, shared.read_bytes())
         bundle.writestr("kh3/runtime/Win64/" + RuntimeDownload.RELEASE_CONFIG_NAME,
                        (verified_release / RuntimeDownload.RELEASE_CONFIG_NAME).read_bytes())
     monkeypatch.setattr(resources, "_apworld_archive_context", lambda: (archive, "kh3"))
@@ -246,6 +254,8 @@ def test_packaged_payload_downloads_companion_and_reuses_verified_loader(tmp_pat
     assert download.call_args.args[0].full_url == "https://github.com/ashandarei/02-GoA/releases/download/2.0.0/main.dll"
     assert runtime.RETIRED_CATALOG not in files
     assert files["UE4SS-settings.ini"] == b"ModsFolderPath =\n"
+    for name in layouts:
+        assert active_lines(files[name]) == active_lines(expected_layouts[name])
     assert "UE4SS.dll" not in files and "dwmapi.dll" not in files
     assert [call.args[0] for call in RuntimeDownload._read_url.call_args_list] == [
         RuntimeDownload.release_url(json.loads((verified_release / RuntimeDownload.RELEASE_CONFIG_NAME).read_bytes())),

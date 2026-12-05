@@ -19,6 +19,9 @@
 /runtime/Win64/dwmapi.dll
 # Install Mod downloads the companion from the pinned 02-GoA release.
 /runtime/KH02/main.dll*
+# The 0.2 installer derives these layouts from the shared KH3 profile.
+/runtime/KH02/MemberVariableLayout.ini
+/runtime/KH02/VTableLayout.ini
 # Patch Game downloads the authored host map from the pinned GoA release.
 /runtime/KH02/KH02_CastleTownHost_P.pak*
 # Microsoft XInput must not be bundled as a loose DLL.
@@ -87,6 +90,12 @@ __pycache__
 
 # Tests run from the source tree and are not needed by the installed APWorld.
 /test
+
+# Manual diagnostics run from the source checkout.
+/BridgeStub.py
+/MemoryProbe.py
+/RuntimeReader.py
+/export_ap_kh3_randomized_options/__main__.py
 
 # Pak operations now run in the client Python runtime. Keep native tools repo-only.
 /tools/repak

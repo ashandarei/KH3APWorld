@@ -1,2088 +1,2744 @@
 [
   {
     "id": "BX_02_PF_001",
-    "name": "Ingredients+ - San Fransokyo - Pickup 001",
     "world": "San Fransokyo",
-    "display_name": "Rice / Sea Bass",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 001 (Possible drops: Rice, Sea Bass)"
+    "pickup": "Pickup 001",
+    "area": "The City",
+    "drops": [
+      "Rice",
+      "Sea Bass"
+    ]
   },
   {
     "id": "BX_02_PF_002",
-    "name": "Ingredients+ - San Fransokyo - Pickup 002",
     "world": "San Fransokyo",
-    "display_name": "Eggplant / Onion",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 002 (Possible drops: Eggplant, Onion)"
+    "pickup": "Pickup 002",
+    "area": "The City",
+    "drops": [
+      "Eggplant",
+      "Onion"
+    ]
   },
   {
     "id": "BX_02_PF_003",
-    "name": "Ingredients+ - San Fransokyo - Pickup 003",
     "world": "San Fransokyo",
-    "display_name": "Eggplant / Garlic",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 003 (Possible drops: Eggplant, Garlic)"
+    "pickup": "Pickup 003",
+    "area": "The City",
+    "drops": [
+      "Eggplant",
+      "Garlic"
+    ]
   },
   {
     "id": "BX_02_PF_004",
-    "name": "Ingredients+ - San Fransokyo - Pickup 004",
     "world": "San Fransokyo",
-    "display_name": "Cheese / Quail",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 004 (Possible drops: Cheese, Quail)"
+    "pickup": "Pickup 004",
+    "area": "The City",
+    "drops": [
+      "Cheese",
+      "Quail"
+    ]
   },
   {
     "id": "BX_02_PF_005",
-    "name": "Ingredients+ - San Fransokyo - Pickup 005",
     "world": "San Fransokyo",
-    "display_name": "Butter / Olive Oil",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 005 (Possible drops: Butter, Olive Oil)"
+    "pickup": "Pickup 005",
+    "area": "The City",
+    "drops": [
+      "Butter",
+      "Olive Oil"
+    ]
   },
   {
     "id": "BX_02_PF_006",
-    "name": "Ingredients+ - San Fransokyo - Pickup 006",
     "world": "San Fransokyo",
-    "display_name": "Olive Oil / Rice",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 006 (Possible drops: Olive Oil, Rice)"
+    "pickup": "Pickup 006",
+    "area": "The City",
+    "drops": [
+      "Olive Oil",
+      "Rice"
+    ]
   },
   {
     "id": "BX_02_PF_007",
-    "name": "Ingredients+ - San Fransokyo - Pickup 007",
     "world": "San Fransokyo",
-    "display_name": "Garlic / Zucchini",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 007 (Possible drops: Garlic, Zucchini)"
+    "pickup": "Pickup 007",
+    "area": "The City",
+    "drops": [
+      "Garlic",
+      "Zucchini"
+    ]
   },
   {
     "id": "BX_02_PF_008",
-    "name": "Ingredients+ - San Fransokyo - Pickup 008",
     "world": "San Fransokyo",
-    "display_name": "Tomato / Zucchini",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 008 (Possible drops: Tomato, Zucchini)"
+    "pickup": "Pickup 008",
+    "area": "The City",
+    "drops": [
+      "Tomato",
+      "Zucchini"
+    ]
   },
   {
     "id": "BX_02_PF_009",
-    "name": "Ingredients+ - San Fransokyo - Pickup 009",
     "world": "San Fransokyo",
-    "display_name": "Quail / Rice",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 009 (Possible drops: Quail, Rice)"
+    "pickup": "Pickup 009",
+    "area": "The City",
+    "drops": [
+      "Quail",
+      "Rice"
+    ]
   },
   {
     "id": "BX_02_PF_010",
-    "name": "Ingredients+ - San Fransokyo - Pickup 010",
     "world": "San Fransokyo",
-    "display_name": "Cheese / Quail",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 010 (Possible drops: Cheese, Quail)"
+    "pickup": "Pickup 010",
+    "area": "The City",
+    "drops": [
+      "Cheese",
+      "Quail"
+    ]
   },
   {
     "id": "BX_02_PF_011",
-    "name": "Ingredients+ - San Fransokyo - Pickup 011",
     "world": "San Fransokyo",
-    "display_name": "Butter / Olive Oil",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 011 (Possible drops: Butter, Olive Oil)"
+    "pickup": "Pickup 011",
+    "area": "The City",
+    "drops": [
+      "Butter",
+      "Olive Oil"
+    ]
   },
   {
     "id": "BX_02_PF_012",
-    "name": "Ingredients+ - San Fransokyo - Pickup 012",
     "world": "San Fransokyo",
-    "display_name": "Olive Oil / Rice",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 012 (Possible drops: Olive Oil, Rice)"
+    "pickup": "Pickup 012",
+    "area": "The City",
+    "drops": [
+      "Olive Oil",
+      "Rice"
+    ]
   },
   {
     "id": "BX_02_PF_013",
-    "name": "Ingredients+ - San Fransokyo - Pickup 013",
     "world": "San Fransokyo",
-    "display_name": "Eggplant / Tomato",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 013 (Possible drops: Eggplant, Tomato)"
+    "pickup": "Pickup 013",
+    "area": "The City",
+    "drops": [
+      "Eggplant",
+      "Tomato"
+    ]
   },
   {
     "id": "BX_02_PF_014",
-    "name": "Ingredients+ - San Fransokyo - Pickup 014",
     "world": "San Fransokyo",
-    "display_name": "Eggplant / Garlic",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 014 (Possible drops: Eggplant, Garlic)"
+    "pickup": "Pickup 014",
+    "area": "The City",
+    "drops": [
+      "Eggplant",
+      "Garlic"
+    ]
   },
   {
     "id": "BX_02_PF_015",
-    "name": "Ingredients+ - San Fransokyo - Pickup 015",
     "world": "San Fransokyo",
-    "display_name": "Garlic / Zucchini",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 015 (Possible drops: Garlic, Zucchini)"
+    "pickup": "Pickup 015",
+    "area": "The City",
+    "drops": [
+      "Garlic",
+      "Zucchini"
+    ]
   },
   {
     "id": "BX_02_PF_016",
-    "name": "Ingredients+ - San Fransokyo - Pickup 016",
     "world": "San Fransokyo",
-    "display_name": "Tomato / Zucchini",
-    "description": "Ingredients+ - San Fransokyo - The City - Pickup 016 (Possible drops: Tomato, Zucchini)"
+    "pickup": "Pickup 016",
+    "area": "The City",
+    "drops": [
+      "Tomato",
+      "Zucchini"
+    ]
   },
   {
     "id": "CA_01_PF_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 001",
     "world": "The Caribbean",
-    "display_name": "Veal",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 001 (Possible drops: Veal)"
+    "pickup": "Pickup 001",
+    "area": "Port Royal",
+    "drops": [
+      "Veal"
+    ]
   },
   {
     "id": "CA_01_PF_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 002",
     "world": "The Caribbean",
-    "display_name": "Apricot / Gooseberry",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 002 (Possible drops: Apricot, Gooseberry)"
+    "pickup": "Pickup 002",
+    "area": "Port Royal",
+    "drops": [
+      "Apricot",
+      "Gooseberry"
+    ]
   },
   {
     "id": "CA_01_PF_003",
-    "name": "Ingredients+ - The Caribbean - Pickup 003",
     "world": "The Caribbean",
-    "display_name": "Beef",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 003 (Possible drops: Beef)"
+    "pickup": "Pickup 003",
+    "area": "Port Royal",
+    "drops": [
+      "Beef"
+    ]
   },
   {
     "id": "CA_01_PF_004",
-    "name": "Ingredients+ - The Caribbean - Pickup 004",
     "world": "The Caribbean",
-    "display_name": "Quail",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 004 (Possible drops: Quail)"
+    "pickup": "Pickup 004",
+    "area": "Port Royal",
+    "drops": [
+      "Quail"
+    ]
   },
   {
     "id": "CA_01_PF_005",
-    "name": "Ingredients+ - The Caribbean - Pickup 005",
     "world": "The Caribbean",
-    "display_name": "Carrot / Tomato",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 005 (Possible drops: Carrot, Tomato)"
+    "pickup": "Pickup 005",
+    "area": "Port Royal",
+    "drops": [
+      "Carrot",
+      "Tomato"
+    ]
   },
   {
     "id": "CA_01_PF_006",
-    "name": "Ingredients+ - The Caribbean - Pickup 006",
     "world": "The Caribbean",
-    "display_name": "Celery / Onion",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 006 (Possible drops: Celery, Onion)"
+    "pickup": "Pickup 006",
+    "area": "Port Royal",
+    "drops": [
+      "Celery",
+      "Onion"
+    ]
   },
   {
     "id": "CA_01_PF_007",
-    "name": "Ingredients+ - The Caribbean - Pickup 007",
     "world": "The Caribbean",
-    "display_name": "Celery / Pumpkin",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 007 (Possible drops: Celery, Pumpkin)"
+    "pickup": "Pickup 007",
+    "area": "Port Royal",
+    "drops": [
+      "Celery",
+      "Pumpkin"
+    ]
   },
   {
     "id": "CA_01_PF_008",
-    "name": "Ingredients+ - The Caribbean - Pickup 008",
     "world": "The Caribbean",
-    "display_name": "Gooseberry / Pear",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 008 (Possible drops: Gooseberry, Pear)"
+    "pickup": "Pickup 008",
+    "area": "Port Royal",
+    "drops": [
+      "Gooseberry",
+      "Pear"
+    ]
   },
   {
     "id": "CA_01_PF_009",
-    "name": "Ingredients+ - The Caribbean - Pickup 009",
     "world": "The Caribbean",
-    "display_name": "Onion / Pumpkin",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 009 (Possible drops: Onion, Pumpkin)"
+    "pickup": "Pickup 009",
+    "area": "Port Royal",
+    "drops": [
+      "Onion",
+      "Pumpkin"
+    ]
   },
   {
     "id": "CA_01_PF_010",
-    "name": "Ingredients+ - The Caribbean - Pickup 010",
     "world": "The Caribbean",
-    "display_name": "Carrot / Celery",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 010 (Possible drops: Carrot, Celery)"
+    "pickup": "Pickup 010",
+    "area": "Port Royal",
+    "drops": [
+      "Carrot",
+      "Celery"
+    ]
   },
   {
     "id": "CA_01_PF_011",
-    "name": "Ingredients+ - The Caribbean - Pickup 011",
     "world": "The Caribbean",
-    "display_name": "Celery / Pumpkin",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 011 (Possible drops: Celery, Pumpkin)"
+    "pickup": "Pickup 011",
+    "area": "Port Royal",
+    "drops": [
+      "Celery",
+      "Pumpkin"
+    ]
   },
   {
     "id": "CA_01_PF_012",
-    "name": "Ingredients+ - The Caribbean - Pickup 012",
     "world": "The Caribbean",
-    "display_name": "Onion / Tomato",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 012 (Possible drops: Onion, Tomato)"
+    "pickup": "Pickup 012",
+    "area": "Port Royal",
+    "drops": [
+      "Onion",
+      "Tomato"
+    ]
   },
   {
     "id": "CA_01_PF_013",
-    "name": "Ingredients+ - The Caribbean - Pickup 013",
     "world": "The Caribbean",
-    "display_name": "Filet Mignon",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 013 (Possible drops: Filet Mignon)"
+    "pickup": "Pickup 013",
+    "area": "Port Royal",
+    "drops": [
+      "Filet Mignon"
+    ]
   },
   {
     "id": "CA_01_PF_014",
-    "name": "Ingredients+ - The Caribbean - Pickup 014",
     "world": "The Caribbean",
-    "display_name": "Filet Mignon",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 014 (Possible drops: Filet Mignon)"
+    "pickup": "Pickup 014",
+    "area": "Port Royal",
+    "drops": [
+      "Filet Mignon"
+    ]
   },
   {
     "id": "CA_01_PF_015",
-    "name": "Ingredients+ - The Caribbean - Pickup 015",
     "world": "The Caribbean",
-    "display_name": "Quail",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 015 (Possible drops: Quail)"
+    "pickup": "Pickup 015",
+    "area": "Port Royal",
+    "drops": [
+      "Quail"
+    ]
   },
   {
     "id": "CA_01_PF_016",
-    "name": "Ingredients+ - The Caribbean - Pickup 016",
     "world": "The Caribbean",
-    "display_name": "Lemon / Orange",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 016 (Possible drops: Lemon, Orange)"
+    "pickup": "Pickup 016",
+    "area": "Port Royal",
+    "drops": [
+      "Lemon",
+      "Orange"
+    ]
   },
   {
     "id": "CA_01_PF_017",
-    "name": "Ingredients+ - The Caribbean - Pickup 017",
     "world": "The Caribbean",
-    "display_name": "Carrot / Celery",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 017 (Possible drops: Carrot, Celery)"
+    "pickup": "Pickup 017",
+    "area": "Port Royal",
+    "drops": [
+      "Carrot",
+      "Celery"
+    ]
   },
   {
     "id": "CA_01_PF_018",
-    "name": "Ingredients+ - The Caribbean - Pickup 018",
     "world": "The Caribbean",
-    "display_name": "Apricot / Orange",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 018 (Possible drops: Apricot, Orange)"
+    "pickup": "Pickup 018",
+    "area": "Port Royal",
+    "drops": [
+      "Apricot",
+      "Orange"
+    ]
   },
   {
     "id": "CA_01_PF_019",
-    "name": "Ingredients+ - The Caribbean - Pickup 019",
     "world": "The Caribbean",
-    "display_name": "Gooseberry / Lemon",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 019 (Possible drops: Gooseberry, Lemon)"
+    "pickup": "Pickup 019",
+    "area": "Port Royal",
+    "drops": [
+      "Gooseberry",
+      "Lemon"
+    ]
   },
   {
     "id": "CA_01_PF_020",
-    "name": "Ingredients+ - The Caribbean - Pickup 020",
     "world": "The Caribbean",
-    "display_name": "Lemon / Orange",
-    "description": "Ingredients+ - The Caribbean - Port Royal - Pickup 020 (Possible drops: Lemon, Orange)"
+    "pickup": "Pickup 020",
+    "area": "Port Royal",
+    "drops": [
+      "Lemon",
+      "Orange"
+    ]
   },
   {
     "id": "CA_02a_F_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 021",
     "world": "The Caribbean",
-    "display_name": "Parsley",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 021 (Possible drops: Parsley)"
+    "pickup": "Pickup 021",
+    "area": "The High Seas",
+    "drops": [
+      "Parsley"
+    ]
   },
   {
     "id": "CA_02a_F_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 022",
     "world": "The Caribbean",
-    "display_name": "Saffron",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 022 (Possible drops: Saffron)"
+    "pickup": "Pickup 022",
+    "area": "The High Seas",
+    "drops": [
+      "Saffron"
+    ]
   },
   {
     "id": "CA_02a_F_003",
-    "name": "Ingredients+ - The Caribbean - Pickup 023",
     "world": "The Caribbean",
-    "display_name": "Miller Mushroom",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 023 (Possible drops: Miller Mushroom)"
+    "pickup": "Pickup 023",
+    "area": "The High Seas",
+    "drops": [
+      "Miller Mushroom"
+    ]
   },
   {
     "id": "CA_02a_F_004",
-    "name": "Ingredients+ - The Caribbean - Pickup 024",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 024 (Possible drops: Crab)"
+    "pickup": "Pickup 024",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02a_F_005",
-    "name": "Ingredients+ - The Caribbean - Pickup 025",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 025 (Possible drops: Crab)"
+    "pickup": "Pickup 025",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02a_F_006",
-    "name": "Ingredients+ - The Caribbean - Pickup 026",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 026 (Possible drops: Lobster)"
+    "pickup": "Pickup 026",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02a_F_007",
-    "name": "Ingredients+ - The Caribbean - Pickup 027",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 027 (Possible drops: Lobster)"
+    "pickup": "Pickup 027",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02a_F_008",
-    "name": "Ingredients+ - The Caribbean - Pickup 028",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 028 (Possible drops: Mussel)"
+    "pickup": "Pickup 028",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02a_F_009",
-    "name": "Ingredients+ - The Caribbean - Pickup 029",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 029 (Possible drops: Mussel)"
+    "pickup": "Pickup 029",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02a_F_010",
-    "name": "Ingredients+ - The Caribbean - Pickup 030",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 030 (Possible drops: Mussel)"
+    "pickup": "Pickup 030",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02a_F_011",
-    "name": "Ingredients+ - The Caribbean - Pickup 031",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 031 (Possible drops: Mussel)"
+    "pickup": "Pickup 031",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02a_F_012",
-    "name": "Ingredients+ - The Caribbean - Pickup 032",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 032 (Possible drops: Scallop)"
+    "pickup": "Pickup 032",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02a_F_013",
-    "name": "Ingredients+ - The Caribbean - Pickup 033",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 033 (Possible drops: Scallop)"
+    "pickup": "Pickup 033",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02b_F_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 034",
     "world": "The Caribbean",
-    "display_name": "Miller Mushroom",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 034 (Possible drops: Miller Mushroom)"
+    "pickup": "Pickup 034",
+    "area": "The High Seas",
+    "drops": [
+      "Miller Mushroom"
+    ]
   },
   {
     "id": "CA_02b_F_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 035",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 035 (Possible drops: Crab)"
+    "pickup": "Pickup 035",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02b_F_003",
-    "name": "Ingredients+ - The Caribbean - Pickup 036",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 036 (Possible drops: Crab)"
+    "pickup": "Pickup 036",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02b_F_004",
-    "name": "Ingredients+ - The Caribbean - Pickup 037",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 037 (Possible drops: Crab)"
+    "pickup": "Pickup 037",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02b_F_005",
-    "name": "Ingredients+ - The Caribbean - Pickup 038",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 038 (Possible drops: Lobster)"
+    "pickup": "Pickup 038",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02b_F_006",
-    "name": "Ingredients+ - The Caribbean - Pickup 039",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 039 (Possible drops: Lobster)"
+    "pickup": "Pickup 039",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02b_F_007",
-    "name": "Ingredients+ - The Caribbean - Pickup 040",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 040 (Possible drops: Mussel)"
+    "pickup": "Pickup 040",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02b_F_008",
-    "name": "Ingredients+ - The Caribbean - Pickup 041",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 041 (Possible drops: Mussel)"
+    "pickup": "Pickup 041",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02b_F_009",
-    "name": "Ingredients+ - The Caribbean - Pickup 042",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 042 (Possible drops: Mussel)"
+    "pickup": "Pickup 042",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02b_F_010",
-    "name": "Ingredients+ - The Caribbean - Pickup 043",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 043 (Possible drops: Mussel)"
+    "pickup": "Pickup 043",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02b_F_011",
-    "name": "Ingredients+ - The Caribbean - Pickup 044",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 044 (Possible drops: Scallop)"
+    "pickup": "Pickup 044",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02b_F_012",
-    "name": "Ingredients+ - The Caribbean - Pickup 045",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 045 (Possible drops: Scallop)"
+    "pickup": "Pickup 045",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02b_F_013",
-    "name": "Ingredients+ - The Caribbean - Pickup 046",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 046 (Possible drops: Scallop)"
+    "pickup": "Pickup 046",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02b_F_014",
-    "name": "Ingredients+ - The Caribbean - Pickup 047",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 047 (Possible drops: Scallop)"
+    "pickup": "Pickup 047",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02c_F_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 048",
     "world": "The Caribbean",
-    "display_name": "Black Truffle",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 048 (Possible drops: Black Truffle)"
+    "pickup": "Pickup 048",
+    "area": "The High Seas",
+    "drops": [
+      "Black Truffle"
+    ]
   },
   {
     "id": "CA_02c_F_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 049",
     "world": "The Caribbean",
-    "display_name": "Saffron",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 049 (Possible drops: Saffron)"
+    "pickup": "Pickup 049",
+    "area": "The High Seas",
+    "drops": [
+      "Saffron"
+    ]
   },
   {
     "id": "CA_02c_F_003",
-    "name": "Ingredients+ - The Caribbean - Pickup 050",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 050 (Possible drops: Crab)"
+    "pickup": "Pickup 050",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02c_F_004",
-    "name": "Ingredients+ - The Caribbean - Pickup 051",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 051 (Possible drops: Crab)"
+    "pickup": "Pickup 051",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02c_F_005",
-    "name": "Ingredients+ - The Caribbean - Pickup 052",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 052 (Possible drops: Scallop)"
+    "pickup": "Pickup 052",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02c_F_006",
-    "name": "Ingredients+ - The Caribbean - Pickup 053",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 053 (Possible drops: Scallop)"
+    "pickup": "Pickup 053",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02c_F_007",
-    "name": "Ingredients+ - The Caribbean - Pickup 054",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 054 (Possible drops: Mussel)"
+    "pickup": "Pickup 054",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02d_F_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 055",
     "world": "The Caribbean",
-    "display_name": "Dill",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 055 (Possible drops: Dill)"
+    "pickup": "Pickup 055",
+    "area": "The High Seas",
+    "drops": [
+      "Dill"
+    ]
   },
   {
     "id": "CA_02d_F_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 056",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 056 (Possible drops: Lobster)"
+    "pickup": "Pickup 056",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02d_F_003",
-    "name": "Ingredients+ - The Caribbean - Pickup 057",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 057 (Possible drops: Lobster)"
+    "pickup": "Pickup 057",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02d_F_004",
-    "name": "Ingredients+ - The Caribbean - Pickup 058",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 058 (Possible drops: Scallop)"
+    "pickup": "Pickup 058",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02d_F_005",
-    "name": "Ingredients+ - The Caribbean - Pickup 059",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 059 (Possible drops: Scallop)"
+    "pickup": "Pickup 059",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02d_F_006",
-    "name": "Ingredients+ - The Caribbean - Pickup 060",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 060 (Possible drops: Scallop)"
+    "pickup": "Pickup 060",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02e_F_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 061",
     "world": "The Caribbean",
-    "display_name": "Miller Mushroom",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 061 (Possible drops: Miller Mushroom)"
+    "pickup": "Pickup 061",
+    "area": "The High Seas",
+    "drops": [
+      "Miller Mushroom"
+    ]
   },
   {
     "id": "CA_02e_F_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 062",
     "world": "The Caribbean",
-    "display_name": "Dill",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 062 (Possible drops: Dill)"
+    "pickup": "Pickup 062",
+    "area": "The High Seas",
+    "drops": [
+      "Dill"
+    ]
   },
   {
     "id": "CA_02f_F_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 063",
     "world": "The Caribbean",
-    "display_name": "Portobello",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 063 (Possible drops: Portobello)"
+    "pickup": "Pickup 063",
+    "area": "The High Seas",
+    "drops": [
+      "Portobello"
+    ]
   },
   {
     "id": "CA_02f_F_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 064",
     "world": "The Caribbean",
-    "display_name": "Thyme",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 064 (Possible drops: Thyme)"
+    "pickup": "Pickup 064",
+    "area": "The High Seas",
+    "drops": [
+      "Thyme"
+    ]
   },
   {
     "id": "CA_02f_F_003",
-    "name": "Ingredients+ - The Caribbean - Pickup 065",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 065 (Possible drops: Crab)"
+    "pickup": "Pickup 065",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02f_F_004",
-    "name": "Ingredients+ - The Caribbean - Pickup 066",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 066 (Possible drops: Crab)"
+    "pickup": "Pickup 066",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02f_F_005",
-    "name": "Ingredients+ - The Caribbean - Pickup 067",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 067 (Possible drops: Crab)"
+    "pickup": "Pickup 067",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02f_F_006",
-    "name": "Ingredients+ - The Caribbean - Pickup 068",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 068 (Possible drops: Mussel)"
+    "pickup": "Pickup 068",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02f_F_007",
-    "name": "Ingredients+ - The Caribbean - Pickup 069",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 069 (Possible drops: Mussel)"
+    "pickup": "Pickup 069",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02f_F_008",
-    "name": "Ingredients+ - The Caribbean - Pickup 070",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 070 (Possible drops: Mussel)"
+    "pickup": "Pickup 070",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02g_F_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 071",
     "world": "The Caribbean",
-    "display_name": "Portobello",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 071 (Possible drops: Portobello)"
+    "pickup": "Pickup 071",
+    "area": "The High Seas",
+    "drops": [
+      "Portobello"
+    ]
   },
   {
     "id": "CA_02g_F_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 072",
     "world": "The Caribbean",
-    "display_name": "Thyme",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 072 (Possible drops: Thyme)"
+    "pickup": "Pickup 072",
+    "area": "The High Seas",
+    "drops": [
+      "Thyme"
+    ]
   },
   {
     "id": "CA_02g_F_003",
-    "name": "Ingredients+ - The Caribbean - Pickup 073",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 073 (Possible drops: Lobster)"
+    "pickup": "Pickup 073",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02g_F_004",
-    "name": "Ingredients+ - The Caribbean - Pickup 074",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 074 (Possible drops: Lobster)"
+    "pickup": "Pickup 074",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02g_F_005",
-    "name": "Ingredients+ - The Caribbean - Pickup 075",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 075 (Possible drops: Lobster)"
+    "pickup": "Pickup 075",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02g_F_006",
-    "name": "Ingredients+ - The Caribbean - Pickup 076",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 076 (Possible drops: Mussel)"
+    "pickup": "Pickup 076",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02g_F_007",
-    "name": "Ingredients+ - The Caribbean - Pickup 077",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 077 (Possible drops: Mussel)"
+    "pickup": "Pickup 077",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02h_F_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 078",
     "world": "The Caribbean",
-    "display_name": "Chanterelle",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 078 (Possible drops: Chanterelle)"
+    "pickup": "Pickup 078",
+    "area": "The High Seas",
+    "drops": [
+      "Chanterelle"
+    ]
   },
   {
     "id": "CA_02h_F_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 079",
     "world": "The Caribbean",
-    "display_name": "Black Trumpet",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 079 (Possible drops: Black Trumpet)"
+    "pickup": "Pickup 079",
+    "area": "The High Seas",
+    "drops": [
+      "Black Trumpet"
+    ]
   },
   {
     "id": "CA_02h_F_003",
-    "name": "Ingredients+ - The Caribbean - Pickup 080",
     "world": "The Caribbean",
-    "display_name": "Basil",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 080 (Possible drops: Basil)"
+    "pickup": "Pickup 080",
+    "area": "The High Seas",
+    "drops": [
+      "Basil"
+    ]
   },
   {
     "id": "CA_02h_F_004",
-    "name": "Ingredients+ - The Caribbean - Pickup 081",
     "world": "The Caribbean",
-    "display_name": "Dill",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 081 (Possible drops: Dill)"
+    "pickup": "Pickup 081",
+    "area": "The High Seas",
+    "drops": [
+      "Dill"
+    ]
   },
   {
     "id": "CA_02h_F_005",
-    "name": "Ingredients+ - The Caribbean - Pickup 082",
     "world": "The Caribbean",
-    "display_name": "Dill",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 082 (Possible drops: Dill)"
+    "pickup": "Pickup 082",
+    "area": "The High Seas",
+    "drops": [
+      "Dill"
+    ]
   },
   {
     "id": "CA_02h_F_006",
-    "name": "Ingredients+ - The Caribbean - Pickup 083",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 083 (Possible drops: Crab)"
+    "pickup": "Pickup 083",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02h_F_007",
-    "name": "Ingredients+ - The Caribbean - Pickup 084",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 084 (Possible drops: Crab)"
+    "pickup": "Pickup 084",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02h_F_008",
-    "name": "Ingredients+ - The Caribbean - Pickup 085",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 085 (Possible drops: Crab)"
+    "pickup": "Pickup 085",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02h_F_009",
-    "name": "Ingredients+ - The Caribbean - Pickup 086",
     "world": "The Caribbean",
-    "display_name": "Crab",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 086 (Possible drops: Crab)"
+    "pickup": "Pickup 086",
+    "area": "The High Seas",
+    "drops": [
+      "Crab"
+    ]
   },
   {
     "id": "CA_02h_F_010",
-    "name": "Ingredients+ - The Caribbean - Pickup 087",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 087 (Possible drops: Scallop)"
+    "pickup": "Pickup 087",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02h_F_011",
-    "name": "Ingredients+ - The Caribbean - Pickup 088",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 088 (Possible drops: Scallop)"
+    "pickup": "Pickup 088",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02h_F_012",
-    "name": "Ingredients+ - The Caribbean - Pickup 089",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 089 (Possible drops: Scallop)"
+    "pickup": "Pickup 089",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02h_F_013",
-    "name": "Ingredients+ - The Caribbean - Pickup 090",
     "world": "The Caribbean",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 090 (Possible drops: Scallop)"
+    "pickup": "Pickup 090",
+    "area": "The High Seas",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "CA_02i_F_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 091",
     "world": "The Caribbean",
-    "display_name": "Porcini",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 091 (Possible drops: Porcini)"
+    "pickup": "Pickup 091",
+    "area": "The High Seas",
+    "drops": [
+      "Porcini"
+    ]
   },
   {
     "id": "CA_02i_F_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 092",
     "world": "The Caribbean",
-    "display_name": "Porcini",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 092 (Possible drops: Porcini)"
+    "pickup": "Pickup 092",
+    "area": "The High Seas",
+    "drops": [
+      "Porcini"
+    ]
   },
   {
     "id": "CA_02i_F_003",
-    "name": "Ingredients+ - The Caribbean - Pickup 093",
     "world": "The Caribbean",
-    "display_name": "Bay Leaf",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 093 (Possible drops: Bay Leaf)"
+    "pickup": "Pickup 093",
+    "area": "The High Seas",
+    "drops": [
+      "Bay Leaf"
+    ]
   },
   {
     "id": "CA_02j_F_001",
-    "name": "Ingredients+ - The Caribbean - Pickup 094",
     "world": "The Caribbean",
-    "display_name": "Morel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 094 (Possible drops: Morel)"
+    "pickup": "Pickup 094",
+    "area": "The High Seas",
+    "drops": [
+      "Morel"
+    ]
   },
   {
     "id": "CA_02j_F_002",
-    "name": "Ingredients+ - The Caribbean - Pickup 095",
     "world": "The Caribbean",
-    "display_name": "Morel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 095 (Possible drops: Morel)"
+    "pickup": "Pickup 095",
+    "area": "The High Seas",
+    "drops": [
+      "Morel"
+    ]
   },
   {
     "id": "CA_02j_F_003",
-    "name": "Ingredients+ - The Caribbean - Pickup 096",
     "world": "The Caribbean",
-    "display_name": "King Oyster Mushroom",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 096 (Possible drops: King Oyster Mushroom)"
+    "pickup": "Pickup 096",
+    "area": "The High Seas",
+    "drops": [
+      "King Oyster Mushroom"
+    ]
   },
   {
     "id": "CA_02j_F_004",
-    "name": "Ingredients+ - The Caribbean - Pickup 097",
     "world": "The Caribbean",
-    "display_name": "King Oyster Mushroom",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 097 (Possible drops: King Oyster Mushroom)"
+    "pickup": "Pickup 097",
+    "area": "The High Seas",
+    "drops": [
+      "King Oyster Mushroom"
+    ]
   },
   {
     "id": "CA_02j_F_005",
-    "name": "Ingredients+ - The Caribbean - Pickup 098",
     "world": "The Caribbean",
-    "display_name": "Cloves",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 098 (Possible drops: Cloves)"
+    "pickup": "Pickup 098",
+    "area": "The High Seas",
+    "drops": [
+      "Cloves"
+    ]
   },
   {
     "id": "CA_02j_F_006",
-    "name": "Ingredients+ - The Caribbean - Pickup 099",
     "world": "The Caribbean",
-    "display_name": "Rosemary",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 099 (Possible drops: Rosemary)"
+    "pickup": "Pickup 099",
+    "area": "The High Seas",
+    "drops": [
+      "Rosemary"
+    ]
   },
   {
     "id": "CA_02j_F_007",
-    "name": "Ingredients+ - The Caribbean - Pickup 100",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 100 (Possible drops: Lobster)"
+    "pickup": "Pickup 100",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02j_F_008",
-    "name": "Ingredients+ - The Caribbean - Pickup 101",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 101 (Possible drops: Lobster)"
+    "pickup": "Pickup 101",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02j_F_009",
-    "name": "Ingredients+ - The Caribbean - Pickup 102",
     "world": "The Caribbean",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 102 (Possible drops: Lobster)"
+    "pickup": "Pickup 102",
+    "area": "The High Seas",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "CA_02j_F_010",
-    "name": "Ingredients+ - The Caribbean - Pickup 103",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 103 (Possible drops: Mussel)"
+    "pickup": "Pickup 103",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02j_F_011",
-    "name": "Ingredients+ - The Caribbean - Pickup 104",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 104 (Possible drops: Mussel)"
+    "pickup": "Pickup 104",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02j_F_012",
-    "name": "Ingredients+ - The Caribbean - Pickup 105",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 105 (Possible drops: Mussel)"
+    "pickup": "Pickup 105",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "CA_02j_F_013",
-    "name": "Ingredients+ - The Caribbean - Pickup 106",
     "world": "The Caribbean",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - The Caribbean - The High Seas - Pickup 106 (Possible drops: Mussel)"
+    "pickup": "Pickup 106",
+    "area": "The High Seas",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "FZ_01_F_001",
-    "name": "Ingredients+ - Arendelle - Pickup 001",
     "world": "Arendelle",
-    "display_name": "Black Truffle",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 001 (Possible drops: Black Truffle)"
+    "pickup": "Pickup 001",
+    "area": "The North Mountain",
+    "drops": [
+      "Black Truffle"
+    ]
   },
   {
     "id": "FZ_01_F_004",
-    "name": "Ingredients+ - Arendelle - Pickup 002",
     "world": "Arendelle",
-    "display_name": "Gooseberry",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 002 (Possible drops: Gooseberry)"
+    "pickup": "Pickup 002",
+    "area": "The North Mountain",
+    "drops": [
+      "Gooseberry"
+    ]
   },
   {
     "id": "FZ_01_F_005",
-    "name": "Ingredients+ - Arendelle - Pickup 003",
     "world": "Arendelle",
-    "display_name": "Raspberry",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 003 (Possible drops: Raspberry)"
+    "pickup": "Pickup 003",
+    "area": "The North Mountain",
+    "drops": [
+      "Raspberry"
+    ]
   },
   {
     "id": "FZ_01_F_006",
-    "name": "Ingredients+ - Arendelle - Pickup 004",
     "world": "Arendelle",
-    "display_name": "Miller Mushroom",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 004 (Possible drops: Miller Mushroom)"
+    "pickup": "Pickup 004",
+    "area": "The North Mountain",
+    "drops": [
+      "Miller Mushroom"
+    ]
   },
   {
     "id": "FZ_01_F_007",
-    "name": "Ingredients+ - Arendelle - Pickup 005",
     "world": "Arendelle",
-    "display_name": "Morel",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 005 (Possible drops: Morel)"
+    "pickup": "Pickup 005",
+    "area": "The North Mountain",
+    "drops": [
+      "Morel"
+    ]
   },
   {
     "id": "FZ_01_F_008",
-    "name": "Ingredients+ - Arendelle - Pickup 006",
     "world": "Arendelle",
-    "display_name": "Gooseberry",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 006 (Possible drops: Gooseberry)"
+    "pickup": "Pickup 006",
+    "area": "The North Mountain",
+    "drops": [
+      "Gooseberry"
+    ]
   },
   {
     "id": "FZ_01_PF_002",
-    "name": "Ingredients+ - Arendelle - Pickup 007",
     "world": "Arendelle",
-    "display_name": "Carrot",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 007 (Possible drops: Carrot)"
+    "pickup": "Pickup 007",
+    "area": "The North Mountain",
+    "drops": [
+      "Carrot"
+    ]
   },
   {
     "id": "FZ_01_PF_003",
-    "name": "Ingredients+ - Arendelle - Pickup 008",
     "world": "Arendelle",
-    "display_name": "Carrot",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 008 (Possible drops: Carrot)"
+    "pickup": "Pickup 008",
+    "area": "The North Mountain",
+    "drops": [
+      "Carrot"
+    ]
   },
   {
     "id": "FZ_01_PF_009",
-    "name": "Ingredients+ - Arendelle - Pickup 009",
     "world": "Arendelle",
-    "display_name": "Cod",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 009 (Possible drops: Cod)"
+    "pickup": "Pickup 009",
+    "area": "The North Mountain",
+    "drops": [
+      "Cod"
+    ]
   },
   {
     "id": "FZ_01_PF_010",
-    "name": "Ingredients+ - Arendelle - Pickup 010",
     "world": "Arendelle",
-    "display_name": "Carrot",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 010 (Possible drops: Carrot)"
+    "pickup": "Pickup 010",
+    "area": "The North Mountain",
+    "drops": [
+      "Carrot"
+    ]
   },
   {
     "id": "FZ_01_PF_011",
-    "name": "Ingredients+ - Arendelle - Pickup 011",
     "world": "Arendelle",
-    "display_name": "Cod",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 011 (Possible drops: Cod)"
+    "pickup": "Pickup 011",
+    "area": "The North Mountain",
+    "drops": [
+      "Cod"
+    ]
   },
   {
     "id": "FZ_04_F_002",
-    "name": "Ingredients+ - Arendelle - Pickup 012",
     "world": "Arendelle",
-    "display_name": "Raspberry",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 012 (Possible drops: Raspberry)"
+    "pickup": "Pickup 012",
+    "area": "The North Mountain",
+    "drops": [
+      "Raspberry"
+    ]
   },
   {
     "id": "FZ_04_F_003",
-    "name": "Ingredients+ - Arendelle - Pickup 013",
     "world": "Arendelle",
-    "display_name": "Portobello",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 013 (Possible drops: Portobello)"
+    "pickup": "Pickup 013",
+    "area": "The North Mountain",
+    "drops": [
+      "Portobello"
+    ]
   },
   {
     "id": "FZ_04_F_004",
-    "name": "Ingredients+ - Arendelle - Pickup 014",
     "world": "Arendelle",
-    "display_name": "Blackberry",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 014 (Possible drops: Blackberry)"
+    "pickup": "Pickup 014",
+    "area": "The North Mountain",
+    "drops": [
+      "Blackberry"
+    ]
   },
   {
     "id": "FZ_04_F_005",
-    "name": "Ingredients+ - Arendelle - Pickup 015",
     "world": "Arendelle",
-    "display_name": "Raspberry",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 015 (Possible drops: Raspberry)"
+    "pickup": "Pickup 015",
+    "area": "The North Mountain",
+    "drops": [
+      "Raspberry"
+    ]
   },
   {
     "id": "FZ_04_PF_001",
-    "name": "Ingredients+ - Arendelle - Pickup 016",
     "world": "Arendelle",
-    "display_name": "Carrot",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 016 (Possible drops: Carrot)"
+    "pickup": "Pickup 016",
+    "area": "The North Mountain",
+    "drops": [
+      "Carrot"
+    ]
   },
   {
     "id": "FZ_05_F_001",
-    "name": "Ingredients+ - Arendelle - Pickup 017",
     "world": "Arendelle",
-    "display_name": "Blackberry",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 017 (Possible drops: Blackberry)"
+    "pickup": "Pickup 017",
+    "area": "The North Mountain",
+    "drops": [
+      "Blackberry"
+    ]
   },
   {
     "id": "FZ_05_PF_002",
-    "name": "Ingredients+ - Arendelle - Pickup 018",
     "world": "Arendelle",
-    "display_name": "Carrot",
-    "description": "Ingredients+ - Arendelle - The North Mountain - Pickup 018 (Possible drops: Carrot)"
+    "pickup": "Pickup 018",
+    "area": "The North Mountain",
+    "drops": [
+      "Carrot"
+    ]
   },
   {
     "id": "HE_02_F_002",
-    "name": "Ingredients+ - Olympus - Pickup 001",
     "world": "Olympus",
-    "display_name": "Apple",
-    "description": "Ingredients+ - Olympus - Mount Olympus - Pickup 001 (Possible drops: Apple)"
+    "pickup": "Pickup 001",
+    "area": "Mount Olympus",
+    "drops": [
+      "Apple"
+    ]
   },
   {
     "id": "HE_02_F_004",
-    "name": "Ingredients+ - Olympus - Pickup 002",
     "world": "Olympus",
-    "display_name": "Apricot",
-    "description": "Ingredients+ - Olympus - Mount Olympus - Pickup 002 (Possible drops: Apricot)"
+    "pickup": "Pickup 002",
+    "area": "Mount Olympus",
+    "drops": [
+      "Apricot"
+    ]
   },
   {
     "id": "HE_02_F_005",
-    "name": "Ingredients+ - Olympus - Pickup 003",
     "world": "Olympus",
-    "display_name": "Apple",
-    "description": "Ingredients+ - Olympus - Mount Olympus - Pickup 003 (Possible drops: Apple)"
+    "pickup": "Pickup 003",
+    "area": "Mount Olympus",
+    "drops": [
+      "Apple"
+    ]
   },
   {
     "id": "HE_02_F_006",
-    "name": "Ingredients+ - Olympus - Pickup 004",
     "world": "Olympus",
-    "display_name": "Apple",
-    "description": "Ingredients+ - Olympus - Mount Olympus - Pickup 004 (Possible drops: Apple)"
+    "pickup": "Pickup 004",
+    "area": "Mount Olympus",
+    "drops": [
+      "Apple"
+    ]
   },
   {
     "id": "HE_02_F_007",
-    "name": "Ingredients+ - Olympus - Pickup 005",
     "world": "Olympus",
-    "display_name": "Apricot",
-    "description": "Ingredients+ - Olympus - Mount Olympus - Pickup 005 (Possible drops: Apricot)"
+    "pickup": "Pickup 005",
+    "area": "Mount Olympus",
+    "drops": [
+      "Apricot"
+    ]
   },
   {
     "id": "HE_02_F_008",
-    "name": "Ingredients+ - Olympus - Pickup 006",
     "world": "Olympus",
-    "display_name": "Apple",
-    "description": "Ingredients+ - Olympus - Mount Olympus - Pickup 006 (Possible drops: Apple)"
+    "pickup": "Pickup 006",
+    "area": "Mount Olympus",
+    "drops": [
+      "Apple"
+    ]
   },
   {
     "id": "HE_02_PF_001",
-    "name": "Ingredients+ - Olympus - Pickup 007",
     "world": "Olympus",
-    "display_name": "Beef",
-    "description": "Ingredients+ - Olympus - Mount Olympus - Pickup 007 (Possible drops: Beef)"
+    "pickup": "Pickup 007",
+    "area": "Mount Olympus",
+    "drops": [
+      "Beef"
+    ]
   },
   {
     "id": "HE_02_PF_003",
-    "name": "Ingredients+ - Olympus - Pickup 008",
     "world": "Olympus",
-    "display_name": "Veal",
-    "description": "Ingredients+ - Olympus - Mount Olympus - Pickup 008 (Possible drops: Veal)"
+    "pickup": "Pickup 008",
+    "area": "Mount Olympus",
+    "drops": [
+      "Veal"
+    ]
   },
   {
     "id": "HE_02_PF_009",
-    "name": "Ingredients+ - Olympus - Pickup 009",
     "world": "Olympus",
-    "display_name": "Pear",
-    "description": "Ingredients+ - Olympus - Mount Olympus - Pickup 009 (Possible drops: Pear)"
+    "pickup": "Pickup 009",
+    "area": "Mount Olympus",
+    "drops": [
+      "Pear"
+    ]
   },
   {
     "id": "HE_03_F_006",
-    "name": "Ingredients+ - Olympus - Pickup 010",
     "world": "Olympus",
-    "display_name": "Porcini",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 010 (Possible drops: Porcini)"
+    "pickup": "Pickup 010",
+    "area": "Thebes",
+    "drops": [
+      "Porcini"
+    ]
   },
   {
     "id": "HE_03_F_007",
-    "name": "Ingredients+ - Olympus - Pickup 011",
     "world": "Olympus",
-    "display_name": "Cloves",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 011 (Possible drops: Cloves)"
+    "pickup": "Pickup 011",
+    "area": "Thebes",
+    "drops": [
+      "Cloves"
+    ]
   },
   {
     "id": "HE_03_F_008",
-    "name": "Ingredients+ - Olympus - Pickup 012",
     "world": "Olympus",
-    "display_name": "Morel",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 012 (Possible drops: Morel)"
+    "pickup": "Pickup 012",
+    "area": "Thebes",
+    "drops": [
+      "Morel"
+    ]
   },
   {
     "id": "HE_03_F_009",
-    "name": "Ingredients+ - Olympus - Pickup 013",
     "world": "Olympus",
-    "display_name": "Rosemary",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 013 (Possible drops: Rosemary)"
+    "pickup": "Pickup 013",
+    "area": "Thebes",
+    "drops": [
+      "Rosemary"
+    ]
   },
   {
     "id": "HE_03_F_010",
-    "name": "Ingredients+ - Olympus - Pickup 014",
     "world": "Olympus",
-    "display_name": "Cloves",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 014 (Possible drops: Cloves)"
+    "pickup": "Pickup 014",
+    "area": "Thebes",
+    "drops": [
+      "Cloves"
+    ]
   },
   {
     "id": "HE_03_F_011",
-    "name": "Ingredients+ - Olympus - Pickup 015",
     "world": "Olympus",
-    "display_name": "Cloves",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 015 (Possible drops: Cloves)"
+    "pickup": "Pickup 015",
+    "area": "Thebes",
+    "drops": [
+      "Cloves"
+    ]
   },
   {
     "id": "HE_03_F_012",
-    "name": "Ingredients+ - Olympus - Pickup 016",
     "world": "Olympus",
-    "display_name": "King Oyster Mushroom",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 016 (Possible drops: King Oyster Mushroom)"
+    "pickup": "Pickup 016",
+    "area": "Thebes",
+    "drops": [
+      "King Oyster Mushroom"
+    ]
   },
   {
     "id": "HE_03_F_016",
-    "name": "Ingredients+ - Olympus - Pickup 017",
     "world": "Olympus",
-    "display_name": "Parsley",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 017 (Possible drops: Parsley)"
+    "pickup": "Pickup 017",
+    "area": "Thebes",
+    "drops": [
+      "Parsley"
+    ]
   },
   {
     "id": "HE_03_F_017",
-    "name": "Ingredients+ - Olympus - Pickup 018",
     "world": "Olympus",
-    "display_name": "Black Truffle",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 018 (Possible drops: Black Truffle)"
+    "pickup": "Pickup 018",
+    "area": "Thebes",
+    "drops": [
+      "Black Truffle"
+    ]
   },
   {
     "id": "HE_03_F_018",
-    "name": "Ingredients+ - Olympus - Pickup 019",
     "world": "Olympus",
-    "display_name": "Cloves",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 019 (Possible drops: Cloves)"
+    "pickup": "Pickup 019",
+    "area": "Thebes",
+    "drops": [
+      "Cloves"
+    ]
   },
   {
     "id": "HE_03_F_019",
-    "name": "Ingredients+ - Olympus - Pickup 020",
     "world": "Olympus",
-    "display_name": "Chanterelle",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 020 (Possible drops: Chanterelle)"
+    "pickup": "Pickup 020",
+    "area": "Thebes",
+    "drops": [
+      "Chanterelle"
+    ]
   },
   {
     "id": "HE_03_F_020",
-    "name": "Ingredients+ - Olympus - Pickup 021",
     "world": "Olympus",
-    "display_name": "King Oyster Mushroom",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 021 (Possible drops: King Oyster Mushroom)"
+    "pickup": "Pickup 021",
+    "area": "Thebes",
+    "drops": [
+      "King Oyster Mushroom"
+    ]
   },
   {
     "id": "HE_03_F_021",
-    "name": "Ingredients+ - Olympus - Pickup 022",
     "world": "Olympus",
-    "display_name": "Bay Leaf",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 022 (Possible drops: Bay Leaf)"
+    "pickup": "Pickup 022",
+    "area": "Thebes",
+    "drops": [
+      "Bay Leaf"
+    ]
   },
   {
     "id": "HE_03_F_022",
-    "name": "Ingredients+ - Olympus - Pickup 023",
     "world": "Olympus",
-    "display_name": "Porcini",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 023 (Possible drops: Porcini)"
+    "pickup": "Pickup 023",
+    "area": "Thebes",
+    "drops": [
+      "Porcini"
+    ]
   },
   {
     "id": "HE_03_F_023",
-    "name": "Ingredients+ - Olympus - Pickup 024",
     "world": "Olympus",
-    "display_name": "Cloves",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 024 (Possible drops: Cloves)"
+    "pickup": "Pickup 024",
+    "area": "Thebes",
+    "drops": [
+      "Cloves"
+    ]
   },
   {
     "id": "HE_03_PF_001",
-    "name": "Ingredients+ - Olympus - Pickup 025",
     "world": "Olympus",
-    "display_name": "Beef",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 025 (Possible drops: Beef)"
+    "pickup": "Pickup 025",
+    "area": "Thebes",
+    "drops": [
+      "Beef"
+    ]
   },
   {
     "id": "HE_03_PF_002",
-    "name": "Ingredients+ - Olympus - Pickup 026",
     "world": "Olympus",
-    "display_name": "Celery / Onion",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 026 (Possible drops: Celery, Onion)"
+    "pickup": "Pickup 026",
+    "area": "Thebes",
+    "drops": [
+      "Celery",
+      "Onion"
+    ]
   },
   {
     "id": "HE_03_PF_003",
-    "name": "Ingredients+ - Olympus - Pickup 027",
     "world": "Olympus",
-    "display_name": "Veal",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 027 (Possible drops: Veal)"
+    "pickup": "Pickup 027",
+    "area": "Thebes",
+    "drops": [
+      "Veal"
+    ]
   },
   {
     "id": "HE_03_PF_004",
-    "name": "Ingredients+ - Olympus - Pickup 028",
     "world": "Olympus",
-    "display_name": "Lemon",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 028 (Possible drops: Lemon)"
+    "pickup": "Pickup 028",
+    "area": "Thebes",
+    "drops": [
+      "Lemon"
+    ]
   },
   {
     "id": "HE_03_PF_005",
-    "name": "Ingredients+ - Olympus - Pickup 029",
     "world": "Olympus",
-    "display_name": "Celery / Onion",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 029 (Possible drops: Celery, Onion)"
+    "pickup": "Pickup 029",
+    "area": "Thebes",
+    "drops": [
+      "Celery",
+      "Onion"
+    ]
   },
   {
     "id": "HE_03_PF_014",
-    "name": "Ingredients+ - Olympus - Pickup 030",
     "world": "Olympus",
-    "display_name": "Celery / Onion",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 030 (Possible drops: Celery, Onion)"
+    "pickup": "Pickup 030",
+    "area": "Thebes",
+    "drops": [
+      "Celery",
+      "Onion"
+    ]
   },
   {
     "id": "HE_03_PF_015",
-    "name": "Ingredients+ - Olympus - Pickup 031",
     "world": "Olympus",
-    "display_name": "Lemon",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 031 (Possible drops: Lemon)"
+    "pickup": "Pickup 031",
+    "area": "Thebes",
+    "drops": [
+      "Lemon"
+    ]
   },
   {
     "id": "HE_03_PF_024",
-    "name": "Ingredients+ - Olympus - Pickup 032",
     "world": "Olympus",
-    "display_name": "Celery / Onion",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 032 (Possible drops: Celery, Onion)"
+    "pickup": "Pickup 032",
+    "area": "Thebes",
+    "drops": [
+      "Celery",
+      "Onion"
+    ]
   },
   {
     "id": "HE_03_PF_025",
-    "name": "Ingredients+ - Olympus - Pickup 033",
     "world": "Olympus",
-    "display_name": "Lemon",
-    "description": "Ingredients+ - Olympus - Thebes - Pickup 033 (Possible drops: Lemon)"
+    "pickup": "Pickup 033",
+    "area": "Thebes",
+    "drops": [
+      "Lemon"
+    ]
   },
   {
     "id": "MI_01_PF_001",
-    "name": "Ingredients+ - Monstropolis - Pickup 001",
     "world": "Monstropolis",
-    "display_name": "Lemon / Orange",
-    "description": "Ingredients+ - Monstropolis - Monsters, Inc. - Pickup 001 (Possible drops: Lemon, Orange)"
+    "pickup": "Pickup 001",
+    "area": "Monsters, Inc.",
+    "drops": [
+      "Lemon",
+      "Orange"
+    ]
   },
   {
     "id": "MI_01_PF_002",
-    "name": "Ingredients+ - Monstropolis - Pickup 002",
     "world": "Monstropolis",
-    "display_name": "Dill / Saffron",
-    "description": "Ingredients+ - Monstropolis - Monsters, Inc. - Pickup 002 (Possible drops: Dill, Saffron)"
+    "pickup": "Pickup 002",
+    "area": "Monsters, Inc.",
+    "drops": [
+      "Dill",
+      "Saffron"
+    ]
   },
   {
     "id": "MI_01_PF_003",
-    "name": "Ingredients+ - Monstropolis - Pickup 003",
     "world": "Monstropolis",
-    "display_name": "Rice",
-    "description": "Ingredients+ - Monstropolis - Monsters, Inc. - Pickup 003 (Possible drops: Rice)"
+    "pickup": "Pickup 003",
+    "area": "Monsters, Inc.",
+    "drops": [
+      "Rice"
+    ]
   },
   {
     "id": "MI_01_PF_004",
-    "name": "Ingredients+ - Monstropolis - Pickup 004",
     "world": "Monstropolis",
-    "display_name": "Filet Mignon",
-    "description": "Ingredients+ - Monstropolis - Monsters, Inc. - Pickup 004 (Possible drops: Filet Mignon)"
+    "pickup": "Pickup 004",
+    "area": "Monsters, Inc.",
+    "drops": [
+      "Filet Mignon"
+    ]
   },
   {
     "id": "MI_02_PF_001",
-    "name": "Ingredients+ - Monstropolis - Pickup 005",
     "world": "Monstropolis",
-    "display_name": "Cheese",
-    "description": "Ingredients+ - Monstropolis - The Factory - Pickup 005 (Possible drops: Cheese)"
+    "pickup": "Pickup 005",
+    "area": "The Factory",
+    "drops": [
+      "Cheese"
+    ]
   },
   {
     "id": "MI_02_PF_002",
-    "name": "Ingredients+ - Monstropolis - Pickup 006",
     "world": "Monstropolis",
-    "display_name": "Onion",
-    "description": "Ingredients+ - Monstropolis - The Factory - Pickup 006 (Possible drops: Onion)"
+    "pickup": "Pickup 006",
+    "area": "The Factory",
+    "drops": [
+      "Onion"
+    ]
   },
   {
     "id": "MI_03_PF_001",
-    "name": "Ingredients+ - Monstropolis - Pickup 007",
     "world": "Monstropolis",
-    "display_name": "Olive Oil",
-    "description": "Ingredients+ - Monstropolis - The Power Plant - Pickup 007 (Possible drops: Olive Oil)"
+    "pickup": "Pickup 007",
+    "area": "The Power Plant",
+    "drops": [
+      "Olive Oil"
+    ]
   },
   {
     "id": "MI_03_PF_002",
-    "name": "Ingredients+ - Monstropolis - Pickup 008",
     "world": "Monstropolis",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - Monstropolis - The Power Plant - Pickup 008 (Possible drops: Mussel)"
+    "pickup": "Pickup 008",
+    "area": "The Power Plant",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "MI_03_PF_003",
-    "name": "Ingredients+ - Monstropolis - Pickup 009",
     "world": "Monstropolis",
-    "display_name": "Orange / Pear",
-    "description": "Ingredients+ - Monstropolis - The Power Plant - Pickup 009 (Possible drops: Orange, Pear)"
+    "pickup": "Pickup 009",
+    "area": "The Power Plant",
+    "drops": [
+      "Orange",
+      "Pear"
+    ]
   },
   {
     "id": "MI_03_PF_004",
-    "name": "Ingredients+ - Monstropolis - Pickup 010",
     "world": "Monstropolis",
-    "display_name": "Celery / Saffron",
-    "description": "Ingredients+ - Monstropolis - The Power Plant - Pickup 010 (Possible drops: Celery, Saffron)"
+    "pickup": "Pickup 010",
+    "area": "The Power Plant",
+    "drops": [
+      "Celery",
+      "Saffron"
+    ]
   },
   {
     "id": "MI_04_PF_001",
-    "name": "Ingredients+ - Monstropolis - Pickup 011",
     "world": "Monstropolis",
-    "display_name": "Lemon / Orange",
-    "description": "Ingredients+ - Monstropolis - The Door Vault - Pickup 011 (Possible drops: Lemon, Orange)"
+    "pickup": "Pickup 011",
+    "area": "The Door Vault",
+    "drops": [
+      "Lemon",
+      "Orange"
+    ]
   },
   {
     "id": "MI_04_PF_002",
-    "name": "Ingredients+ - Monstropolis - Pickup 012",
     "world": "Monstropolis",
-    "display_name": "Dill / Tomato",
-    "description": "Ingredients+ - Monstropolis - The Door Vault - Pickup 012 (Possible drops: Dill, Tomato)"
+    "pickup": "Pickup 012",
+    "area": "The Door Vault",
+    "drops": [
+      "Dill",
+      "Tomato"
+    ]
   },
   {
     "id": "MI_04_PF_003",
-    "name": "Ingredients+ - Monstropolis - Pickup 013",
     "world": "Monstropolis",
-    "display_name": "Olive Oil",
-    "description": "Ingredients+ - Monstropolis - The Door Vault - Pickup 013 (Possible drops: Olive Oil)"
+    "pickup": "Pickup 013",
+    "area": "The Door Vault",
+    "drops": [
+      "Olive Oil"
+    ]
   },
   {
     "id": "MI_04_PF_004",
-    "name": "Ingredients+ - Monstropolis - Pickup 014",
     "world": "Monstropolis",
-    "display_name": "Pear",
-    "description": "Ingredients+ - Monstropolis - The Door Vault - Pickup 014 (Possible drops: Pear)"
+    "pickup": "Pickup 014",
+    "area": "The Door Vault",
+    "drops": [
+      "Pear"
+    ]
   },
   {
     "id": "MI_04_PF_005",
-    "name": "Ingredients+ - Monstropolis - Pickup 015",
     "world": "Monstropolis",
-    "display_name": "Beef",
-    "description": "Ingredients+ - Monstropolis - The Door Vault - Pickup 015 (Possible drops: Beef)"
+    "pickup": "Pickup 015",
+    "area": "The Door Vault",
+    "drops": [
+      "Beef"
+    ]
   },
   {
     "id": "RA_01_F_001",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 001",
     "world": "Kingdom of Corona",
-    "display_name": "Rosemary",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 001 (Possible drops: Rosemary)"
+    "pickup": "Pickup 001",
+    "area": "The Forest",
+    "drops": [
+      "Rosemary"
+    ]
   },
   {
     "id": "RA_01_F_002",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 002",
     "world": "Kingdom of Corona",
-    "display_name": "Rosemary",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 002 (Possible drops: Rosemary)"
+    "pickup": "Pickup 002",
+    "area": "The Forest",
+    "drops": [
+      "Rosemary"
+    ]
   },
   {
     "id": "RA_01_F_003",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 003",
     "world": "Kingdom of Corona",
-    "display_name": "Bay Leaf",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 003 (Possible drops: Bay Leaf)"
+    "pickup": "Pickup 003",
+    "area": "The Forest",
+    "drops": [
+      "Bay Leaf"
+    ]
   },
   {
     "id": "RA_01_F_004",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 004",
     "world": "Kingdom of Corona",
-    "display_name": "Bay Leaf",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 004 (Possible drops: Bay Leaf)"
+    "pickup": "Pickup 004",
+    "area": "The Forest",
+    "drops": [
+      "Bay Leaf"
+    ]
   },
   {
     "id": "RA_01_F_005",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 005",
     "world": "Kingdom of Corona",
-    "display_name": "Eel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 005 (Possible drops: Eel)"
+    "pickup": "Pickup 005",
+    "area": "The Forest",
+    "drops": [
+      "Eel"
+    ]
   },
   {
     "id": "RA_01_F_006",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 006",
     "world": "Kingdom of Corona",
-    "display_name": "Thyme",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 006 (Possible drops: Thyme)"
+    "pickup": "Pickup 006",
+    "area": "The Forest",
+    "drops": [
+      "Thyme"
+    ]
   },
   {
     "id": "RA_01_F_007",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 007",
     "world": "Kingdom of Corona",
-    "display_name": "Thyme",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 007 (Possible drops: Thyme)"
+    "pickup": "Pickup 007",
+    "area": "The Forest",
+    "drops": [
+      "Thyme"
+    ]
   },
   {
     "id": "RA_01_F_008",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 008",
     "world": "Kingdom of Corona",
-    "display_name": "Basil",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 008 (Possible drops: Basil)"
+    "pickup": "Pickup 008",
+    "area": "The Forest",
+    "drops": [
+      "Basil"
+    ]
   },
   {
     "id": "RA_01_F_009",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 009",
     "world": "Kingdom of Corona",
-    "display_name": "Bay Leaf",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 009 (Possible drops: Bay Leaf)"
+    "pickup": "Pickup 009",
+    "area": "The Forest",
+    "drops": [
+      "Bay Leaf"
+    ]
   },
   {
     "id": "RA_01_F_010",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 010",
     "world": "Kingdom of Corona",
-    "display_name": "Basil",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 010 (Possible drops: Basil)"
+    "pickup": "Pickup 010",
+    "area": "The Forest",
+    "drops": [
+      "Basil"
+    ]
   },
   {
     "id": "RA_01_F_011",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 011",
     "world": "Kingdom of Corona",
-    "display_name": "Morel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 011 (Possible drops: Morel)"
+    "pickup": "Pickup 011",
+    "area": "The Forest",
+    "drops": [
+      "Morel"
+    ]
   },
   {
     "id": "RA_01_F_012",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 012",
     "world": "Kingdom of Corona",
-    "display_name": "Chanterelle",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 012 (Possible drops: Chanterelle)"
+    "pickup": "Pickup 012",
+    "area": "The Forest",
+    "drops": [
+      "Chanterelle"
+    ]
   },
   {
     "id": "RA_01_F_013",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 013",
     "world": "Kingdom of Corona",
-    "display_name": "Rosemary",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 013 (Possible drops: Rosemary)"
+    "pickup": "Pickup 013",
+    "area": "The Forest",
+    "drops": [
+      "Rosemary"
+    ]
   },
   {
     "id": "RA_01_F_014",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 014",
     "world": "Kingdom of Corona",
-    "display_name": "Bay Leaf",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 014 (Possible drops: Bay Leaf)"
+    "pickup": "Pickup 014",
+    "area": "The Forest",
+    "drops": [
+      "Bay Leaf"
+    ]
   },
   {
     "id": "RA_01_F_015",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 015",
     "world": "Kingdom of Corona",
-    "display_name": "Thyme",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 015 (Possible drops: Thyme)"
+    "pickup": "Pickup 015",
+    "area": "The Forest",
+    "drops": [
+      "Thyme"
+    ]
   },
   {
     "id": "RA_01_F_016",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 016",
     "world": "Kingdom of Corona",
-    "display_name": "Thyme",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 016 (Possible drops: Thyme)"
+    "pickup": "Pickup 016",
+    "area": "The Forest",
+    "drops": [
+      "Thyme"
+    ]
   },
   {
     "id": "RA_01_F_017",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 017",
     "world": "Kingdom of Corona",
-    "display_name": "Black Truffle",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 017 (Possible drops: Black Truffle)"
+    "pickup": "Pickup 017",
+    "area": "The Forest",
+    "drops": [
+      "Black Truffle"
+    ]
   },
   {
     "id": "RA_01_F_018",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 018",
     "world": "Kingdom of Corona",
-    "display_name": "Eel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 018 (Possible drops: Eel)"
+    "pickup": "Pickup 018",
+    "area": "The Forest",
+    "drops": [
+      "Eel"
+    ]
   },
   {
     "id": "RA_01_F_019",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 019",
     "world": "Kingdom of Corona",
-    "display_name": "King Oyster Mushroom",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 019 (Possible drops: King Oyster Mushroom)"
+    "pickup": "Pickup 019",
+    "area": "The Forest",
+    "drops": [
+      "King Oyster Mushroom"
+    ]
   },
   {
     "id": "RA_01_F_020",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 020",
     "world": "Kingdom of Corona",
-    "display_name": "Black Trumpet",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 020 (Possible drops: Black Trumpet)"
+    "pickup": "Pickup 020",
+    "area": "The Forest",
+    "drops": [
+      "Black Trumpet"
+    ]
   },
   {
     "id": "RA_01_F_021",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 021",
     "world": "Kingdom of Corona",
-    "display_name": "Morel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 021 (Possible drops: Morel)"
+    "pickup": "Pickup 021",
+    "area": "The Forest",
+    "drops": [
+      "Morel"
+    ]
   },
   {
     "id": "RA_01_F_022",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 022",
     "world": "Kingdom of Corona",
-    "display_name": "Chanterelle",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 022 (Possible drops: Chanterelle)"
+    "pickup": "Pickup 022",
+    "area": "The Forest",
+    "drops": [
+      "Chanterelle"
+    ]
   },
   {
     "id": "RA_01_F_023",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 023",
     "world": "Kingdom of Corona",
-    "display_name": "King Oyster Mushroom",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 023 (Possible drops: King Oyster Mushroom)"
+    "pickup": "Pickup 023",
+    "area": "The Forest",
+    "drops": [
+      "King Oyster Mushroom"
+    ]
   },
   {
     "id": "RA_01_F_024",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 024",
     "world": "Kingdom of Corona",
-    "display_name": "Basil",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 024 (Possible drops: Basil)"
+    "pickup": "Pickup 024",
+    "area": "The Forest",
+    "drops": [
+      "Basil"
+    ]
   },
   {
     "id": "RA_01_F_025",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 025",
     "world": "Kingdom of Corona",
-    "display_name": "Basil",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 025 (Possible drops: Basil)"
+    "pickup": "Pickup 025",
+    "area": "The Forest",
+    "drops": [
+      "Basil"
+    ]
   },
   {
     "id": "RA_01_F_026",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 026",
     "world": "Kingdom of Corona",
-    "display_name": "Rosemary",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 026 (Possible drops: Rosemary)"
+    "pickup": "Pickup 026",
+    "area": "The Forest",
+    "drops": [
+      "Rosemary"
+    ]
   },
   {
     "id": "RA_01_F_027",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 027",
     "world": "Kingdom of Corona",
-    "display_name": "Black Trumpet",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 027 (Possible drops: Black Trumpet)"
+    "pickup": "Pickup 027",
+    "area": "The Forest",
+    "drops": [
+      "Black Trumpet"
+    ]
   },
   {
     "id": "RA_01_F_028",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 028",
     "world": "Kingdom of Corona",
-    "display_name": "Eel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 028 (Possible drops: Eel)"
+    "pickup": "Pickup 028",
+    "area": "The Forest",
+    "drops": [
+      "Eel"
+    ]
   },
   {
     "id": "RA_01_F_029",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 029",
     "world": "Kingdom of Corona",
-    "display_name": "Bay Leaf",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 029 (Possible drops: Bay Leaf)"
+    "pickup": "Pickup 029",
+    "area": "The Forest",
+    "drops": [
+      "Bay Leaf"
+    ]
   },
   {
     "id": "RA_01_F_030",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 030",
     "world": "Kingdom of Corona",
-    "display_name": "Basil",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 030 (Possible drops: Basil)"
+    "pickup": "Pickup 030",
+    "area": "The Forest",
+    "drops": [
+      "Basil"
+    ]
   },
   {
     "id": "RA_01_F_031",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 031",
     "world": "Kingdom of Corona",
-    "display_name": "Chanterelle",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 031 (Possible drops: Chanterelle)"
+    "pickup": "Pickup 031",
+    "area": "The Forest",
+    "drops": [
+      "Chanterelle"
+    ]
   },
   {
     "id": "RA_01_F_032",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 032",
     "world": "Kingdom of Corona",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 032 (Possible drops: Scallop)"
+    "pickup": "Pickup 032",
+    "area": "The Forest",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "RA_01_F_033",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 033",
     "world": "Kingdom of Corona",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 033 (Possible drops: Scallop)"
+    "pickup": "Pickup 033",
+    "area": "The Forest",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "RA_01_F_034",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 034",
     "world": "Kingdom of Corona",
-    "display_name": "Eel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 034 (Possible drops: Eel)"
+    "pickup": "Pickup 034",
+    "area": "The Forest",
+    "drops": [
+      "Eel"
+    ]
   },
   {
     "id": "RA_01_F_035",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 035",
     "world": "Kingdom of Corona",
-    "display_name": "Eel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 035 (Possible drops: Eel)"
+    "pickup": "Pickup 035",
+    "area": "The Forest",
+    "drops": [
+      "Eel"
+    ]
   },
   {
     "id": "RA_01_F_036",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 036",
     "world": "Kingdom of Corona",
-    "display_name": "Eel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 036 (Possible drops: Eel)"
+    "pickup": "Pickup 036",
+    "area": "The Forest",
+    "drops": [
+      "Eel"
+    ]
   },
   {
     "id": "RA_01_F_037",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 037",
     "world": "Kingdom of Corona",
-    "display_name": "Eel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 037 (Possible drops: Eel)"
+    "pickup": "Pickup 037",
+    "area": "The Forest",
+    "drops": [
+      "Eel"
+    ]
   },
   {
     "id": "RA_01_F_038",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 038",
     "world": "Kingdom of Corona",
-    "display_name": "Eel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 038 (Possible drops: Eel)"
+    "pickup": "Pickup 038",
+    "area": "The Forest",
+    "drops": [
+      "Eel"
+    ]
   },
   {
     "id": "RA_01_F_039",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 039",
     "world": "Kingdom of Corona",
-    "display_name": "Eel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 039 (Possible drops: Eel)"
+    "pickup": "Pickup 039",
+    "area": "The Forest",
+    "drops": [
+      "Eel"
+    ]
   },
   {
     "id": "RA_01_F_040",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 040",
     "world": "Kingdom of Corona",
-    "display_name": "Eel",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 040 (Possible drops: Eel)"
+    "pickup": "Pickup 040",
+    "area": "The Forest",
+    "drops": [
+      "Eel"
+    ]
   },
   {
     "id": "RA_01_F_041",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 041",
     "world": "Kingdom of Corona",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 041 (Possible drops: Lobster)"
+    "pickup": "Pickup 041",
+    "area": "The Forest",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "RA_01_F_042",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 042",
     "world": "Kingdom of Corona",
-    "display_name": "Sea Bass",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 042 (Possible drops: Sea Bass)"
+    "pickup": "Pickup 042",
+    "area": "The Forest",
+    "drops": [
+      "Sea Bass"
+    ]
   },
   {
     "id": "RA_01_F_043",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 043",
     "world": "Kingdom of Corona",
-    "display_name": "Sea Bass",
-    "description": "Ingredients+ - Kingdom of Corona - The Forest - Pickup 043 (Possible drops: Sea Bass)"
+    "pickup": "Pickup 043",
+    "area": "The Forest",
+    "drops": [
+      "Sea Bass"
+    ]
   },
   {
     "id": "RA_02_F_001",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 044",
     "world": "Kingdom of Corona",
-    "display_name": "Cod",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 044 (Possible drops: Cod)"
+    "pickup": "Pickup 044",
+    "area": "The Kingdom",
+    "drops": [
+      "Cod"
+    ]
   },
   {
     "id": "RA_02_F_002",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 045",
     "world": "Kingdom of Corona",
-    "display_name": "Lobster",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 045 (Possible drops: Lobster)"
+    "pickup": "Pickup 045",
+    "area": "The Kingdom",
+    "drops": [
+      "Lobster"
+    ]
   },
   {
     "id": "RA_02_F_003",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 046",
     "world": "Kingdom of Corona",
-    "display_name": "Sea Bass",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 046 (Possible drops: Sea Bass)"
+    "pickup": "Pickup 046",
+    "area": "The Kingdom",
+    "drops": [
+      "Sea Bass"
+    ]
   },
   {
     "id": "RA_02_F_004",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 047",
     "world": "Kingdom of Corona",
-    "display_name": "Cod",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 047 (Possible drops: Cod)"
+    "pickup": "Pickup 047",
+    "area": "The Kingdom",
+    "drops": [
+      "Cod"
+    ]
   },
   {
     "id": "RA_02_F_005",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 048",
     "world": "Kingdom of Corona",
-    "display_name": "Sea Bass",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 048 (Possible drops: Sea Bass)"
+    "pickup": "Pickup 048",
+    "area": "The Kingdom",
+    "drops": [
+      "Sea Bass"
+    ]
   },
   {
     "id": "RA_02_F_006",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 049",
     "world": "Kingdom of Corona",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 049 (Possible drops: Mussel)"
+    "pickup": "Pickup 049",
+    "area": "The Kingdom",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "RA_02_F_007",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 050",
     "world": "Kingdom of Corona",
-    "display_name": "Mussel",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 050 (Possible drops: Mussel)"
+    "pickup": "Pickup 050",
+    "area": "The Kingdom",
+    "drops": [
+      "Mussel"
+    ]
   },
   {
     "id": "RA_02_F_008",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 051",
     "world": "Kingdom of Corona",
-    "display_name": "Sole",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 051 (Possible drops: Sole)"
+    "pickup": "Pickup 051",
+    "area": "The Kingdom",
+    "drops": [
+      "Sole"
+    ]
   },
   {
     "id": "RA_02_F_009",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 052",
     "world": "Kingdom of Corona",
-    "display_name": "Cod",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 052 (Possible drops: Cod)"
+    "pickup": "Pickup 052",
+    "area": "The Kingdom",
+    "drops": [
+      "Cod"
+    ]
   },
   {
     "id": "RA_02_F_010",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 053",
     "world": "Kingdom of Corona",
-    "display_name": "Scallop",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 053 (Possible drops: Scallop)"
+    "pickup": "Pickup 053",
+    "area": "The Kingdom",
+    "drops": [
+      "Scallop"
+    ]
   },
   {
     "id": "RA_02_PF_011",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 054",
     "world": "Kingdom of Corona",
-    "display_name": "Pumpkin",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 054 (Possible drops: Pumpkin)"
+    "pickup": "Pickup 054",
+    "area": "The Kingdom",
+    "drops": [
+      "Pumpkin"
+    ]
   },
   {
     "id": "RA_02_PF_012",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 055",
     "world": "Kingdom of Corona",
-    "display_name": "Zucchini",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 055 (Possible drops: Zucchini)"
+    "pickup": "Pickup 055",
+    "area": "The Kingdom",
+    "drops": [
+      "Zucchini"
+    ]
   },
   {
     "id": "RA_02_PF_013",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 056",
     "world": "Kingdom of Corona",
-    "display_name": "Tomato",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 056 (Possible drops: Tomato)"
+    "pickup": "Pickup 056",
+    "area": "The Kingdom",
+    "drops": [
+      "Tomato"
+    ]
   },
   {
     "id": "RA_02_PF_014",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 057",
     "world": "Kingdom of Corona",
-    "display_name": "Eggplant",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 057 (Possible drops: Eggplant)"
+    "pickup": "Pickup 057",
+    "area": "The Kingdom",
+    "drops": [
+      "Eggplant"
+    ]
   },
   {
     "id": "RA_02_PF_015",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 058",
     "world": "Kingdom of Corona",
-    "display_name": "Garlic",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 058 (Possible drops: Garlic)"
+    "pickup": "Pickup 058",
+    "area": "The Kingdom",
+    "drops": [
+      "Garlic"
+    ]
   },
   {
     "id": "RA_02_PF_016",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 059",
     "world": "Kingdom of Corona",
-    "display_name": "Pumpkin",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 059 (Possible drops: Pumpkin)"
+    "pickup": "Pickup 059",
+    "area": "The Kingdom",
+    "drops": [
+      "Pumpkin"
+    ]
   },
   {
     "id": "RA_02_PF_017",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 060",
     "world": "Kingdom of Corona",
-    "display_name": "Zucchini",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 060 (Possible drops: Zucchini)"
+    "pickup": "Pickup 060",
+    "area": "The Kingdom",
+    "drops": [
+      "Zucchini"
+    ]
   },
   {
     "id": "RA_02_PF_018",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 061",
     "world": "Kingdom of Corona",
-    "display_name": "Tomato",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 061 (Possible drops: Tomato)"
+    "pickup": "Pickup 061",
+    "area": "The Kingdom",
+    "drops": [
+      "Tomato"
+    ]
   },
   {
     "id": "RA_02_PF_019",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 062",
     "world": "Kingdom of Corona",
-    "display_name": "Eggplant",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 062 (Possible drops: Eggplant)"
+    "pickup": "Pickup 062",
+    "area": "The Kingdom",
+    "drops": [
+      "Eggplant"
+    ]
   },
   {
     "id": "RA_02_PF_020",
-    "name": "Ingredients+ - Kingdom of Corona - Pickup 063",
     "world": "Kingdom of Corona",
-    "display_name": "Garlic",
-    "description": "Ingredients+ - Kingdom of Corona - The Kingdom - Pickup 063 (Possible drops: Garlic)"
+    "pickup": "Pickup 063",
+    "area": "The Kingdom",
+    "drops": [
+      "Garlic"
+    ]
   },
   {
     "id": "TS_01_F_001",
-    "name": "Ingredients+ - Toy Box - Pickup 001",
     "world": "Toy Box",
-    "display_name": "Rosemary",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 001 (Possible drops: Rosemary)"
+    "pickup": "Pickup 001",
+    "area": "Andy's House",
+    "drops": [
+      "Rosemary"
+    ]
   },
   {
     "id": "TS_01_F_002",
-    "name": "Ingredients+ - Toy Box - Pickup 002",
     "world": "Toy Box",
-    "display_name": "Parsley",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 002 (Possible drops: Parsley)"
+    "pickup": "Pickup 002",
+    "area": "Andy's House",
+    "drops": [
+      "Parsley"
+    ]
   },
   {
     "id": "TS_01_F_003",
-    "name": "Ingredients+ - Toy Box - Pickup 003",
     "world": "Toy Box",
-    "display_name": "Parsley",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 003 (Possible drops: Parsley)"
+    "pickup": "Pickup 003",
+    "area": "Andy's House",
+    "drops": [
+      "Parsley"
+    ]
   },
   {
     "id": "TS_01_F_004",
-    "name": "Ingredients+ - Toy Box - Pickup 004",
     "world": "Toy Box",
-    "display_name": "Basil",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 004 (Possible drops: Basil)"
+    "pickup": "Pickup 004",
+    "area": "Andy's House",
+    "drops": [
+      "Basil"
+    ]
   },
   {
     "id": "TS_01_F_005",
-    "name": "Ingredients+ - Toy Box - Pickup 005",
     "world": "Toy Box",
-    "display_name": "Thyme",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 005 (Possible drops: Thyme)"
+    "pickup": "Pickup 005",
+    "area": "Andy's House",
+    "drops": [
+      "Thyme"
+    ]
   },
   {
     "id": "TS_01_F_006",
-    "name": "Ingredients+ - Toy Box - Pickup 006",
     "world": "Toy Box",
-    "display_name": "Rosemary",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 006 (Possible drops: Rosemary)"
+    "pickup": "Pickup 006",
+    "area": "Andy's House",
+    "drops": [
+      "Rosemary"
+    ]
   },
   {
     "id": "TS_01_F_007",
-    "name": "Ingredients+ - Toy Box - Pickup 007",
     "world": "Toy Box",
-    "display_name": "Cloves",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 007 (Possible drops: Cloves)"
+    "pickup": "Pickup 007",
+    "area": "Andy's House",
+    "drops": [
+      "Cloves"
+    ]
   },
   {
     "id": "TS_01_F_008",
-    "name": "Ingredients+ - Toy Box - Pickup 008",
     "world": "Toy Box",
-    "display_name": "Basil",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 008 (Possible drops: Basil)"
+    "pickup": "Pickup 008",
+    "area": "Andy's House",
+    "drops": [
+      "Basil"
+    ]
   },
   {
     "id": "TS_01_F_009",
-    "name": "Ingredients+ - Toy Box - Pickup 009",
     "world": "Toy Box",
-    "display_name": "Basil",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 009 (Possible drops: Basil)"
+    "pickup": "Pickup 009",
+    "area": "Andy's House",
+    "drops": [
+      "Basil"
+    ]
   },
   {
     "id": "TS_01_F_010",
-    "name": "Ingredients+ - Toy Box - Pickup 010",
     "world": "Toy Box",
-    "display_name": "Bay Leaf",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 010 (Possible drops: Bay Leaf)"
+    "pickup": "Pickup 010",
+    "area": "Andy's House",
+    "drops": [
+      "Bay Leaf"
+    ]
   },
   {
     "id": "TS_01_F_011",
-    "name": "Ingredients+ - Toy Box - Pickup 011",
     "world": "Toy Box",
-    "display_name": "Thyme",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 011 (Possible drops: Thyme)"
+    "pickup": "Pickup 011",
+    "area": "Andy's House",
+    "drops": [
+      "Thyme"
+    ]
   },
   {
     "id": "TS_01_F_012",
-    "name": "Ingredients+ - Toy Box - Pickup 012",
     "world": "Toy Box",
-    "display_name": "Parsley",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 012 (Possible drops: Parsley)"
+    "pickup": "Pickup 012",
+    "area": "Andy's House",
+    "drops": [
+      "Parsley"
+    ]
   },
   {
     "id": "TS_01_F_013",
-    "name": "Ingredients+ - Toy Box - Pickup 013",
     "world": "Toy Box",
-    "display_name": "Cloves",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 013 (Possible drops: Cloves)"
+    "pickup": "Pickup 013",
+    "area": "Andy's House",
+    "drops": [
+      "Cloves"
+    ]
   },
   {
     "id": "TS_01_F_014",
-    "name": "Ingredients+ - Toy Box - Pickup 014",
     "world": "Toy Box",
-    "display_name": "Rosemary",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 014 (Possible drops: Rosemary)"
+    "pickup": "Pickup 014",
+    "area": "Andy's House",
+    "drops": [
+      "Rosemary"
+    ]
   },
   {
     "id": "TS_01_F_015",
-    "name": "Ingredients+ - Toy Box - Pickup 015",
     "world": "Toy Box",
-    "display_name": "Cloves",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 015 (Possible drops: Cloves)"
+    "pickup": "Pickup 015",
+    "area": "Andy's House",
+    "drops": [
+      "Cloves"
+    ]
   },
   {
     "id": "TS_01_F_016",
-    "name": "Ingredients+ - Toy Box - Pickup 016",
     "world": "Toy Box",
-    "display_name": "Basil",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 016 (Possible drops: Basil)"
+    "pickup": "Pickup 016",
+    "area": "Andy's House",
+    "drops": [
+      "Basil"
+    ]
   },
   {
     "id": "TS_01_F_017",
-    "name": "Ingredients+ - Toy Box - Pickup 017",
     "world": "Toy Box",
-    "display_name": "Thyme",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 017 (Possible drops: Thyme)"
+    "pickup": "Pickup 017",
+    "area": "Andy's House",
+    "drops": [
+      "Thyme"
+    ]
   },
   {
     "id": "TS_01_F_018",
-    "name": "Ingredients+ - Toy Box - Pickup 018",
     "world": "Toy Box",
-    "display_name": "Bay Leaf",
-    "description": "Ingredients+ - Toy Box - Andy's House - Pickup 018 (Possible drops: Bay Leaf)"
+    "pickup": "Pickup 018",
+    "area": "Andy's House",
+    "drops": [
+      "Bay Leaf"
+    ]
   },
   {
     "id": "TS_02_PF_001",
-    "name": "Ingredients+ - Toy Box - Pickup 019",
     "world": "Toy Box",
-    "display_name": "Caviar / Cheese",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 019 (Possible drops: Caviar, Cheese)"
+    "pickup": "Pickup 019",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Caviar",
+      "Cheese"
+    ]
   },
   {
     "id": "TS_02_PF_002",
-    "name": "Ingredients+ - Toy Box - Pickup 020",
     "world": "Toy Box",
-    "display_name": "Pumpkin / Tomato",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 020 (Possible drops: Pumpkin, Tomato)"
+    "pickup": "Pickup 020",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Pumpkin",
+      "Tomato"
+    ]
   },
   {
     "id": "TS_02_PF_003",
-    "name": "Ingredients+ - Toy Box - Pickup 021",
     "world": "Toy Box",
-    "display_name": "Chocolate / Cornichon",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 021 (Possible drops: Chocolate, Cornichon)"
+    "pickup": "Pickup 021",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Chocolate",
+      "Cornichon"
+    ]
   },
   {
     "id": "TS_02_PF_004",
-    "name": "Ingredients+ - Toy Box - Pickup 022",
     "world": "Toy Box",
-    "display_name": "Beef / Garlic",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 022 (Possible drops: Beef, Garlic)"
+    "pickup": "Pickup 022",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Beef",
+      "Garlic"
+    ]
   },
   {
     "id": "TS_02_PF_005",
-    "name": "Ingredients+ - Toy Box - Pickup 023",
     "world": "Toy Box",
-    "display_name": "Cheese / Olive Oil",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 023 (Possible drops: Cheese, Olive Oil)"
+    "pickup": "Pickup 023",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Cheese",
+      "Olive Oil"
+    ]
   },
   {
     "id": "TS_02_PF_006",
-    "name": "Ingredients+ - Toy Box - Pickup 024",
     "world": "Toy Box",
-    "display_name": "Pumpkin / Tomato",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 024 (Possible drops: Pumpkin, Tomato)"
+    "pickup": "Pickup 024",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Pumpkin",
+      "Tomato"
+    ]
   },
   {
     "id": "TS_02_PF_007",
-    "name": "Ingredients+ - Toy Box - Pickup 025",
     "world": "Toy Box",
-    "display_name": "Butter / Cornichon",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 025 (Possible drops: Butter, Cornichon)"
+    "pickup": "Pickup 025",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Butter",
+      "Cornichon"
+    ]
   },
   {
     "id": "TS_02_PF_008",
-    "name": "Ingredients+ - Toy Box - Pickup 026",
     "world": "Toy Box",
-    "display_name": "Beef / Garlic",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 026 (Possible drops: Beef, Garlic)"
+    "pickup": "Pickup 026",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Beef",
+      "Garlic"
+    ]
   },
   {
     "id": "TS_02_PF_009",
-    "name": "Ingredients+ - Toy Box - Pickup 027",
     "world": "Toy Box",
-    "display_name": "Cheese / Olive Oil",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 027 (Possible drops: Cheese, Olive Oil)"
+    "pickup": "Pickup 027",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Cheese",
+      "Olive Oil"
+    ]
   },
   {
     "id": "TS_02_PF_010",
-    "name": "Ingredients+ - Toy Box - Pickup 028",
     "world": "Toy Box",
-    "display_name": "Caviar / Chocolate",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 028 (Possible drops: Caviar, Chocolate)"
+    "pickup": "Pickup 028",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Caviar",
+      "Chocolate"
+    ]
   },
   {
     "id": "TS_02_PF_011",
-    "name": "Ingredients+ - Toy Box - Pickup 029",
     "world": "Toy Box",
-    "display_name": "Butter / Cornichon",
-    "description": "Ingredients+ - Toy Box - Galaxy Toys - Pickup 029 (Possible drops: Butter, Cornichon)"
+    "pickup": "Pickup 029",
+    "area": "Galaxy Toys",
+    "drops": [
+      "Butter",
+      "Cornichon"
+    ]
   },
   {
     "id": "TT_01_PF_001",
-    "name": "Ingredients+ - Twilight Town - Pickup 001",
     "world": "Twilight Town",
-    "display_name": "Apricot / Pear",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 001 (Possible drops: Apricot, Pear)"
+    "pickup": "Pickup 001",
+    "area": "The Neighborhood",
+    "drops": [
+      "Apricot",
+      "Pear"
+    ]
   },
   {
     "id": "TT_01_PF_002",
-    "name": "Ingredients+ - Twilight Town - Pickup 002",
     "world": "Twilight Town",
-    "display_name": "Apricot / Lemon",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 002 (Possible drops: Apricot, Lemon)"
+    "pickup": "Pickup 002",
+    "area": "The Neighborhood",
+    "drops": [
+      "Apricot",
+      "Lemon"
+    ]
   },
   {
     "id": "TT_01_PF_003",
-    "name": "Ingredients+ - Twilight Town - Pickup 003",
     "world": "Twilight Town",
-    "display_name": "Lemon / Pear",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 003 (Possible drops: Lemon, Pear)"
+    "pickup": "Pickup 003",
+    "area": "The Neighborhood",
+    "drops": [
+      "Lemon",
+      "Pear"
+    ]
   },
   {
     "id": "TT_01_PF_004",
-    "name": "Ingredients+ - Twilight Town - Pickup 004",
     "world": "Twilight Town",
-    "display_name": "Apple / Lemon",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 004 (Possible drops: Apple, Lemon)"
+    "pickup": "Pickup 004",
+    "area": "The Neighborhood",
+    "drops": [
+      "Apple",
+      "Lemon"
+    ]
   },
   {
     "id": "TT_01_PF_006",
-    "name": "Ingredients+ - Twilight Town - Pickup 005",
     "world": "Twilight Town",
-    "display_name": "Apple / Pear",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 005 (Possible drops: Apple, Pear)"
+    "pickup": "Pickup 005",
+    "area": "The Neighborhood",
+    "drops": [
+      "Apple",
+      "Pear"
+    ]
   },
   {
     "id": "TT_01_PF_007",
-    "name": "Ingredients+ - Twilight Town - Pickup 006",
     "world": "Twilight Town",
-    "display_name": "Sole / Veal",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 006 (Possible drops: Sole, Veal)"
+    "pickup": "Pickup 006",
+    "area": "The Neighborhood",
+    "drops": [
+      "Sole",
+      "Veal"
+    ]
   },
   {
     "id": "TT_01_PF_008",
-    "name": "Ingredients+ - Twilight Town - Pickup 007",
     "world": "Twilight Town",
-    "display_name": "Caviar / Cornichon",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 007 (Possible drops: Caviar, Cornichon)"
+    "pickup": "Pickup 007",
+    "area": "The Neighborhood",
+    "drops": [
+      "Caviar",
+      "Cornichon"
+    ]
   },
   {
     "id": "TT_01_PF_009",
-    "name": "Ingredients+ - Twilight Town - Pickup 008",
     "world": "Twilight Town",
-    "display_name": "Butter / Chocolate",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 008 (Possible drops: Butter, Chocolate)"
+    "pickup": "Pickup 008",
+    "area": "The Neighborhood",
+    "drops": [
+      "Butter",
+      "Chocolate"
+    ]
   },
   {
     "id": "TT_01_PF_010",
-    "name": "Ingredients+ - Twilight Town - Pickup 009",
     "world": "Twilight Town",
-    "display_name": "Butter / Caviar",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 009 (Possible drops: Butter, Caviar)"
+    "pickup": "Pickup 009",
+    "area": "The Neighborhood",
+    "drops": [
+      "Butter",
+      "Caviar"
+    ]
   },
   {
     "id": "TT_01_PF_011",
-    "name": "Ingredients+ - Twilight Town - Pickup 010",
     "world": "Twilight Town",
-    "display_name": "Caviar / Chocolate",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 010 (Possible drops: Caviar, Chocolate)"
+    "pickup": "Pickup 010",
+    "area": "The Neighborhood",
+    "drops": [
+      "Caviar",
+      "Chocolate"
+    ]
   },
   {
     "id": "TT_01_PF_012",
-    "name": "Ingredients+ - Twilight Town - Pickup 011",
     "world": "Twilight Town",
-    "display_name": "Butter / Chocolate",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 011 (Possible drops: Butter, Chocolate)"
+    "pickup": "Pickup 011",
+    "area": "The Neighborhood",
+    "drops": [
+      "Butter",
+      "Chocolate"
+    ]
   },
   {
     "id": "TT_01_PF_013",
-    "name": "Ingredients+ - Twilight Town - Pickup 012",
     "world": "Twilight Town",
-    "display_name": "Butter / Caviar",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 012 (Possible drops: Butter, Caviar)"
+    "pickup": "Pickup 012",
+    "area": "The Neighborhood",
+    "drops": [
+      "Butter",
+      "Caviar"
+    ]
   },
   {
     "id": "TT_01_PF_014",
-    "name": "Ingredients+ - Twilight Town - Pickup 013",
     "world": "Twilight Town",
-    "display_name": "Eel / Sole",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 013 (Possible drops: Eel, Sole)"
+    "pickup": "Pickup 013",
+    "area": "The Neighborhood",
+    "drops": [
+      "Eel",
+      "Sole"
+    ]
   },
   {
     "id": "TT_01c_F_001",
-    "name": "Ingredients+ - Twilight Town - Pickup 014",
     "world": "Twilight Town",
-    "display_name": "Unknown ingredient",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 014 (Drop unknown)"
+    "pickup": "Pickup 014",
+    "area": "The Neighborhood",
+    "drops": []
   },
   {
     "id": "TT_01c_F_002",
-    "name": "Ingredients+ - Twilight Town - Pickup 015",
     "world": "Twilight Town",
-    "display_name": "Black Trumpet",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 015 (Possible drops: Black Trumpet)"
+    "pickup": "Pickup 015",
+    "area": "The Neighborhood",
+    "drops": [
+      "Black Trumpet"
+    ]
   },
   {
     "id": "TT_01c_F_003",
-    "name": "Ingredients+ - Twilight Town - Pickup 016",
     "world": "Twilight Town",
-    "display_name": "Chanterelle",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 016 (Possible drops: Chanterelle)"
+    "pickup": "Pickup 016",
+    "area": "The Neighborhood",
+    "drops": [
+      "Chanterelle"
+    ]
   },
   {
     "id": "TT_01c_F_004",
-    "name": "Ingredients+ - Twilight Town - Pickup 017",
     "world": "Twilight Town",
-    "display_name": "Unknown ingredient",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 017 (Drop unknown)"
+    "pickup": "Pickup 017",
+    "area": "The Neighborhood",
+    "drops": []
   },
   {
     "id": "TT_01d_F_001",
-    "name": "Ingredients+ - Twilight Town - Pickup 018",
     "world": "Twilight Town",
-    "display_name": "Parsley",
-    "description": "Ingredients+ - Twilight Town - The Neighborhood - Pickup 018 (Possible drops: Parsley)"
+    "pickup": "Pickup 018",
+    "area": "The Neighborhood",
+    "drops": [
+      "Parsley"
+    ]
   }
 ]

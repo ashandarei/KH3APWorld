@@ -43,11 +43,9 @@ def ingredient_checks():
                 map_names.add(maps.get(match[1] + match[2], f"Map {match[1]}_{match[2]}"))
             drops.update(actor_drops.get(actor, ()))
         pickup = spot["name"].rsplit(" - ", 1)[-1]
-        drop_label = "Possible drops: " + ", ".join(sorted(drops)) if drops else "Drop unknown"
         checks.append({
-            "id": spot["id"], "name": spot["name"], "world": spot["world"],
-            "display_name": " / ".join(sorted(drops)) if drops else "Unknown ingredient",
-            "description": f"Ingredients+ - {spot['world']} - {' / '.join(sorted(map_names))} - {pickup} ({drop_label})",
+            "id": spot["id"], "world": spot["world"], "pickup": pickup,
+            "area": " / ".join(sorted(map_names)), "drops": sorted(drops),
         })
     return checks
 

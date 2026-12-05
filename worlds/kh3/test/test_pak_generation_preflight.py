@@ -12,6 +12,38 @@ from .. import PakGenerator
 
 
 class PakGenerationPreflightTest(unittest.TestCase):
+    def test_player_package_includes_reward_export_library_and_debug_bundle(self) -> None:
+        from Utils import read_apignore
+
+        world = Path(PakGenerator.__file__).parent
+        rules = read_apignore(world.parents[1] / "data/GLOBAL.apignore") + read_apignore(world / ".apignore")
+        members = {Path(name).as_posix() for name in rules.match_tree_files(str(world), negate=True)}
+        self.assertIn("export_ap_kh3_randomized_options/__init__.py", members)
+        self.assertIn("client_support/debug_bundle.py", members)
+        self.assertNotIn("export_ap_kh3_randomized_options/__main__.py", members)
+        self.assertNotIn("BridgeStub.py", members)
+        self.assertNotIn("MemoryProbe.py", members)
+        self.assertNotIn("RuntimeReader.py", members)
+        self.assertNotIn("runtime/KH02/MemberVariableLayout.ini", members)
+        self.assertNotIn("runtime/KH02/VTableLayout.ini", members)
+
+    def test_packaged_settings_preserve_every_active_line(self) -> None:
+        from scripts.kh3_apworld_archive import write_apworld
+
+        world = Path(PakGenerator.__file__).parent
+        names = ["runtime/Win64/UE4SS-settings.ini", "runtime/Win64/KINGDOM HEARTS III/UE4SS-settings.ini"]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "settings.zip"
+            write_apworld(output, world, names, "kh3", {})
+            with zipfile.ZipFile(output) as archive:
+                for name in names:
+                    source = (world / name).read_bytes()
+                    packed = archive.read("kh3/" + name)
+                    self.assertLess(len(packed), len(source))
+                    self.assertEqual(packed.splitlines(), [
+                        line for line in source.splitlines() if line.strip() and not line.lstrip().startswith(b";")
+                    ])
+
     def test_generation_needs_no_external_sdk_tools_or_network(self) -> None:
         with patch.dict(os.environ, {"PATH": "", "KH3_DOTNET_PATH": "/missing/dotnet"}, clear=True), \
                 patch.object(PakGenerator.subprocess, "run", side_effect=AssertionError("external process")), \

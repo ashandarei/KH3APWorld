@@ -9,6 +9,11 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+KH3_SETTINGS = {
+    "runtime/Win64/UE4SS-settings.ini",
+    "runtime/Win64/KINGDOM HEARTS III/UE4SS-settings.ini",
+}
+
 
 def file_digest(path: Path) -> str:
     with path.open("rb") as source:
@@ -54,7 +59,15 @@ def write_apworld(output_path: Path, world_directory: Path, files: list[str],
     try:
         with zipfile.ZipFile(temp_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
             for name in files:
-                zf.write(world_directory / name, Path(archive_root, name))
+                source = world_directory / name
+                member = f"{archive_root}/{name}"
+                if archive_root == "kh3" and name in KH3_SETTINGS:
+                    lines = source.read_bytes().splitlines(keepends=True)
+                    settings = b"".join(line for line in lines if line.strip() and not line.lstrip().startswith(b";"))
+                    zf.writestr(zipfile.ZipInfo.from_file(source, member), settings,
+                                compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+                else:
+                    zf.write(source, member)
             zf.writestr(f"{archive_root}/archipelago.json", manifest_json)
         temp_path.chmod(0o644)
         temp_path.replace(output_path)

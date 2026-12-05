@@ -235,7 +235,6 @@ def load_runtime_flag_rows_by_token() -> dict[str, list[str]]:
 
 def build_locations(
     defaults: dict,
-    display_names: dict[str, str],
     key_display_names: dict[str, str],
     key_descriptions: dict[str, str],
     chest_location_descriptions: dict[str, dict[str, str]],
@@ -256,7 +255,6 @@ def build_locations(
                 "source_id": chest_id,
                 **({"location_description": location_description} if location_description else {}),
                 "vanilla_item": reward_id,
-                "vanilla_item_name": display_names.get(reward_id, reward_id),
             })
 
     event_table = defaults.get("Event", {})
@@ -281,7 +279,6 @@ def build_locations(
                     "subtype": category_name,
                     **({"location_description": location_description} if location_description else {}),
                     "vanilla_item": reward_id,
-                    "vanilla_item_name": display_names.get(reward_id, reward_id),
                 })
 
     for label, event_ids in {
@@ -306,7 +303,6 @@ def build_locations(
                     "source_id": event_id,
                     "subtype": category_name,
                     "vanilla_item": reward_id,
-                    "vanilla_item_name": display_names.get(reward_id, reward_id),
                 })
 
     vbonus_table = defaults.get("VBonus", {})
@@ -328,10 +324,6 @@ def build_locations(
                     key: value.replace("\u0000", "")
                     for key, value in sorted(payload.items())
                 },
-                "vanilla_item_names": {
-                    key: display_names.get(value.replace("\u0000", ""), value.replace("\u0000", ""))
-                    for key, value in sorted(payload.items())
-                },
             })
 
     lucky_mark_table = defaults.get("LuckyMark", {})
@@ -344,7 +336,6 @@ def build_locations(
             "source_table": "LuckyMark",
             "source_id": milestone,
             "vanilla_item": reward_id,
-            "vanilla_item_name": display_names.get(reward_id, reward_id),
         })
 
     level_up_table = defaults.get("LevelUp", {})
@@ -357,10 +348,6 @@ def build_locations(
             "source_id": level,
             "vanilla_items": {
                 key: value.replace("\u0000", "")
-                for key, value in sorted(payload.items())
-            },
-            "vanilla_item_names": {
-                key: display_names.get(value.replace("\u0000", ""), value.replace("\u0000", ""))
                 for key, value in sorted(payload.items())
             },
         })
@@ -391,7 +378,6 @@ def main() -> None:
     chest_location_descriptions = descriptions["chest_location_descriptions"]
     locations = build_locations(
         defaults,
-        display_names,
         key_display_names,
         key_descriptions,
         chest_location_descriptions,

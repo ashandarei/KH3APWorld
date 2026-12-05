@@ -80,12 +80,12 @@ from ..export_ap_kh3_randomized_options import (
     apply_vbonus_override,
     bridge_only_item_runtime_token,
     build_item_name_to_token,
-    build_remote_hint_placements_from_multidata,
     enforce_fixed_sora_chrinit_abilities,
     export_randomized_options_from_bridge_data,
     suppress_default_base_chrinit_abilities,
 )
 from ..export_ap_kh3_randomized_options import RAW_ITEM_DISPLAY_NAMES as EXPORT_RAW_ITEM_DISPLAY_NAMES
+from ..export_ap_kh3_randomized_options.__main__ import build_remote_hint_placements_from_multidata
 from ..Items import ABILITY_ITEM_NAMES, classify_item
 from ..Locations import location_name_to_id
 from ..Options import (

@@ -35,7 +35,6 @@ from .BridgeSession import KH3BridgeSession
 from .platform_support import process_status as _process_status
 from .platform_support.save_paths import default_save_directory, normalize_save_directory
 from .RuntimeProfiler import configure_python_profiler, record_python_profile_sample
-from .RuntimeReader import KH3RuntimeSavepointReader
 from .transport.pipe_transport import transport_for
 
 _subprocess_stdout_text = _process_status._subprocess_stdout_text
@@ -557,6 +556,8 @@ class RuntimeSavepointBackend:
         self.reporter = reporter or _default_reporter()
 
     def run(self, session: KH3BridgeSession, status_writer: BridgeRuntimeStatusWriter | None = None) -> int:
+        from .RuntimeReader import KH3RuntimeSavepointReader
+
         reader = KH3RuntimeSavepointReader(
             save_dir=self.save_dir,
             process_name=self.process_name,
