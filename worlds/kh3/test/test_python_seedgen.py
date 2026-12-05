@@ -16,7 +16,7 @@ import pytest
 
 from .. import PakGenerator
 from ..Pak import PakReader
-from ..seedgen.assets import Asset, Reader, fstring, get, name_hash
+from ..seedgen.assets import Asset, AssetError, Reader, fstring, get, name_hash
 from ..seedgen.generator import FINGERPRINT_PATH, METADATA_PATH, generate_seed
 from ..seedgen.localization import Locres, make_hints
 from ..seedgen.presentation import text_ids
@@ -209,6 +209,16 @@ def test_cooked_templates_roundtrip_without_losing_opaque_properties(templates, 
     primary, sidecar = asset.encode()
     assert primary == path.read_bytes()
     assert sidecar == path.with_suffix(".uexp").read_bytes()
+
+
+def test_truncated_scalar_and_fname_leave_reader_at_failing_field():
+    reader = Reader(b"\x01\x02\x03")
+    assert reader.unpack("B") == 1
+    with pytest.raises(AssetError, match="Truncated asset at 0x1, requesting 4 bytes"):
+        reader.unpack("i")
+    with pytest.raises(AssetError, match="Truncated asset at 0x1, requesting 8 bytes"):
+        reader.name()
+    assert reader.pos == 1
 
 
 def test_new_name_hashes_match_existing_unreal_name_map(templates):

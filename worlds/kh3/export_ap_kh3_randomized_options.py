@@ -1120,6 +1120,8 @@ def export_randomized_options_from_bridge_data(
     chrinit_sora_have_ability: list[str] | str | None = None,
     event_reward_override: list[str] | str | None = None,
     race_mode: bool = False,
+    include_hint_locations: bool = True,
+    remote_hint_placements: list[dict[str, Any]] | None = None,
 ) -> ExportResult:
     if race_mode:
         from .RaceMode import race_export_location
@@ -1178,13 +1180,9 @@ def export_randomized_options_from_bridge_data(
         item_id = int(raw_item_id) if raw_item_id is not None else 0
         item_classification = int(bridge_location.get("assigned_item_classification") or 0)
         is_foreign_item = recipient_slot != slot
+        item_display_name = build_archipelago_item_display_name(assigned_item_name, recipient_name, is_foreign_item)
         bridge_delivery_required = bool(bridge_location.get("bridge_delivery_required"))
         if is_foreign_item:
-            item_display_name = build_archipelago_item_display_name(
-                assigned_item_name,
-                recipient_name,
-                is_foreign_item,
-            )
             token = build_foreign_item_placeholder_token(ap_location_id)
             runtime_token = foreign_item_placeholder_runtime_token
             foreign_item_placements.append(
@@ -1228,11 +1226,6 @@ def export_randomized_options_from_bridge_data(
                     token = bridge_delivered_local_reward_token(bridge_location["type"], ap_location_id)
                     bridge_delivery_required = True
 
-        item_display_name = build_archipelago_item_display_name(
-            assigned_item_name,
-            recipient_name,
-            is_foreign_item,
-        )
         location_type = bridge_location["type"]
         export_token = token
         if location_type == "synthesis":
@@ -1350,7 +1343,7 @@ def export_randomized_options_from_bridge_data(
             sample_locations = ", ".join(sorted(locations)[:3])
             lines.append(f"{item_name}: {sample_locations}")
         raise RuntimeError(
-            "KH3 container contains item names that cannot be mapped into KH3 reward tokens.\n"
+            "KH3 seed contains item names that cannot be mapped into KH3 reward tokens.\n"
             + "\n".join(lines)
         )
 
@@ -1372,7 +1365,9 @@ def export_randomized_options_from_bridge_data(
         lucky_mark_bridge_source_ids,
         seed_material=archive_name,
     )
-    hint_locations = [] if race_mode else build_hint_location_entries(placement_entries, slot)
+    hint_locations = []
+    if include_hint_locations and not race_mode:
+        hint_locations = build_hint_location_entries(placement_entries, slot, remote_hint_placements)
     foreign_item_manifest = {
         "archive_name": archive_name,
         "kh3_slot": slot,
@@ -1413,341 +1408,75 @@ def export_randomized_options_from_bridge_data(
         foreign_item_manifest=foreign_item_manifest,
         placement_summary=placement_summary,
     )
+
+
+def _resolve_archive_rewards(
+    multidata: dict[str, Any], slot: int, bridge_locations: list[dict[str, Any]],
+    item_names: dict[str, dict[int, str]],
+) -> list[dict[str, Any]]:
+    from .SlotData import seed_reward_assignment
+
+    assignments = multidata["locations"].get(slot)
+    if assignments is None:
+        raise ArchiveValidationError(f"Archive locations mapping is missing KH3 slot {slot}.")
+    assignments = dict(assignments.items() if hasattr(assignments, "items") else assignments)
+    resolved = []
+    errors = []
+    for location in bridge_locations:
+        address = location["ap_location_id"]
+        if address not in assignments:
+            raise KeyError(f"AP location id {address} missing from archive assignments.")
+        item_id, player, classification = assignments[address]
+        game = "Kingdom Hearts III" if player == slot else get_slot_game(multidata, player)
+        if game is None or (name := item_names.get(game, {}).get(item_id)) is None:
+            location_name = location["ap_location_name"]
+            if player == slot:
+                errors.append(f"{location_name} uses item id {item_id} not found in KH3 datapackage.")
+            else:
+                errors.append(f"{location_name} assigned item id {item_id} for slot {player} "
+                              f"({game or 'unknown game'}); could not resolve item name.")
+            continue
+        reward = seed_reward_assignment(item_id, player, classification, slot, get_slot_name(multidata, player),
+                                        game, name)
+        resolved.append({**location, **reward})
+    if errors:
+        raise RuntimeError(
+            "Archive contains assignments that could not be resolved into KH3 local items or foreign-item placeholders.\n"
+            + "\n".join(errors[:20])
+        )
+    return resolved
 
 
 def export_randomized_options(args: argparse.Namespace) -> ExportResult:
-    default_options = load_default_kh3(args.default_kh3, args.default_kh3_overrides)
-    suppressed_level_up_path_rewards = suppress_level_up_path_rewards(default_options)
-    suppressed_always_on_events = suppress_always_on_event_rewards(default_options)
-    extracted_data = load_json(args.extracted_data)
     multidata = load_multidata(args.ap_zip, args.runtime_root)
     slot = resolve_kh3_slot(multidata, args.slot)
+    slot_data = require_kh3_slot_data(multidata, slot)
+    locations = slot_data["bridge"]["locations"]
+    race = bool(multidata.get("race_mode") or slot_data.get("race_mode"))
+    include_hint_locations = not race and not slot_data.get("kh3_seed", {}).get("secret_reports")
+    remote_hints = []
+    if not race:
+        item_names = build_game_item_id_to_name(multidata)
+        if "Kingdom Hearts III" not in item_names:
+            raise ArchiveValidationError("Archive datapackage is missing Kingdom Hearts III item metadata.")
+        locations = _resolve_archive_rewards(multidata, slot, locations, item_names)
+        if include_hint_locations:
+            remote_hints = build_remote_hint_placements_from_multidata(multidata, slot, item_names["Kingdom Hearts III"])
 
-    slot_data_entry = require_kh3_slot_data(multidata, slot)
-    bridge_locations = slot_data_entry["bridge"]["locations"]
-    slot_randomizer_config = slot_data_entry.get("kh3_randomizer")
-    if multidata.get("race_mode") or slot_data_entry.get("race_mode"):
-        return export_randomized_options_from_bridge_data(
-            default_kh3=args.default_kh3,
-            default_kh3_overrides=args.default_kh3_overrides,
-            extracted_data_path=args.extracted_data,
-            bridge_locations=bridge_locations,
-            slot=slot,
-            slot_name=get_slot_name(multidata, slot),
-            archive_name=args.ap_zip.name,
-            randomizer_config=slot_randomizer_config,
-            chrinit_sora_have_ability=args.chrinit_sora_have_ability,
-            event_reward_override=args.event_reward_override,
-            race_mode=True,
-        )
-    suppressed_default_base_chrinit_abilities = suppress_default_base_chrinit_abilities(
-        default_options,
-        slot_randomizer_config,
-    )
-    location_assignments = multidata["locations"].get(slot)
-    if location_assignments is None:
-        raise ArchiveValidationError(f"Archive locations mapping is missing KH3 slot {slot}.")
-    location_id_to_assignment = dict(location_assignments.items()) if hasattr(location_assignments, "items") else dict(location_assignments)
-    game_item_id_to_name = build_game_item_id_to_name(multidata)
-    kh3_item_id_to_name = game_item_id_to_name.get("Kingdom Hearts III")
-    if kh3_item_id_to_name is None:
-        raise ArchiveValidationError("Archive datapackage is missing Kingdom Hearts III item metadata.")
-    item_name_to_token = build_item_name_to_token(extracted_data)
-    extracted_location_map = build_extracted_location_map(extracted_data)
-    foreign_item_placeholder_runtime_token = item_name_to_token.get(
-        FOREIGN_ITEM_PLACEHOLDER_NAME,
-        FOREIGN_ITEM_PLACEHOLDER_RUNTIME_TOKEN,
-    )
-    if foreign_item_placeholder_runtime_token is None:
-        raise RuntimeError(
-            f"Required runtime placeholder item '{FOREIGN_ITEM_PLACEHOLDER_NAME}' is missing from extracted KH3 item data."
-        )
-
-    unsupported_items: dict[str, set[str]] = {}
-    unsupported_assignments: list[str] = []
-    foreign_item_placements: list[ForeignItemPlacement] = []
-    placement_entries: list[dict[str, Any]] = []
-    kh3_player_name = get_slot_name(multidata, slot)
-    lucky_mark_native_item_rows = LuckyMarkNativeItemRowAllocator()
-    chrinit_injection = apply_chrinit_sora_have_ability_injection(
-        default_options,
-        args.chrinit_sora_have_ability,
-        item_name_to_token,
-    )
-    fixed_sora_chrinit_abilities = enforce_fixed_sora_chrinit_abilities(default_options)
-    lucky_mark_batch_rows = configure_lucky_mark_batch_rows(
-        default_options,
-        slot_randomizer_config,
-        bridge_locations,
-        seed_material=args.ap_zip.name,
-    )
-
-    for bridge_location in bridge_locations:
-        ap_location_id = bridge_location["ap_location_id"]
-        if ap_location_id not in location_id_to_assignment:
-            raise KeyError(f"AP location id {ap_location_id} missing from archive assignments.")
-
-        item_id, player, item_classification = location_id_to_assignment[ap_location_id]
-        recipient_name = get_slot_name(multidata, player)
-        assigned_item_name: str
-        assigned_item_game: str
-        runtime_token: str
-        is_foreign_item = player != slot
-        bridge_delivery_required = bool(bridge_location.get("bridge_delivery_required"))
-        if player != slot:
-            target_game = get_slot_game(multidata, player)
-            foreign_item_name = None
-            if target_game is not None:
-                foreign_item_name = game_item_id_to_name.get(target_game, {}).get(item_id)
-            if foreign_item_name is None:
-                unsupported_assignments.append(
-                    f"{bridge_location['ap_location_name']} assigned item id {item_id} for slot {player} ({target_game or 'unknown game'}); could not resolve item name."
-                )
-                continue
-
-            token = build_foreign_item_placeholder_token(ap_location_id)
-            runtime_token = foreign_item_placeholder_runtime_token
-            assigned_item_name = foreign_item_name
-            assigned_item_game = target_game or "Unknown"
-            item_display_name = build_archipelago_item_display_name(
-                assigned_item_name,
-                recipient_name,
-                is_foreign_item,
-            )
-            foreign_item_placements.append(
-                ForeignItemPlacement(
-                    ap_location_id=ap_location_id,
-                    ap_location_name=bridge_location["ap_location_name"],
-                    location_type=bridge_location["type"],
-                    source_table=bridge_location["source_table"],
-                    source_id=bridge_location["source_id"],
-                    placeholder_item_name=FOREIGN_ITEM_PLACEHOLDER_NAME,
-                    placeholder_token=token,
-                    placeholder_runtime_token=foreign_item_placeholder_runtime_token,
-                    item_id=item_id,
-                    item_name=foreign_item_name,
-                    item_display_name=item_display_name,
-                    item_game=target_game or "Unknown",
-                    recipient_slot=player,
-                    recipient_name=recipient_name,
-                )
-            )
-        else:
-            item_name = kh3_item_id_to_name.get(item_id)
-            if item_name is None:
-                unsupported_assignments.append(
-                    f"{bridge_location['ap_location_name']} uses item id {item_id} not found in KH3 datapackage."
-                )
-                continue
-
-            bridge_runtime_token = bridge_only_item_runtime_token(item_name)
-            if bridge_runtime_token is not None:
-                token = bridge_delivered_local_reward_token(bridge_location["type"], ap_location_id)
-                runtime_token = bridge_runtime_token
-                bridge_delivery_required = True
-            else:
-                token = item_name_to_token.get(item_name)
-                if token is None:
-                    unsupported_items.setdefault(item_name, set()).add(bridge_location["ap_location_name"])
-                    continue
-                runtime_token = token
-                if local_seeded_reward_requires_bridge_delivery(
-                    bridge_location.get("bridge_key"),
-                    bridge_location["type"],
-                    runtime_token,
-                    persistent_chests=bridge_location.get("chest_persistence_version") == 1,
-                ):
-                    token = bridge_delivered_local_reward_token(bridge_location["type"], ap_location_id)
-                    bridge_delivery_required = True
-            assigned_item_name = item_name
-            assigned_item_game = "Kingdom Hearts III"
-
-        item_display_name = build_archipelago_item_display_name(
-            assigned_item_name,
-            recipient_name,
-            is_foreign_item,
-        )
-        location_type = bridge_location["type"]
-        export_token = token
-        if location_type == "synthesis":
-            # Completion flags supply the one-time AP check; crafting remains native.
-            bridge_delivery_required = True
-        if location_type == "shop":
-            export_token = str(
-                bridge_location.get("shop_item_token")
-                or build_foreign_item_placeholder_token(ap_location_id)
-            )
-            bridge_delivery_required = True
-        if location_type == "lucky_emblem" and (is_foreign_item or bridge_delivery_required):
-            export_token = build_lucky_mark_foreign_item_native_token(
-                ap_location_id,
-                native_item_row_name=lucky_mark_native_item_rows.row_name_for(ap_location_id),
-            )
-        native_reward_token = (
-            native_reward_token_for_foreign_location(location_type, export_token)
-            if is_foreign_item
-            else export_token
-        )
-        suppress_vbonus_reward = (
-            location_type == "vbonus"
-            and (is_foreign_item or bridge_delivery_required)
-        )
-
-        if location_type == "treasure":
-            if bridge_location.get("chest_persistence_version") == 1:
-                native_reward_token = SUPPRESSED_ALWAYS_ON_EVENT_TOKEN
-            apply_treasure_override(default_options, bridge_location, native_reward_token)
-        elif location_type == "event":
-            apply_event_override(default_options, bridge_location, native_reward_token)
-        elif location_type == "lucky_emblem":
-            apply_lucky_mark_override(default_options, bridge_location, native_reward_token)
-        elif location_type == "synthesis":
-            pass
-        elif location_type == "keyblade_upgrade":
-            default_options["WeaponEnhance"][bridge_location["source_id"]]["Ability"] = "ETresAbilityKind::NONE\0"
-        elif location_type == "photo_mission":
-            pass
-        elif location_type == "level_up":
-            # Level checks report through AP; their placed reward is delivered
-            # by the bridge and is not constrained by the native LevelUp DT.
-            pass
-        elif location_type == "vbonus":
-            extracted_location = extracted_location_map[LocationKey(bridge_location["source_table"], bridge_location["source_id"])]
-            apply_vbonus_override(
-                default_options,
-                bridge_location,
-                extracted_location,
-                native_reward_token,
-                suppress_reward=suppress_vbonus_reward,
-            )
-        elif location_type == "shop":
-            # Shop purchases are represented by their seed-unique item row;
-            # no existing vanilla reward table needs an override here.
-            pass
-        elif location_type in BRIDGE_ONLY_LOCATION_TYPES:
-            # Completion is reported by the runtime or client bridge. Synthetic
-            # checks have no seed-pak row to edit; AP delivers local items.
-            pass
-        else:
-            raise ValueError(f"Unsupported bridge location type: {location_type}")
-
-        if bridge_delivery_required:
-            bridge_location["bridge_delivery_required"] = True
-
-        placement_entries.append(
-            {
-                "ap_location_id": ap_location_id,
-                "ap_location_name": bridge_location["ap_location_name"],
-                "bridge_key": bridge_location["bridge_key"],
-                "location_type": location_type,
-                "source_table": bridge_location["source_table"],
-                "source_id": bridge_location["source_id"],
-                "world": bridge_location.get("world"),
-                "location_description": bridge_location.get("location_description"),
-                "location_game": "Kingdom Hearts III",
-                "location_player_slot": slot,
-                "location_player_name": kh3_player_name,
-                "is_remote_location": False,
-                "item_id": item_id,
-                "item_classification": int(item_classification),
-                "item_name": assigned_item_name,
-                "item_display_name": item_display_name,
-                "item_game": assigned_item_game,
-                "recipient_slot": player,
-                "recipient_name": recipient_name,
-                "is_foreign_item": is_foreign_item,
-                "export_token": export_token,
-                "native_reward_token": native_reward_token,
-                "runtime_token": runtime_token,
-                "bridge_delivery_required": bridge_delivery_required,
-                **({
-                    "shop_item_token": export_token,
-                    "shop_price": int(bridge_location.get("shop_price") or 0),
-                } if location_type == "shop" else {}),
-            }
-        )
-
-    if unsupported_assignments:
-        message = "\n".join(unsupported_assignments[:20])
-        raise RuntimeError(
-            "Archive contains assignments that could not be resolved into KH3 local items or foreign-item placeholders.\n"
-            f"{message}"
-        )
-
-    if unsupported_items:
-        lines = []
-        for item_name, locations in sorted(unsupported_items.items()):
-            sample_locations = ", ".join(sorted(locations)[:3])
-            lines.append(f"{item_name}: {sample_locations}")
-        raise RuntimeError(
-            "Archive contains item names that cannot be mapped into KH3 reward tokens.\n"
-            + "\n".join(lines)
-        )
-
-    event_reward_overrides = apply_event_reward_overrides(
-        default_options,
-        args.event_reward_override,
-        item_name_to_token,
-    )
-    level_up_limit = read_level_up_limit_for_export(slot_randomizer_config)
-    lucky_emblem_limit = read_lucky_emblem_limit_for_export(slot_randomizer_config, bridge_locations)
-    lucky_mark_bridge_source_ids = {
-        str(location.get("source_id"))
-        for location in bridge_locations
-        if location.get("source_table") == "LuckyMark"
-    }
-    suppressed_lucky_emblem_limit_rewards = suppress_lucky_mark_rewards_above_limit(
-        default_options,
-        lucky_emblem_limit,
-        lucky_mark_bridge_source_ids,
-        seed_material=args.ap_zip.name,
-    )
-    hint_locations = []
-    if not slot_data_entry.get("kh3_seed", {}).get("secret_reports"):
-        # The standalone exporter can still describe archive placements for diagnostics.
-        hint_locations = build_hint_location_entries(
-            placement_entries, slot, build_remote_hint_placements_from_multidata(multidata, slot, kh3_item_id_to_name),
-        )
-
-    foreign_item_manifest = {
-        "archive_name": args.ap_zip.name,
-        "kh3_slot": slot,
-        "kh3_player_name": kh3_player_name,
-        "placeholder_item_name": FOREIGN_ITEM_PLACEHOLDER_NAME,
-        "placeholder_token": FOREIGN_ITEM_PLACEHOLDER_TOKEN,
-        "legacy_placeholder_token": FOREIGN_ITEM_PLACEHOLDER_TOKEN,
-        "placeholder_token_prefix": FOREIGN_ITEM_PLACEHOLDER_TOKEN_PREFIX,
-        "placeholder_runtime_token": foreign_item_placeholder_runtime_token,
-        "foreign_item_count": len(foreign_item_placements),
-        "foreign_items": [asdict(placement) for placement in foreign_item_placements],
-    }
-    placement_summary = {
-        "archive_name": args.ap_zip.name,
-        "kh3_slot": slot,
-        "kh3_player_name": kh3_player_name,
-        "location_count": len(placement_entries),
-        "local_item_count": sum(1 for entry in placement_entries if not entry["is_foreign_item"]),
-        "foreign_item_count": sum(1 for entry in placement_entries if entry["is_foreign_item"]),
-        "chrinit_injection": chrinit_injection,
-        "fixed_sora_chrinit_abilities": fixed_sora_chrinit_abilities,
-        "suppressed_always_on_events": suppressed_always_on_events,
-        "suppressed_default_base_chrinit_abilities": suppressed_default_base_chrinit_abilities,
-        "level_up_limit": level_up_limit,
-        "suppressed_level_up_path_rewards": suppressed_level_up_path_rewards,
-        "lucky_emblem_limit": lucky_emblem_limit,
-        "lucky_emblems_per_check": lucky_mark_batch_rows["batch_size"],
-        "lucky_mark_batch_rows": lucky_mark_batch_rows,
-        "suppressed_lucky_emblem_limit_rewards": suppressed_lucky_emblem_limit_rewards,
-        "event_reward_overrides": event_reward_overrides,
-        "locations": placement_entries,
-        "hint_location_count": len(hint_locations),
-        "hint_locations": hint_locations,
-    }
-
-    return ExportResult(
-        randomized_options=default_options,
-        foreign_item_manifest=foreign_item_manifest,
-        placement_summary=placement_summary,
+    return export_randomized_options_from_bridge_data(
+        default_kh3=args.default_kh3,
+        default_kh3_overrides=args.default_kh3_overrides,
+        extracted_data_path=args.extracted_data,
+        bridge_locations=locations,
+        slot=slot,
+        slot_name=get_slot_name(multidata, slot),
+        archive_name=args.ap_zip.name,
+        randomizer_config=slot_data.get("kh3_randomizer"),
+        chrinit_sora_have_ability=args.chrinit_sora_have_ability,
+        event_reward_override=args.event_reward_override,
+        race_mode=race,
+        include_hint_locations=include_hint_locations,
+        remote_hint_placements=remote_hints,
     )
 
 

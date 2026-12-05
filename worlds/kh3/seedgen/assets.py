@@ -9,9 +9,16 @@ from __future__ import annotations
 import struct
 import zlib
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 MAGIC = 0x9E2A83C1
+_FNAME = struct.Struct("<ii")
+
+
+@lru_cache(maxsize=32)
+def _little_endian_struct(fmt: str) -> struct.Struct:
+    return struct.Struct("<" + fmt)
 
 
 class AssetError(ValueError):
@@ -29,8 +36,16 @@ class Reader:
         self.pos += size
         return value
 
+    def _unpack_struct(self, layout: struct.Struct):
+        end = self.pos + layout.size
+        if self.pos < 0 or end > len(self.data):
+            raise AssetError(f"Truncated asset at {self.pos:#x}, requesting {layout.size} bytes")
+        values = layout.unpack_from(self.data, self.pos)
+        self.pos = end
+        return values
+
     def unpack(self, fmt):
-        return struct.unpack("<" + fmt, self.take(struct.calcsize("<" + fmt)))[0]
+        return self._unpack_struct(_little_endian_struct(fmt))[0]
 
     def string(self):
         size = self.unpack("i")
@@ -45,11 +60,14 @@ class Reader:
         return value[:-1]
 
     def name(self):
-        index, number = struct.unpack("<ii", self.take(8))
+        index, number = self._unpack_struct(_FNAME)
         if not 0 <= index < len(self.asset.names) or number < 0:
             raise AssetError(f"Invalid FName {index}:{number}")
         base = self.asset.names[index]
-        value = f"{base}_{number - 1}" if number else base
+        if not number:
+            # The package name table already indexed every unnumbered name.
+            return base
+        value = f"{base}_{number - 1}"
         self.asset.name_indexes.setdefault(value, (index, number))
         return value
 
