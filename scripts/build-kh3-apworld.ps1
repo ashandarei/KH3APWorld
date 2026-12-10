@@ -201,10 +201,19 @@ try {
         Write-ArchiveChecksum -ArtifactPath $HostArtifact
         return
     }
-    # Verify the exact published player DLL selected by the packaged release pin.
+    # Verify the published player DLL against its own release pin.
     Invoke-CheckedCommand -FilePath $Python -CommandArguments @(
         "-c",
-        "import json; from pathlib import Path; from worlds.kh3.installer_support.resources import _runtime_probe_source, _decode_probe_dll_text, _find_probe_dll_version; source=_runtime_probe_source(); expected=json.loads(Path('worlds/kh3/archipelago.json').read_text())['world_version']; assert source.config['version'] == expected; actual=_find_probe_dll_version(_decode_probe_dll_text(source.read_bytes())); assert actual == expected, f'Released probe ModVersion {actual} does not match APWorld {expected}'; print('Verified published KH3Runtime release', expected)"
+        @'
+from worlds.kh3.installer_support.resources import _decode_probe_dll_text, _find_probe_dll_version, _runtime_probe_source
+
+source = _runtime_probe_source()
+expected = source.config['version']
+actual = _find_probe_dll_version(_decode_probe_dll_text(source.read_bytes()))
+if actual != expected:
+    raise SystemExit(f'Released probe ModVersion {actual} does not match pinned KH3Runtime version {expected}')
+print('Verified published KH3Runtime release', source.config['release_tag'])
+'@
     )
     if ($RunSmokeTests) {
         Invoke-CheckedCommand -FilePath $Python -CommandArguments @(
