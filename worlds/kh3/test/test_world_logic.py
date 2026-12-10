@@ -1328,10 +1328,10 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
                     self.assertTrue(self.get_location_by_source("VBonus", "Vbonus_014").can_reach(state))
                 self.assertFalse(level_ups.can_reach(state))
 
-    def test_one_farm_unlocks_all_levels_in_either_battle_level_mode(self) -> None:
+    def test_level_lock_off_allows_all_levels_from_one_farm(self) -> None:
         for battle_level_mode in ("off", "sora_level"):
             with self.subTest(battle_level_mode=battle_level_mode):
-                self.options = {"battle_level_mode": battle_level_mode}
+                self.options = {"battle_level_mode": battle_level_mode, "level_lock": "off"}
                 self.world_setup()
                 locations = [
                     self.multiworld.get_location(f"Level Ups - Sora Level {level}", self.player)
@@ -1343,6 +1343,46 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
                         state.collect(self.world.create_item("Ability: Air Slide"))
                         state.collect(self.world.create_item(self.world.portal_unlock_items[region]))
                         self.assertTrue(all(location.can_reach(state) for location in locations))
+
+    def test_level_lock_bands_count_reachable_story_worlds(self) -> None:
+        self.options = {"default_base_abilities": False, "kh02_enabled": False,
+                        "exp_multiplier": "20_0x", "level_up_limit": 99}
+        self.world_setup()
+        self.assertTrue(self.world.options.level_lock.value)
+        state = self._state_without_precollected_items()
+        locations = self.multiworld.get_region("Level Ups", self.player).locations
+
+        def assert_reachable_through(highest):
+            reachable_levels = {int(location.name.rsplit(" ", 1)[-1])
+                                for location in locations if location.can_reach(state)}
+            self.assertEqual(reachable_levels, set(range(2, highest + 1)))
+
+        state.collect(self.world.create_item(self.world.portal_unlock_items["Toy Box"]))
+        assert_reachable_through(8)
+        state.collect(self.world.create_item("Ability: Block"))
+        for region in ("Olympus", "Twilight Town"):
+            state.collect(self.world.create_item(self.world.portal_unlock_items[region]))
+            self.assertTrue(self.multiworld.get_region(region, self.player).can_reach(state))
+            assert_reachable_through(8)
+
+        state.collect(self.world.create_item(self.world.portal_unlock_items["The Caribbean"]))
+        assert_reachable_through(8)
+        state.collect(self.world.create_item("Ability: Air Slide"))
+        assert_reachable_through(15)
+
+        for region, highest in (("Arendelle", 22), ("Kingdom of Corona", 29),
+                                ("San Fransokyo", 36)):
+            state.collect(self.world.create_item(self.world.portal_unlock_items[region]))
+            assert_reachable_through(highest)
+
+        state.collect(self.world.create_item("Unlock: Attraction Flow"))
+        for region in ("Keyblade Graveyard", "Re Mind", "Data Battles", "Dark World"):
+            state.collect(self.world.create_item(self.world.portal_unlock_items[region]))
+            self.assertTrue(self.multiworld.get_region(region, self.player).can_reach(state))
+            assert_reachable_through(36)
+
+        state.collect(self.world.create_item(self.world.portal_unlock_items["Monstropolis"]))
+        assert_reachable_through(99)
 
     def test_olympus_does_not_unlock_level_checks_past_first_wall(self) -> None:
         self.options = {"wall_run_mode": "shared", "default_base_abilities": False}
@@ -1364,16 +1404,23 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
                 self.assertTrue(agora.can_reach(state))
                 self.assertFalse(level_up.can_reach(state))
 
-    def test_kh02_xp_farm_requires_enabled_chapter_and_dark_world_access(self) -> None:
+    def test_dark_world_and_kh02_do_not_count_as_xp_farming_worlds(self) -> None:
         for enabled in (False, True):
             with self.subTest(kh02_enabled=enabled):
                 self.options = {"kh02_enabled": enabled}
                 self.world_setup()
-                level_up = self.multiworld.get_location("Level Ups - Sora Level 99", self.player)
+                first_band = self.get_location_by_source("LevelUp", "8")
+                second_band = self.get_location_by_source("LevelUp", "9")
                 state = self._state_without_precollected_items()
-                self.assertFalse(level_up.can_reach(state))
+                self.assertFalse(first_band.can_reach(state))
                 state.collect(self.world.create_item(self.world.portal_unlock_items["Dark World"]))
-                self.assertEqual(level_up.can_reach(state), enabled)
+                self.assertTrue(self.multiworld.get_region("Dark World", self.player).can_reach(state))
+                if enabled:
+                    self.assertTrue(self.multiworld.get_region("Kingdom Hearts 0.2", self.player).can_reach(state))
+                self.assertFalse(first_band.can_reach(state))
+                state.collect(self.world.create_item(self.world.portal_unlock_items["Toy Box"]))
+                self.assertTrue(first_band.can_reach(state))
+                self.assertFalse(second_band.can_reach(state))
 
     def test_level_ups_reject_keyblades_and_goal_items(self) -> None:
         self.world_setup()

@@ -32,6 +32,7 @@ from .Data import (
     EVENT_LOGIC_REQUIREMENTS,
     HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT,
     INGREDIENT_LOGIC_REQUIREMENTS,
+    LEVELS_PER_XP_WORLD,
     LEVEL_UP_XP_SOURCE_REGION_NAMES,
     LUCKY_EMBLEM_LOGIC_REQUIREMENTS_BY_WORLD,
     PORTAL_KEYBLADE_REGION_LOCKS,
@@ -147,10 +148,23 @@ def set_rules(world) -> None:
         for routes in spot_requirements
     )
 
+    xp_source_rules = tuple(
+        CanReachRegion(name) for name in sorted(LEVEL_UP_XP_SOURCE_REGION_NAMES & existing_region_names)
+    )
+    level_up_band_rules = ()
+    if world.options.level_lock.value:
+        level_up_band_rules = tuple(
+            CountReachableRules(*xp_source_rules, count=count, label="reachable EXP farming worlds")
+            for count in range(1, len(xp_source_rules) + 1)
+        )
+
     @cache
     def location_rule(source_key, *, include_chest_lock=True):
         row = rows_by_source_key[source_key]
         rule = True_()
+        if source_key[0] == "LevelUp" and level_up_band_rules:
+            band_index = (int(source_key[1]) - 2) // LEVELS_PER_XP_WORLD
+            rule &= level_up_band_rules[min(band_index, len(level_up_band_rules) - 1)]
         if (source_key[0] == "KH02" and source_key[1] in KH02_MAGIC_REQUIRED_SOURCE_IDS
                 and MAGIC_UNLOCK_ITEM not in starting_logic_item_names):
             rule &= Has(MAGIC_UNLOCK_ITEM)
@@ -282,8 +296,7 @@ def set_rules(world) -> None:
         elif region_name in portal_items:
             rule = Has(portal_items[region_name])
         elif region_name == "Level Ups":
-            xp_sources = LEVEL_UP_XP_SOURCE_REGION_NAMES | {KH02_WORLD}
-            rule = Or(*(CanReachRegion(source) for source in sorted(xp_sources & existing_region_names)))
+            rule = Or(*xp_source_rules)
         # Story worlds rely on their check-level combat requirements.
         # Only Data Battles retains the three tier-one world access gate.
         if region_name == "Data Battles":
