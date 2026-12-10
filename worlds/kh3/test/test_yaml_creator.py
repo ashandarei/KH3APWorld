@@ -15,7 +15,7 @@ import yaml
 
 from Generate import roll_settings
 from ..yaml_options import GAME, PlayerOptions, SettingsValidationError, catalog, clamp_range_value, entry_label
-from ..yaml_presets import PresetStore
+from ..yaml_presets import PresetStore, load_builtin_preset
 
 
 def test_range_clamping_preserves_special_and_unfinished_values():
@@ -50,6 +50,28 @@ def test_validation_reports_multiple_fields_and_conflicts_together():
         model.export_text()
     assert set(caught.value.issues) == {"heart_piece_count", "death_link", "local_items", "non_local_items"}
     assert yaml.safe_load(model.draft_text())[GAME]["heart_piece_count"] == "oops"
+
+
+@pytest.mark.parametrize("name,hearts,worlds,exp,data_pool,space", [
+    ("Fast", 3, 0, "10_0x", "junk", False),
+    ("Medium", 7, 3, "3_0x", "junk", False),
+    ("Long", 15, 5, "3_0x", "randomize", False),
+    ("Extreme", 30, 7, "3_0x", "randomize", True),
+])
+def test_builtin_presets_export_valid_player_yaml(name, hearts, worlds, exp, data_pool, space):
+    model = load_builtin_preset(name)
+    model.name = "Sora"
+    exported = model.export_text()
+    assert PlayerOptions.from_text(exported).values == model.values
+    rolled = roll_settings(yaml.safe_load(exported))
+    assert rolled.name == "Sora"
+    assert rolled.heart_piece_count.value == hearts
+    assert rolled.worlds_required.value == worlds
+    assert rolled.exp_multiplier.current_key == exp
+    assert rolled.data_battle_rewards_pool.current_key == data_pool
+    assert bool(rolled.include_space.value) == space
+    model.values["heart_piece_count"] = 9
+    assert load_builtin_preset(name).values["heart_piece_count"] == hearts
 
 
 def test_presets_persist_settings_with_generic_player_name_and_support_updates(tmp_path):
@@ -660,6 +682,18 @@ def test_native_creator_categories_search_and_editor_callbacks():
         app._set('heart_piece_count', 9)
         app.save_preset()
         assert app.presets.load('My preset').values['heart_piece_count'] == 9
+        assert tuple(app.builtin_preset_picker.cget('values')) == ('Fast', 'Medium', 'Long', 'Extreme')
+        app.builtin_preset_picker.current(3)
+        app.builtin_preset_picker.event_generate('<<ComboboxSelected>>')
+        assert app.name.get() == 'Other player'
+        assert app.model.values['heart_piece_count'] == 30
+        assert app.model.values['chestsanity'] is True
+        assert app.active_preset is None
+        assert str(app.delete_preset_button.cget('state')) == 'disabled'
+        assert tuple(app.preset_picker.cget('values')) == ('My preset',)
+        app.preset_picker.current(0)
+        app.preset_picker.event_generate('<<ComboboxSelected>>')
+        assert app.model.values['heart_piece_count'] == 9
         current_values = app.model.values.copy()
         app.delete_preset()
         assert app.model.values == current_values

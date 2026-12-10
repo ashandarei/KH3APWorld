@@ -12,7 +12,7 @@ from Options import Choice, NamedRange, OptionCounter, OptionSet, Range, Toggle
 from ..Options import ExpMultiplier
 from ..yaml_options import (PlayerOptions, catalog, clamp_range_value, default_value, entry_label, is_random,
                            normalize_value, option_description)
-from ..yaml_presets import PresetStore
+from ..yaml_presets import BUILTIN_PRESETS, PresetStore, load_builtin_preset
 from .theme import ACCENT, PRIMARY, Theme
 from .widgets import Entry, Switch
 from .yaml_tooltips import SharedTooltip, TooltipSurface
@@ -26,6 +26,8 @@ MUTED = "#8a938a"
 LINE = "#273038"
 BLUE = ACCENT
 SELECTED = PRIMARY
+BUILTIN_PRESET_PROMPT = "Built-in presets…"
+SAVED_PRESET_PROMPT = "Saved settings…"
 
 
 class AutoScrollbar(ttk.Scrollbar):
@@ -221,7 +223,7 @@ class YamlCreator:
         self.changed_only = tk.BooleanVar(self.root)
         self.status = tk.StringVar(self.root)
         self.zoom_text = tk.StringVar(self.root, value=f"Zoom {self.font_size} pt")
-        self.preset_name = tk.StringVar(self.root, value="Saved settings…")
+        self.preset_name = tk.StringVar(self.root, value=SAVED_PRESET_PROMPT)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
         self._build()
         self._refresh_presets()
@@ -330,6 +332,12 @@ class YamlCreator:
         body.pack(fill="both", expand=True)
         sidebar = ttk.Frame(body, width=235)
         sidebar.pack(side="left", fill="y", padx=(0, 22))
+        self.builtin_preset_picker = ttk.Combobox(sidebar, values=tuple(BUILTIN_PRESETS), state="readonly", width=26)
+        self.builtin_preset_picker.set(BUILTIN_PRESET_PROMPT)
+        self.builtin_preset_picker.pack(fill="x", pady=(0, 6))
+        self.builtin_preset_picker.bind("<<ComboboxSelected>>", self.apply_builtin_preset)
+        descriptions = "\n\n".join(f"{name} — {description}" for name, (description, _) in BUILTIN_PRESETS.items())
+        self.builtin_preset_picker.tooltip = self.tooltip(self.builtin_preset_picker, descriptions)
         self.preset_picker = ttk.Combobox(sidebar, textvariable=self.preset_name, state="readonly", width=26)
         self.preset_picker.pack(fill="x")
         self.preset_picker.bind("<<ComboboxSelected>>", self.load_preset)
@@ -969,6 +977,20 @@ class YamlCreator:
         except OSError as exc:
             self.status.set(f"Could not list saved settings: {exc}")
 
+    def _select_saved_preset(self, name):
+        self.active_preset = name
+        self.preset_name.set(name or SAVED_PRESET_PROMPT)
+        self.delete_preset_button.configure(state="normal" if name else "disabled")
+
+    def apply_builtin_preset(self, _=None):
+        name = self.builtin_preset_picker.get()
+        self.builtin_preset_picker.set(BUILTIN_PRESET_PROMPT)
+        candidate = load_builtin_preset(name)
+        candidate.name = self.name.get()
+        self._select_saved_preset(None)
+        self._replace_model(candidate)
+        self.status.set(f"Loaded the {name} preset.")
+
     def save_preset(self, *, as_new=False):
         self._commit_ranges()
         try:
@@ -989,9 +1011,7 @@ class YamlCreator:
         except Exception as exc:
             messagebox.showerror("Could not save settings", str(exc), parent=self.root)
             return
-        self.active_preset = saved_name
-        self.delete_preset_button.configure(state="normal")
-        self.preset_name.set(saved_name)
+        self._select_saved_preset(saved_name)
         self._refresh_presets()
         self.status.set(f"Saved {saved_name}")
 
@@ -1000,7 +1020,7 @@ class YamlCreator:
         try:
             candidate = self.presets.load(name)
         except Exception as exc:
-            self.preset_name.set(self.active_preset or "Saved settings…")
+            self.preset_name.set(self.active_preset or SAVED_PRESET_PROMPT)
             try:
                 content = self.presets._path(name).read_text(encoding="utf-8-sig")
             except (OSError, ValueError):
@@ -1009,8 +1029,7 @@ class YamlCreator:
             self._show_review(content, exc)
             return
         candidate.name = self.name.get()
-        self.active_preset = name
-        self.delete_preset_button.configure(state="normal")
+        self._select_saved_preset(name)
         self._replace_model(candidate)
         self.status.set(f"Loaded {name}")
 
@@ -1023,9 +1042,7 @@ class YamlCreator:
         except Exception as exc:
             messagebox.showerror("Could not delete settings", str(exc), parent=self.root)
             return
-        self.active_preset = None
-        self.delete_preset_button.configure(state="disabled")
-        self.preset_name.set("Saved settings…")
+        self._select_saved_preset(None)
         self._refresh_presets()
         self.status.set(f"Deleted {name}")
 
@@ -1050,16 +1067,12 @@ class YamlCreator:
         except Exception as exc:
             self._show_review(content, exc)
             return
-        self.active_preset = None
-        self.delete_preset_button.configure(state="disabled")
-        self.preset_name.set("Saved settings…")
+        self._select_saved_preset(None)
         self._replace_model(candidate)
         self.status.set(f"Loaded {Path(path).name}")
 
     def reset(self):
-        self.active_preset = None
-        self.delete_preset_button.configure(state="disabled")
-        self.preset_name.set("Saved settings…")
+        self._select_saved_preset(None)
         self.model = PlayerOptions()
         self.model.name = ""
         self.dirty_rows.update(self.rows)

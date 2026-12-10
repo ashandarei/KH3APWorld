@@ -203,6 +203,46 @@ class TestMoMInstallation(TestCase):
             (self.root, "com.epicgames.launcher://apps/mom-app?action=launch&silent=true"),
         ])
 
+    def test_preview_discovery_uses_latest_complete_windows_registration(self):
+        index = self.root / "installations.jsonl"
+        registration = {
+            "installationId": "mom",
+            "complete": True,
+            "platform": "Windows",
+            "dir": str(self.root.parent),
+            "launchExecutable": self.root.name + "\\" + mom.MOM_EXE,
+            "namespace": "namespace",
+            "itemId": "item",
+            "artifactId": "artifact",
+        }
+        rows = [
+            {"version": 1, "entries": 0},
+            {**registration, "complete": False},
+            registration,
+            {**registration, "installationId": "removed", "artifactId": "stale"},
+            {"installationId": "removed", "complete": False},
+            {**registration, "installationId": "wrong-platform", "platform": "Mac"},
+            {**registration, "installationId": "missing-field", "itemId": ""},
+        ]
+        index.write_text("\n".join(map(json.dumps, rows)) + "\n{", encoding="utf-8")
+        with patch.object(mom, "_registered_preview_index", return_value=index):
+            self.assertEqual(list(mom._windows_epic_installs(None)), [
+                (self.root, "com.epicgames.launcher://apps/namespace%3Aitem%3Aartifact?action=launch&silent=true"),
+            ])
+
+    def test_windows_discovery_keeps_legacy_manifests_without_a_registered_preview(self):
+        program_data = self.root / "programdata"
+        manifests = program_data / "Epic/EpicGamesLauncher/Data/Manifests"
+        manifests.mkdir(parents=True)
+        (manifests / "game.item").write_text(json.dumps({
+            "LaunchExecutable": mom.MOM_EXE, "InstallLocation": str(self.root), "AppName": "legacy-mom",
+        }))
+        with patch.dict("os.environ", {"PROGRAMDATA": str(program_data), "LOCALAPPDATA": str(self.root)}), \
+                patch.object(mom, "_registered_preview_index", return_value=None):
+            self.assertEqual(list(mom._windows_epic_installs(None)), [
+                (self.root, "com.epicgames.launcher://apps/legacy-mom?action=launch&silent=true"),
+            ])
+
     def test_selected_install_uses_epic_registration_for_a_nested_launch_path(self):
         manifests = self.root / "manifests"
         manifests.mkdir()
