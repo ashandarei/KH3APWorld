@@ -324,6 +324,10 @@ class ConfigView(View):
             choices = await self.work(discover_installs)
             if choices is None:
                 return
+            if not choices and os.name == "nt":
+                raise ValueError(
+                    "No Melody of Memory installation was found in Epic Games Launcher data."
+                )
             if len(choices) != 1:
                 raise ValueError("Browse to a MoM directory; automatic detection did not find exactly one installation.")
             self.paths[key].set(str(choices[0][0]))
