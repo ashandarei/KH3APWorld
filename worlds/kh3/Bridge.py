@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import hashlib
+from importlib.resources import files
+import json
 from typing import Any
 from .Battlegates import BRIDGE_ONLY_BATTLEGATE_EVENT_IDS
 
@@ -10,7 +12,9 @@ from .Items import item_name_to_id
 
 BRIDGE_PROTOCOL_VERSION = 1
 BRIDGE_PROTOCOL_NAME = "kh3_ap_file_bridge"
-KH3_WORLD_VERSION = "2.0.4"
+KH3_WORLD_VERSION = json.loads(
+    files(__package__).joinpath("archipelago.json").read_text(encoding="utf-8")
+)["world_version"]
 MOOGLE_SHOP_NATIVE_ITEM_CATEGORY = 7
 MOOGLE_SHOP_NATIVE_ITEM_ROW_MIN = 61
 MOOGLE_SHOP_NATIVE_ITEM_ROW_MAX = 80

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Local, reusable KH3 settings stored as ordinary YAML files."""
+"""Built-in KH3 settings and personal presets stored as YAML files."""
 
 import os
 from pathlib import Path
@@ -10,6 +10,81 @@ import yaml
 
 import Utils
 from .yaml_options import GAME, PlayerOptions
+
+
+_SIDE_CONTENT_POOLS = {
+    "remind_pool": "randomize",
+    "data_battle_rewards_pool": "randomize",
+    "hundred_acre_wood_pool": "randomize",
+    "battlegates_pool": "randomize",
+    "flantastic_flans_pool": "randomize",
+    "lucky_emblems_pool": "randomize",
+}
+
+BUILTIN_PRESETS = {
+    "Fast": ("3 Heart Pieces, 0 world clears, and 10× EXP. Start with max Keyblade levels, all styles unlocked, "
+             "and magic unlocked. Re Mind and Data Battle rewards are junk.", {
+        "heart_piece_count": 3,
+        "worlds_required": 0,
+        "exp_multiplier": "10_0x",
+        "keyblade_levels": "start_at_max",
+        "stylesanity": False,
+        "start_with_magic": True,
+        "remind_pool": "junk",
+        "data_battle_rewards_pool": "junk",
+    }),
+    "Medium": ("7 Heart Pieces, 3 world clears, and 3× EXP. Re Mind rewards are in the main pool. "
+               "Data Battle rewards are junk.", {
+        "heart_piece_count": 7,
+        "worlds_required": 3,
+        "exp_multiplier": "3_0x",
+        "remind_pool": "randomize",
+        "data_battle_rewards_pool": "junk",
+    }),
+    "Long": ("15 Heart Pieces, 5 world clears, and 3× EXP. Includes Data Battles, 100 Acre Wood, Battlegates, "
+             "Flantastic Flans, and Lucky Emblem rewards every 5 photos. Rewards after 60 photos are junk.", {
+        **_SIDE_CONTENT_POOLS,
+        "heart_piece_count": 15,
+        "worlds_required": 5,
+        "exp_multiplier": "3_0x",
+        "lucky_emblems_per_check": 5,
+        "lucky_emblem_limit": 60,
+    }),
+    "Extreme": ("30 Heart Pieces, 7 world clears, and 3× EXP. Adds Gummi Space, Unreality, Chestsanity, 90 individual "
+                "Lucky Emblem checks, ingredient pickups, photo missions, Classic Kingdom, and A-rank minigame rewards.", {
+        **_SIDE_CONTENT_POOLS,
+        "heart_piece_count": 30,
+        "worlds_required": 7,
+        "exp_multiplier": "3_0x",
+        "include_space": True,
+        "unreality_pool": "randomize",
+        "chestsanity": True,
+        "lucky_emblems_per_check": 1,
+        "lucky_emblem_limit": 90,
+        "ingredients": "ingredientsanity_plus",
+        "photo_missions_pool": "randomize",
+        "classic_kingdom_checks": "high_score",
+        "festival_dance_pool": "randomize",
+        "festival_dance_max_rank": "a",
+        "verum_rex_pool": "randomize",
+        "verum_rex_max_rank": "a",
+        "frozen_slider_pool": "randomize",
+        "frozen_slider_max_rank": "a",
+        "flash_tracer_course_a_pool": "randomize",
+        "flash_tracer_course_a_max_rank": "a",
+        "flash_tracer_course_b_pool": "randomize",
+        "flash_tracer_course_b_max_rank": "a",
+    }),
+}
+
+
+def load_builtin_preset(name):
+    description, overrides = BUILTIN_PRESETS[name]
+    model = PlayerOptions()
+    model.description = f"KH3 {name} preset. {description}"
+    model.values.update(overrides)
+    model.values = model.validated_values()
+    return model
 
 
 class PresetStore:

@@ -12,6 +12,7 @@ import zipfile
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from typing import Iterator
 
 from ..bridge_support.files import atomic_write_json
 from .mom_release import MANAGED_FILES, download_mod
@@ -49,13 +50,23 @@ def validate_game(path: Path) -> Path:
     return root
 
 
-def discover_installs(manifest_root: Path | None = None) -> list[tuple[Path, str]]:
-    if os.name != "nt" and manifest_root is None:
-        from .mom_linux_setup import discover
-        return [(Path(row["game_dir"]), "kh3ap-linux-mom") for row in discover()]
-    root = manifest_root or Path(os.environ.get("PROGRAMDATA", r"C:\ProgramData")) / "Epic/EpicGamesLauncher/Data/Manifests"
-    found = {}
-    rejected = []
+def _epic_install(location: object, launch: object, app_name: object, *, named_mom=False) -> tuple[Path, str] | None:
+    executable = Path(launch.strip().replace("\\", "/")) if isinstance(launch, str) else None
+    if executable is None or executable.name.casefold() != MOM_EXE.casefold():
+        if named_mom:
+            raise ValueError(f"invalid LaunchExecutable {launch!r}")
+        return None
+    if not isinstance(location, str) or not Path(location.strip()).is_absolute():
+        raise ValueError(f"invalid InstallLocation {location!r}")
+    if not isinstance(app_name, str) or not app_name.strip():
+        raise ValueError("Epic launch identifier is missing")
+    # The mod goes next to the executable even when Epic records a nested path.
+    game = validate_game((Path(location.strip()) / executable).parent)
+    app = urllib.parse.quote(app_name.strip(), safe="")
+    return game, f"com.epicgames.launcher://apps/{app}?action=launch&silent=true"
+
+
+def _legacy_epic_installs(root: Path) -> Iterator[tuple[Path, str]]:
     for path in sorted(root.glob("*.item")):
         try:
             item = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -65,31 +76,92 @@ def discover_installs(manifest_root: Path | None = None) -> list[tuple[Path, str
         try:
             if not isinstance(item, dict):
                 continue
-            launch = item.get("LaunchExecutable")
-            if not isinstance(launch, str) or Path(launch.strip().replace("\\", "/")).name.casefold() != MOM_EXE.casefold():
-                if "melody of memory" not in str(item.get("DisplayName", "")).casefold():
-                    continue
-                raise ValueError(f"invalid LaunchExecutable {launch!r}")
-            location = item.get("InstallLocation")
-            app_name = item.get("AppName")
-            executable = Path(launch.strip().replace("\\", "/"))
-            if not isinstance(location, str) or not Path(location.strip()).is_absolute():
-                raise ValueError(f"invalid InstallLocation {location!r}")
-            if not isinstance(app_name, str) or not app_name.strip():
-                raise ValueError("AppName is missing")
-            install_root = Path(location.strip())
-            # Epic records a launch path, not necessarily a bare filename. Use
-            # its executable's folder so nested installations match the user's
-            # MoM Dir and the same folder used by the mod installer.
-            game = validate_game((install_root / executable).parent)
-            app = urllib.parse.quote(app_name.strip(), safe="")
-            found[str(game).casefold()] = (game, f"com.epicgames.launcher://apps/{app}?action=launch&silent=true")
+            install = _epic_install(
+                item.get("InstallLocation"), item.get("LaunchExecutable"), item.get("AppName"),
+                named_mom="melody of memory" in str(item.get("DisplayName", "")).casefold(),
+            )
+            if install:
+                yield install
         except (OSError, ValueError) as exc:
-            rejected.append((path.name, str(exc)))
-    for name, reason in rejected:
-        logger.warning("Skipped MoM Epic manifest %s: %s", root / name, reason)
+            logger.warning("Skipped MoM Epic manifest %s: %s", path, exc)
+
+
+def _registered_preview_index() -> Path | None:
+    if os.name != "nt":
+        return None
+    import winreg
+
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Epic Games\EpicGamesLauncher") as key:
+            directory, _ = winreg.QueryValueEx(key, "AppDataPath")
+        if isinstance(directory, str):
+            path = Path(os.path.expandvars(directory)) / "installations.jsonl"
+            if path.is_absolute() and path.is_file():
+                return path
+    except OSError:
+        pass
+    return None
+
+
+def _preview_epic_installs(index: Path) -> Iterator[tuple[Path, str]]:
+    latest = {}
+    try:
+        with index.open(encoding="utf-8-sig", errors="replace") as stream:
+            for line in stream:
+                try:
+                    item = json.loads(line)
+                except ValueError:
+                    continue
+                # Preview appends updates. A later incomplete row supersedes an
+                # earlier finished installation with the same installation ID.
+                if isinstance(item, dict) and isinstance(item.get("installationId"), str) and item["installationId"]:
+                    latest[item["installationId"]] = item
+    except OSError as exc:
+        logger.warning("Could not read MoM Epic Launcher Preview install list %s: %s", index, exc)
+        return
+
+    for item in latest.values():
+        if item.get("complete") is not True or item.get("platform") != "Windows":
+            continue
+        parts = [item.get(key) for key in ("namespace", "itemId", "artifactId")]
+        app_name = None
+        if all(isinstance(part, str) and part.strip() and ":" not in part for part in parts):
+            app_name = ":".join(part.strip() for part in parts)
+        try:
+            install = _epic_install(item.get("dir"), item.get("launchExecutable"), app_name)
+            if install:
+                yield install
+        except (OSError, ValueError) as exc:
+            logger.warning("Skipped MoM Epic Launcher Preview record in %s: %s", index, exc)
+
+
+def _windows_epic_installs(manifest_root: Path | None) -> Iterator[tuple[Path, str]]:
+    if manifest_root is not None:
+        yield from _legacy_epic_installs(manifest_root)
+        return
+    if index := _registered_preview_index():
+        yield from _preview_epic_installs(index)
+        return
+
+    epic = Path(os.environ.get("PROGRAMDATA", r"C:\ProgramData")) / "Epic"
+    legacy = list(_legacy_epic_installs(epic / "EpicGamesLauncher/Data/Manifests"))
+    if legacy:
+        yield from legacy
+        return
+    if local := os.environ.get("LOCALAPPDATA"):
+        index = Path(local) / "com.epicgames.eglv2/installations.jsonl"
+        if index.is_file():
+            yield from _preview_epic_installs(index)
+
+
+def discover_installs(manifest_root: Path | None = None) -> list[tuple[Path, str]]:
+    if os.name != "nt" and manifest_root is None:
+        from .mom_linux_setup import discover
+        return [(Path(row["game_dir"]), "kh3ap-linux-mom") for row in discover()]
+    found = {str(game).casefold(): (game, uri) for game, uri in _windows_epic_installs(manifest_root)}
     if not found:
-        logger.info("No launchable MoM registration found in %s", root)
+        logger.info("No launchable MoM registration found in Epic Games Launcher data%s",
+                    f" under {manifest_root}" if manifest_root is not None else "")
     return list(found.values())
 
 
@@ -100,8 +172,8 @@ def _registered_install(game: Path, installs: list[tuple[Path, str]]) -> tuple[P
     detected = "; ".join(str(root) for root, _ in installs) or "none"
     raise RuntimeError(
         f"The KH3 client could not match MoM folder '{game}' to an Epic launch record. "
-        f"Detected MoM folders: {detected}. Use Detect beside MoM Dir in KH3 Config. "
-        "If this folder launches from Epic, share the client log and MoM Epic manifest for diagnosis."
+        f"Detected MoM folders: {detected}. Check that Melody of Memory opens from your Epic Games Library. "
+        "If it opens there, share your KH3 client log and Epic Games Launcher version."
     )
 
 
