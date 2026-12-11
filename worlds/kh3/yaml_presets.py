@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Built-in KH3 settings and personal presets stored as YAML files."""
+"""Built-in settings and local storage for the KH3 YAML Creator."""
 
+import json
 import os
 from pathlib import Path
 import re
@@ -90,6 +91,7 @@ def load_builtin_preset(name):
 class PresetStore:
     def __init__(self, directory=None):
         self.directory = Path(directory) if directory is not None else Path(Utils.user_path("kh3", "yaml-presets"))
+        self._player_name_path = self.directory / "player-name.json"
 
     def _path(self, name):
         name = name.strip()
@@ -109,18 +111,31 @@ class PresetStore:
         path = self._path(name)
         content = yaml.safe_dump({"name": "Player", "game": GAME, "description": model.description,
                                   GAME: model.validated_values()}, sort_keys=False, allow_unicode=True, width=100)
+        self._write_text(path, content)
+        return path.stem
+
+    def load_player_name(self):
+        try:
+            name = json.loads(self._player_name_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return ""
+        return name if isinstance(name, str) else ""
+
+    def save_player_name(self, name):
+        self._write_text(self._player_name_path, json.dumps(name, ensure_ascii=False))
+
+    def _write_text(self, path, content):
         self.directory.mkdir(parents=True, exist_ok=True)
         temporary = None
         try:
             with NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.directory,
-                                    prefix=".preset-", suffix=".tmp", delete=False) as stream:
+                                    prefix=".yaml-creator-", suffix=".tmp", delete=False) as stream:
                 temporary = Path(stream.name)
                 stream.write(content)
             os.replace(temporary, path)
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
-        return path.stem
 
     def load(self, name):
         return PlayerOptions.from_text(self._path(name).read_text(encoding="utf-8-sig"))
