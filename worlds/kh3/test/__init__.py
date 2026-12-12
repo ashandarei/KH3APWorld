@@ -19,6 +19,15 @@ class KH3TestBase(WorldTestBase):
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         cls.__test__ = True
+        # WorldTestBase returns immediately for these checks without a constructed
+        # world or custom options/setup. Re-evaluate for subclasses that add options.
+        run_checks = cls.setUp is not WorldTestBase.setUp or (cls.auto_construct and cls().run_default_tests)
+        for check in (WorldTestBase.test_all_state_can_reach_everything,
+                      WorldTestBase.test_empty_state_can_reach_something,
+                      WorldTestBase.test_fill):
+            name = check.__name__
+            if name not in vars(cls) and getattr(cls, name) in (None, check):
+                setattr(cls, name, check if run_checks else None)
 
     def reset_reachability(self, state):
         """Recompute AP regions after a test changes the finished logic graph.

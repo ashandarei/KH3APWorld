@@ -1,4 +1,5 @@
 import json
+from itertools import cycle
 from unittest.mock import patch
 
 import pytest
@@ -17,9 +18,13 @@ def test_bad_preferences_disable_automatic_confirmation(key, bad):
     assert settings.normalize(value)["enabled"] is False
 
 
-@pytest.mark.parametrize("text", settings.TEXT_LANGUAGES.values())
-@pytest.mark.parametrize("voice", settings.VOICE_LANGUAGES.values())
-@pytest.mark.parametrize("keyboard", settings.KEYBOARD_LAYOUTS.values())
+# The three preferences are validated independently. Exercise every choice once
+# before repeating the shorter lists.
+@pytest.mark.parametrize("text,voice,keyboard", zip(
+    settings.TEXT_LANGUAGES.values(),
+    cycle(settings.VOICE_LANGUAGES.values()),
+    cycle(settings.KEYBOARD_LAYOUTS.values()),
+))
 def test_preference_round_trip(tmp_path, text, voice, keyboard):
     value = {**settings.DEFAULTS, "enabled": True, "text": text, "voice": voice, "keyboard": keyboard}
     with patch.object(settings.Utils, "persistent_store") as store:

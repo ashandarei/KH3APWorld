@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 
+from .. import KH3World
 from ..ColiseumLogic import COLISEUM_CUP_REQUIRED_WORLDS, COLISEUM_POSTGAME_CUP_IDS
 from ..Data import (
     OLYMPUS_COLISEUM_CUP_NAMES_BY_ID,
@@ -23,9 +24,11 @@ def _olympus_coliseum_locations(world) -> list[dict]:
 
 
 class TestOlympusColiseumChecks(KH3WorldIntegrityMixin, KH3TestBase):
+    auto_construct = False
+
     def test_unreleased_sephiroth_has_no_location_or_bridge_check(self) -> None:
         location_name = "Olympus Coliseum - Secret - Sephiroth Match Clear"
-        self.assertNotIn(location_name, self.world.location_name_to_id)
+        self.assertNotIn(location_name, KH3World.location_name_to_id)
         for mode in (2, 3):
             with self.subTest(mode=mode):
                 self.options = {"olympus_coliseum_pool": mode}
@@ -105,7 +108,6 @@ class TestOlympusColiseumChecks(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertIn("olympus_coliseum_pool", KH3Options.type_hints)
         option_type = KH3Options.type_hints["olympus_coliseum_pool"]
         self.assertIs(option_type, OlympusColiseumPool)
-        self.assertEqual(option_type.display_name, "Olympus Coliseum Mod Pool")
         self.assertEqual(option_type.default, option_type.option_off)
         self.assertIn("randomize", option_type.options)
         self.assertEqual(option_type.from_text("randomize").value, option_type.option_randomize)

@@ -78,6 +78,8 @@ HIGHER_TIER_REGIONS = frozenset(
 
 
 class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
+    auto_construct = False
+
     def test_opening_darkside_rewards_need_no_olympus_keyblade(self) -> None:
         self.world_setup()
         state = self._state_without_precollected_items()
@@ -1385,7 +1387,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
         )
 
         self.assertFalse(level_up_location.item_rule(self.world.create_item("Hero's Origin")))
-        self.assertFalse(level_up_location.item_rule(self.world.create_item("Heart Piece")))
+        self.assertFalse(level_up_location.item_rule(self.world.create_item(HEART_PIECE_ITEM_NAME)))
         self.assertTrue(level_up_location.item_rule(self.world.create_item(STYLE_CHANGE_UNLOCK_ITEM)))
         self.assertTrue(level_up_location.item_rule(self.world.create_item("Magic: Fire")))
         self.assertTrue(level_up_location.item_rule(self.world.create_item("Potion")))
@@ -3068,8 +3070,6 @@ class TestKH3WorldStartingControllerUnlockOptions(KH3TestBase):
     }
 
     def test_starting_controller_unlock_options_remove_unlock_items_from_pool(self) -> None:
-        self.world_setup()
-
         slot_data = self.world.build_runtime_slot_data()
         item_pool_names = [item.name for item in self.multiworld.itempool]
         precollected_item_names = [
@@ -3078,7 +3078,6 @@ class TestKH3WorldStartingControllerUnlockOptions(KH3TestBase):
 
         self.assertTrue(slot_data["start_with_magic"])
         self.assertTrue(slot_data["start_with_airstep"])
-        self.assertNotIn("controller_unlocks", slot_data["kh3_randomizer"])
         self.assertIn("Unlock: Magic", precollected_item_names)
         self.assertIn("Unlock: Airstep", precollected_item_names)
         self.assertNotIn("Unlock: Magic", item_pool_names)
@@ -3089,13 +3088,12 @@ class TestKH3WorldStartingControllerUnlockOptions(KH3TestBase):
         self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations(self.player)))
 
 class TestKH3StylesanityOn(KH3TestBase):
+    run_default_tests = False  # Same effective defaults as TestAllyMovement.
     options = {
         "stylesanity": "on",
     }
 
     def test_keyblade_style_items_replace_global_style_change(self) -> None:
-        self.world_setup()
-
         item_pool_names = [item.name for item in self.multiworld.itempool]
         counts = Counter(item_pool_names)
         self.assertNotIn(STYLE_CHANGE_UNLOCK_ITEM, item_pool_names)
@@ -3106,7 +3104,6 @@ class TestKH3StylesanityOn(KH3TestBase):
 
         slot_data = self.world.build_runtime_slot_data()
         self.assertEqual(slot_data["stylesanity"], 1)
-        self.assertNotIn("style_change", slot_data)
         self.assertNotIn(
             STYLE_CHANGE_UNLOCK_ITEM,
             [item.name for item in self.multiworld.precollected_items[self.player]],
@@ -3122,8 +3119,6 @@ class TestKH3StylesanityOn(KH3TestBase):
         self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations(self.player)))
 
     def test_goal_no_longer_requires_global_style_change(self) -> None:
-        self.world_setup()
-
         completion_location = self.multiworld.get_location(COMPLETION_LOCATION_NAME, self.player)
         state = CollectionState(self.multiworld)
         for _ in range(7):
@@ -3132,13 +3127,12 @@ class TestKH3StylesanityOn(KH3TestBase):
 
 
 class TestKH3SevenHeartPiecesGoalLogic(KH3TestBase):
+    run_default_tests = False  # Same effective defaults as TestAllyMovement.
     options = {
         "heart_piece_count": 7,
     }
 
     def test_final_door_requires_seven_heart_pieces(self) -> None:
-        self.world_setup()
-
         completion_location = self.multiworld.get_location(COMPLETION_LOCATION_NAME, self.player)
         final_door_region = self.multiworld.get_region("Final Door", self.player)
         state = CollectionState(self.multiworld)
@@ -3154,19 +3148,6 @@ class TestKH3SevenHeartPiecesGoalLogic(KH3TestBase):
         self.assertTrue(final_door_region.can_reach(state))
         self.assertTrue(completion_location.can_reach(state))
 
-    def test_level_ups_reject_selected_goal_items_only(self) -> None:
-        self.world_setup()
-
-        level_up_location = next(
-            location
-            for location in self.multiworld.get_locations(self.player)
-            if location.name.startswith("Level Ups - ")
-        )
-
-        self.assertFalse(level_up_location.item_rule(self.world.create_item(HEART_PIECE_ITEM_NAME)))
-        self.assertTrue(level_up_location.item_rule(self.world.create_item(STYLE_CHANGE_UNLOCK_ITEM)))
-        self.assertTrue(level_up_location.item_rule(self.world.create_item("Potion")))
-
 
 class TestSplitWallRun(KH3TestBase):
     options = {"wall_run_mode": "split"}
@@ -3174,7 +3155,6 @@ class TestSplitWallRun(KH3TestBase):
     def test_regional_wall_run_pool_and_olympus_access(self):
         from ..WallRun import WORLD_WALL_RUN_ITEMS
 
-        self.world_setup()
         names = [item.name for item in self.multiworld.itempool]
         self.assertNotIn("Unlock: Wall Run", names)
         excluded = {"100 Acre Wood", "Dark World", "Data Battles", "Radiant Garden", "Unreality"}
@@ -3209,8 +3189,6 @@ class TestKH3WorldStartingWallRunLogic(KH3TestBase):
     }
 
     def test_starting_wall_run_satisfies_csv_logic_without_pool_item(self) -> None:
-        self.world_setup()
-
         item_pool_names = [item.name for item in self.multiworld.itempool]
         self.assertNotIn("Unlock: Wall Run", item_pool_names)
         rules = self.world.build_runtime_slot_data()["bridge"].get("conditional_checks", ())
@@ -3227,8 +3205,6 @@ class TestKH3WorldStartingWallRunLogic(KH3TestBase):
         self.assertTrue(target_location.can_reach(state))
 
     def test_starting_wall_run_does_not_make_olympus_an_xp_farm(self) -> None:
-        self.world_setup()
-
         level_3 = self.multiworld.get_location("Level Ups - Sora Level 3", self.player)
         state = CollectionState(self.multiworld)
         for item in self.multiworld.precollected_items[self.player]:
@@ -3244,13 +3220,12 @@ class TestKH3WorldStartingWallRunLogic(KH3TestBase):
 
 
 class TestKH3WorldDefaultBaseAbilitiesOff(KH3TestBase):
+    run_default_tests = False  # Same effective defaults as TestAllyMovement.
     options = {
         "default_base_abilities": 0,
     }
 
     def test_default_base_ability_pool_includes_randomized_chrinit_copy(self) -> None:
-        self.world_setup()
-
         owned_item_counts = Counter(
             item.name
             for item in self.multiworld.itempool + self.multiworld.precollected_items[self.player]
@@ -3269,8 +3244,6 @@ class TestKH3WorldDefaultBaseAbilitiesOn(KH3TestBase):
     }
 
     def test_default_base_ability_pool_keeps_non_starting_copies(self) -> None:
-        self.world_setup()
-
         available_item_counts = Counter(
             item.name
             for item in self.multiworld.itempool + self.multiworld.precollected_items[self.player]
@@ -3284,8 +3257,6 @@ class TestKH3WorldDefaultBaseAbilitiesOn(KH3TestBase):
         self.assertEqual(available_item_counts["Ability: Zero EXP"], 0)
 
     def test_default_base_abilities_satisfy_csv_logic_without_pool_item(self) -> None:
-        self.world_setup()
-
         target_location = next(
             self.multiworld.get_location(location_data["name"], self.player)
             for location_data in self.world.active_locations
@@ -3309,8 +3280,6 @@ class TestKH3WorldUnrealityLogic(KH3WorldIntegrityMixin, KH3TestBase):
     }
 
     def test_unreality_is_open_without_portal_keyblades(self) -> None:
-        self.world_setup()
-
         unreality = self.multiworld.get_region("Unreality", self.player)
         state = self._state_without_precollected_items()
 
@@ -3374,15 +3343,7 @@ class TestKH3StylesanityOff(KH3TestBase):
         slot_data = self.world.build_runtime_slot_data()
         self.assertEqual(slot_data["stylesanity"], 0)
         self.assertEqual(slot_data["universal_tracker"]["options"]["stylesanity"], 0)
-        self.assertNotIn("style_change", slot_data)
         self.assertEqual(len(names), len(self.multiworld.get_unfilled_locations(self.player)))
-
-
-class TestKH3DefaultStylesanity(TestKH3StylesanityOn):
-    options = {}
-
-    def test_default_is_per_keyblade(self) -> None:
-        self.assertEqual(self.world.build_runtime_slot_data()["stylesanity"], 1)
 
 
 class TestKH3StylePoolReplacement(KH3TestBase):

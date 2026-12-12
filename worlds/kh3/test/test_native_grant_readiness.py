@@ -19,8 +19,7 @@ from .test_helpers import build_slot_data
     {"hook": "RuntimePlayablePawnContext", "pawn_source": "RuntimeFilePoll:cached_pawn"},
     {"hook": "RuntimePlayablePawnContext", "pawn_source": "HandleStartingNewPlayer:NewPlayer:Pawn"},
 ])
-@pytest.mark.parametrize("name", ["Potion", "Magic: Blizzard", "Ability: Aerial Recovery", "Ultima Weapon Shard"])
-def test_snapshot_never_selects_or_blocks_grant_context(tmp_path, context, name):
+def test_snapshot_never_selects_or_blocks_grant_context(tmp_path, context):
     store = BridgeStore(tmp_path)
     slot = build_slot_data()
     slot["kh3_seed"] = {"seed_name": "native-readiness", "slot": 1}
@@ -29,10 +28,14 @@ def test_snapshot_never_selects_or_blocks_grant_context(tmp_path, context, name)
     if context is not None:
         store.write_json("runtime_context.json", context)
     store.write_json("runtime_blocking_ui_state.json", {"blocking_ui_active": True})
-    item = {"index": 0, "item_name": name, "kh3_bridge_delivery_required": True}
+    names = ("Potion", "Magic: Blizzard", "Ability: Aerial Recovery", "Ultima Weapon Shard")
+    items = [
+        {"index": index, "item_name": name, "kh3_bridge_delivery_required": True}
+        for index, name in enumerate(names)
+    ]
     session = KH3BridgeSession(tmp_path)
     with patch.object(session, "runtime_item_grant_context_status", side_effect=AssertionError("snapshot admission"), create=True):
-        store.write_json("ap_items.json", dict(protocol_name="kh3_ap_file_bridge", protocol_version=1, items=[item]))
+        store.write_json("ap_items.json", dict(protocol_name="kh3_ap_file_bridge", protocol_version=1, items=items))
         store.write_json("runtime_reconciliation_state.json", dict(schema="kh3ap.native_reconciliation_state.v1",
             owner="dll", process_id=42, seed_name="native-readiness", slot=1, delivery_epoch=4,
             initialized=True, ready=False, active_receipts=dict(version=1, through=-1, extra=[])))
@@ -40,8 +43,8 @@ def test_snapshot_never_selects_or_blocks_grant_context(tmp_path, context, name)
     catalog = store.read_optional_json("runtime_receipt_catalog.json")
     assert catalog["schema"] == "kh3ap.receipt_catalog.v4"
     assert (catalog["process_id"], catalog["seed_name"], catalog["slot"]) == (42, "native-readiness", 1)
-    assert catalog["items"][0]["index"] == 0
-    assert "primary" not in catalog["items"][0]
+    assert [(item["index"], item["item_name"]) for item in catalog["items"]] == list(enumerate(names))
+    assert all("primary" not in item for item in catalog["items"])
     assert store.read_optional_json("runtime_item_grant.json") is None
     assert store.read_optional_json("item_delivery_state.json") is None
 

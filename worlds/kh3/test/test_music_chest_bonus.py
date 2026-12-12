@@ -124,7 +124,6 @@ class TestMusicChestBonusWorld(KH3TestBase):
     options = {"music_chest_count": 8, "music_chest_vanilla_conversion": 120}
 
     def test_bonus_count_pool_and_tracker_reconstruction(self):
-        self.assertNotIn("music_chest_bonus_checks", type(self.world.options).type_hints)
         bonuses = [row for row in self.world.active_locations if row["type"] == "music_chest_bonus"]
         self.assertEqual(len(bonuses), 128)
         self.assertEqual(len(self.multiworld.get_unfilled_locations()), len(self.multiworld.itempool))

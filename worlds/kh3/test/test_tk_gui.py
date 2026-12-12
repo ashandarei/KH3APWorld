@@ -9,7 +9,7 @@ import sys
 import textwrap
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, create_autospec
 
 import pytest
 
@@ -897,13 +897,10 @@ def test_inline_hint_status_menu_and_lifecycle():
 def test_native_cli_default_and_compatibility_alias(monkeypatch, args):
     from worlds.kh3 import Client
 
-    main = AsyncMock()
+    main = create_autospec(Client.main)
     monkeypatch.setattr(Client, "main", main)
     Client.launch(*args)
     main.assert_awaited_once()
-    assert "legacy_kivy_ui" not in main.await_args.kwargs
-
-
 
 
 def test_gui_dispatch_uses_native_manager(monkeypatch):

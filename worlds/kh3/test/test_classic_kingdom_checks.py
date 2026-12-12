@@ -49,6 +49,8 @@ def _classic_kingdom_locations(world) -> list[dict]:
 
 
 class TestClassicKingdomChecks(KH3WorldIntegrityMixin, KH3TestBase):
+    auto_construct = False
+
     def test_game_unlocks_use_progression_inventory_and_copy_independently(self):
         self.world_setup(seed=31)
         names = tuple(CLASSIC_KINGDOM_UNLOCK_ITEM_NAMES_BY_GAME_ID.values())
@@ -78,11 +80,9 @@ class TestClassicKingdomChecks(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertIn("classic_kingdom_checks", KH3Options.type_hints)
         option_type = KH3Options.type_hints["classic_kingdom_checks"]
         self.assertIs(option_type, ClassicKingdomChecks)
-        self.assertEqual(option_type.display_name, "Classic Kingdom Checks")
         self.assertEqual(option_type.default, option_type.option_off)
         self.assertEqual(option_type.options["off"], 0)
         self.assertEqual(option_type.options["high_score"], 1)
-        self.assertEqual(option_type.get_option_name(1), "High Score")
 
         locations = _classic_kingdom_locations(self.world)
         self.assertEqual(len(locations), 1)

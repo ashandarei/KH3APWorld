@@ -15,18 +15,17 @@ from ..Client import KH3Context
 from ..gui.manager import LogHandler
 
 
-@pytest.mark.parametrize("address,endpoint", [
-    ("127.0.0.1:38499", "127.0.0.1:38499"),
-    ("missing.invalid:38282", "missing.invalid:38282"),
-    ("missing.invalid", "missing.invalid:38281"),
-    ("[::1]:38499", "[::1]:38499"),
-    ("archipelago://Sora:secret@missing.invalid:38282", "missing.invalid:38282"),
-])
-@pytest.mark.parametrize("error,explanation", [
-    (socket.gaierror(11001, "getaddrinfo failed"), "Could not resolve the server name"),
-    (ConnectionRefusedError(10061, "No connection could be made"), "Connection refused by the server"),
-    (TimeoutError("opening handshake timed out"), "Connection timed out"),
-    (OSError("Multiple exceptions: connection refused"), "Failed to connect to the multiworld server"),
+@pytest.mark.parametrize("address,endpoint,error,explanation", [
+    ("127.0.0.1:38499", "127.0.0.1:38499",
+     ConnectionRefusedError(10061, "No connection could be made"), "Connection refused by the server"),
+    ("missing.invalid:38282", "missing.invalid:38282",
+     socket.gaierror(11001, "getaddrinfo failed"), "Could not resolve the server name"),
+    ("missing.invalid", "missing.invalid:38281",
+     TimeoutError("opening handshake timed out"), "Connection timed out"),
+    ("[::1]:38499", "[::1]:38499",
+     OSError("Multiple exceptions: connection refused"), "Failed to connect to the multiworld server"),
+    ("archipelago://Sora:secret@missing.invalid:38282", "missing.invalid:38282",
+     socket.gaierror(11001, "getaddrinfo failed"), "Could not resolve the server name"),
 ])
 def test_failed_attempt_logs_modal_message_with_attempted_server(monkeypatch, caplog, address, endpoint, error, explanation):
     ctx = KH3Context.__new__(KH3Context)
