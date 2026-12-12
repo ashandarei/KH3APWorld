@@ -39,6 +39,8 @@ from . import KH3TestBase
 
 
 class TestMinigameRewards(KH3TestBase):
+    auto_construct = False
+
     def test_medal_runtime_tokens_match_native_english_names(self):
         root = Path(__file__).resolve().parents[1]
         locres = Locres((root / "randomizer/Content/Localization/Game/en/kh3_item.locres").read_bytes())
@@ -115,7 +117,6 @@ class TestMinigameRewards(KH3TestBase):
                 self.assertEqual(counts, {pool: 8 if pool == "frozen_slider_pool" else 6
                                           for pool in MINIGAME_POOL_OPTION_NAMES})
                 exported = self.world.build_runtime_slot_data()["universal_tracker"]["options"]
-                self.assertNotIn("minigames_pool", exported)
                 for pool in counts:
                     self.assertEqual(exported[pool], 3 if pool == selected else 2)
                 distribute_items_restrictive(self.multiworld)

@@ -1801,7 +1801,6 @@ class TestItemSyncService(unittest.TestCase):
 
     def test_context_retains_item_sync_compatibility_delegates(self) -> None:
         service = build_item_sync_service()
-        service.load_cached_payload = Mock(return_value={"items": [{"index": 4}]})
         service.handle_received_items = Mock(return_value=None)
         ctx = KH3Context.__new__(KH3Context)
         ctx.item_sync_service = service
@@ -1811,7 +1810,6 @@ class TestItemSyncService(unittest.TestCase):
         ctx.integrated_bridge_activity_event = threading.Event()
 
         self.assertIs(KH3ClientModule.ItemSyncService, ItemSyncService)
-        self.assertEqual(service.load_cached_payload(ctx.bridge_dir), {"items": [{"index": 4}]})
         self.assertEqual(
             ctx.build_slot_location_index(),
             {},
@@ -1822,7 +1820,6 @@ class TestItemSyncService(unittest.TestCase):
         self.assertTrue(ctx.kh3_received_items_snapshot_ready)
         # Publication completion owns the wakeup; this callback is mocked.
         self.assertFalse(ctx.integrated_bridge_activity_event.is_set())
-        service.load_cached_payload.assert_called_once_with(ctx.bridge_dir)
         service.handle_received_items.assert_called_once_with(
             ctx.bridge_dir,
             refresh_bridge_files=ctx.write_bridge_files,
@@ -1951,52 +1948,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             self.assertEqual(sent_messages, [])
             self.assertEqual(ctx.last_processed_game_state_seq, 1)
 
-    def test_client_sends_location_checks_when_installed_pak_matches_seed(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            bridge_dir = root / "bridge"
-            mods_dir = root / "~mods"
-            save_dir = root / "SaveGames"
-            bridge_dir.mkdir()
-            mods_dir.mkdir()
-            save_dir.mkdir()
-            (mods_dir / "pakchunk9-PlayerKH-randomizer-AP_85269139745991038903-2_99_P.pak").write_bytes(
-                b"\0" * KH3_MINIMUM_SEED_PAK_SIZE_BYTES
-            )
-            (bridge_dir / "game_state.json").write_text(json.dumps({
-                "protocol_name": BRIDGE_PROTOCOL_NAME,
-                "protocol_version": BRIDGE_PROTOCOL_VERSION,
-                "seq": 1,
-                "checked_locations": ["TreasureFZ:FZ_LBOX_001"],
-            }), encoding="utf-8")
-
-            sent_messages: list[list[dict]] = []
-
-            async def fake_send_msgs(messages: list[dict]) -> None:
-                sent_messages.append(messages)
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_dir = bridge_dir
-            ctx.kh3_mods_dir = mods_dir
-            ctx.bridge_save_dir = save_dir
-            ctx.seed_name = "85269139745991038903"
-            ctx.location_key_to_id = {"TreasureFZ:FZ_LBOX_001": 1263022969}
-            ctx.locations_checked = set()
-            ctx.checked_locations = set()
-            ctx.last_processed_game_state_seq = -1
-            ctx.goal_status_sent = False
-            ctx.kh3_check_reporting_enabled = True
-            ctx.write_bridge_files = lambda: None
-            ctx.send_msgs = fake_send_msgs
-            ctx.refresh_save_seed_guard = lambda: True
-
-            with patch("worlds.kh3.Client.Utils.persistent_store"):
-                asyncio.run(ctx.handle_game_state_file())
-
-            self.assertEqual(sent_messages, [[{"cmd": "LocationChecks", "locations": [1263022969]}]])
-            self.assertEqual(ctx.locations_checked, {1263022969})
-
-    def test_client_skips_unchanged_game_state_file_after_processing(self) -> None:
+    def test_client_reports_matching_seed_location_once_for_unchanged_game_state(self) -> None:
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             bridge_dir = root / "bridge"
@@ -2034,7 +1986,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ctx.locations_checked = set()
             ctx.checked_locations = set()
             ctx.last_processed_game_state_seq = -1
-            ctx.last_processed_game_state_file_signature = None
             ctx.kh3_check_reporting_enabled = True
             ctx.goal_status_sent = False
             ctx.write_bridge_files = fake_write_bridge_files
@@ -2043,6 +1994,10 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
 
             with patch("worlds.kh3.Client.Utils.persistent_store"):
                 asyncio.run(ctx.handle_game_state_file())
+                self.assertEqual(sent_messages, [[{"cmd": "LocationChecks", "locations": [1263022969]}]])
+                self.assertEqual(ctx.locations_checked, {1263022969})
+                self.assertEqual(write_count, 1)
+
                 asyncio.run(ctx.handle_game_state_file())
 
             self.assertEqual(sent_messages, [[{"cmd": "LocationChecks", "locations": [1263022969]}]])

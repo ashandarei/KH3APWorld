@@ -9,7 +9,7 @@ import sys
 import textwrap
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, create_autospec
 
 import pytest
 
@@ -893,17 +893,17 @@ def test_inline_hint_status_menu_and_lifecycle():
     assert result.returncode == 0, f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
 
 
-@pytest.mark.parametrize("args", [(), ("--experimental-native-ui",)])
-def test_native_cli_default_and_compatibility_alias(monkeypatch, args):
+def test_native_cli_default_and_compatibility_alias(monkeypatch):
     from worlds.kh3 import Client
 
-    main = AsyncMock()
+    main = create_autospec(Client.main)
     monkeypatch.setattr(Client, "main", main)
-    Client.launch(*args)
+    Client.launch()
     main.assert_awaited_once()
-    assert "legacy_kivy_ui" not in main.await_args.kwargs
-
-
+    default_call = main.await_args
+    main.reset_mock()
+    Client.launch("--experimental-native-ui")
+    main.assert_awaited_once_with(*default_call.args, **default_call.kwargs)
 
 
 def test_gui_dispatch_uses_native_manager(monkeypatch):
@@ -991,9 +991,8 @@ def test_native_chat_is_plain_text_and_does_not_mutate_server_message():
     assert data == [{"type": "player_id", "text": "1"}]
 
 
-@pytest.mark.parametrize("node_type", ["item_id", "item_name"])
 @pytest.mark.parametrize("flags", range(8))
-def test_native_chat_keeps_item_classification_separate_from_text_color(node_type, flags):
+def test_native_chat_keeps_item_classification_separate_from_text_color(flags):
     import copy
     import queue
 
@@ -1004,14 +1003,16 @@ def test_native_chat_keeps_item_classification_separate_from_text_color(node_typ
     ctx = SimpleNamespace(item_names=SimpleNamespace(lookup_in_slot=Mock(return_value="Bonus MP +5")))
     app.parser = RawJSONtoTextParser(ctx)
     app.messages = queue.SimpleQueue()
+    # Opposite flags expose any classification leaking between adjacent items.
+    name_flags = flags ^ 0b111
     data = [{"type": "color", "text": "Same color", "color": "slateblue"},
-            {"type": node_type, "text": "123" if node_type == "item_id" else "Bonus MP +5",
-             "player": 1, "flags": flags}]
+            {"type": "item_id", "text": "123", "player": 1, "flags": flags},
+            {"type": "item_name", "text": "Potion", "player": 1, "flags": name_flags}]
     original = copy.deepcopy(data)
     app.print_json(data)
     entry = app.messages.get()
-    assert entry.item_flags == (None, flags)
-    assert entry.text == "Same colorBonus MP +5"
+    assert entry.item_flags == (None, flags, name_flags)
+    assert entry.text == "Same colorBonus MP +5Potion"
     assert data == original
 
 

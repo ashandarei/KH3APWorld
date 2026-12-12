@@ -418,6 +418,7 @@ class TestShipBlueprintMultiworldPlacement(TestCase):
 
 
 class TestSpaceDisabled(KH3TestBase):
+    run_default_tests = False  # Same effective defaults as TestAllyMovement.
     options = {'include_space': 0}
 
     def test_vanilla_space_has_no_ap_pool_or_checks(self):

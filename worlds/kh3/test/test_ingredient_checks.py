@@ -34,6 +34,8 @@ def authored_ingredient_spots():
 
 
 class TestExcludeCaribbeanIngredients(KH3TestBase):
+    auto_construct = False
+
     def test_checks_and_logic_exclude_caribbean_sources(self):
         caribbean_spots = {spot["id"] for spot in INGREDIENT_SPOTS if spot["world"] == "The Caribbean"}
         non_caribbean_ingredients = {
@@ -64,7 +66,6 @@ class TestIngredientChecks(KH3WorldIntegrityMixin, KH3TestBase):
     options = {"ingredients": "ingredientsanity"}
 
     def test_one_reachable_field_source_is_enough(self):
-        self.world_setup()
         state = self._state_without_precollected_items()
         lemon = self.get_location_by_source("Ingredient", "FST_ITEM35")
         self.assertFalse(lemon.can_reach(state))
@@ -153,6 +154,8 @@ class TestIngredientChecks(KH3WorldIntegrityMixin, KH3TestBase):
 
 
 class TestIngredientOptions(KH3TestBase):
+    auto_construct = False
+
     def test_requested_yaml_modes_generate_checks(self):
         for mode, value, count in (("ingredientsanity", 1, 51), ("ingredientsanity_plus", 2, 298)):
             with self.subTest(mode=mode):
@@ -184,7 +187,6 @@ class TestIngredientSpots(KH3WorldIntegrityMixin, KH3TestBase):
     options = {"ingredients": "ingredientsanity_plus"}
 
     def test_early_monstropolis_pickup_relies_on_chest_area(self):
-        self.world_setup()
         state = self._state_without_precollected_items()
         spot = self.get_location_by_source("IngredientSpot", "MI_01_PF_001")
         chest = self.get_location_by_source("TreasureMI", "MI_SBOX_002")
@@ -209,7 +211,6 @@ class TestIngredientSpots(KH3WorldIntegrityMixin, KH3TestBase):
             self.assertEqual(set(dep.source_keys), expected)
 
     def test_san_fransokyo_pickups_003_and_016_require_only_world_access(self):
-        self.world_setup()
         for spot_id in ("BX_02_PF_003", "BX_02_PF_016"):
             with self.subTest(spot=spot_id):
                 spot = self.get_location_by_source("IngredientSpot", spot_id)
@@ -219,7 +220,6 @@ class TestIngredientSpots(KH3WorldIntegrityMixin, KH3TestBase):
                 self.assertTrue(spot.can_reach(state))
 
     def test_reviewed_movement_routes_and_world_entry(self):
-        self.world_setup()
         for spot_id, world_items, alternatives in (
             ("CA_01_PF_013", ("Wheel of Fate", "Ability: Air Slide"),
              ("Unlock: Wall Run", "Ability: Doubleflight")),
@@ -241,7 +241,6 @@ class TestIngredientSpots(KH3WorldIntegrityMixin, KH3TestBase):
                     self.assertTrue(spot.can_reach(state))
 
     def test_toy_box_ramp_and_unchanged_vent_anchors(self):
-        self.world_setup()
         ramp = self.get_location_by_source("IngredientSpot", "TS_02_PF_006")
         state = self._state_without_precollected_items()
         self.assertFalse(ramp.can_reach(state))
@@ -261,7 +260,6 @@ class TestIngredientSpots(KH3WorldIntegrityMixin, KH3TestBase):
             self.assertTrue(spot.can_reach(wall_run))
 
     def test_revisit_pickups_depend_on_final_event_access(self):
-        self.world_setup()
         state = self.multiworld.get_all_state(False)
         for event_id, spots in {
             "EVENT_KEYBLADE_001": ("HE_03_F_018", "HE_03_PF_001", "HE_03_PF_003",
@@ -281,7 +279,6 @@ class TestIngredientSpots(KH3WorldIntegrityMixin, KH3TestBase):
                     self.assertTrue(spot.can_reach(state))
 
     def test_isle_of_luck_uses_physical_emblem_movement_without_photo(self):
-        self.world_setup()
         state = self._state_without_precollected_items()
         for name in ("Wheel of Fate", "Ability: Air Slide"):
             state.collect(self.world.create_item(name))
@@ -294,7 +291,6 @@ class TestIngredientSpots(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertFalse(state.locations_checked)
 
     def test_twilight_town_spots_need_no_wall_run(self):
-        self.world_setup()
         state = self._state_without_precollected_items()
         for name in ("Shooting Star", "Ability: Block", "Ability: Air Slide"):
             state.collect(self.world.create_item(name))
@@ -320,7 +316,6 @@ class TestIngredientSpots(KH3WorldIntegrityMixin, KH3TestBase):
             self.world.create_item("Favorite Deputy")))
 
     def test_event_sensitive_spots_lock_ethers_and_balance_pool(self):
-        self.world_setup()
         for spot_id in ("RA_01_F_005", "RA_01_F_010", "RA_01_F_011"):
             spot = self.get_location_by_source("IngredientSpot", spot_id)
             self.assertTrue(spot.locked)
@@ -464,7 +459,6 @@ class TestIngredientDependenciesWithJunkWorld(KH3WorldIntegrityMixin, KH3TestBas
     options = {"ingredients": "ingredientsanity_plus", "monstropolis_pool": "junk"}
 
     def test_junk_anchor_keeps_logic_and_ap_reward(self):
-        self.world_setup()
         state = self._state_without_precollected_items()
         spot = self.get_location_by_source("IngredientSpot", "MI_01_PF_001")
         self.assertFalse(spot.can_reach(state))

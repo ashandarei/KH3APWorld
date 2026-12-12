@@ -43,14 +43,20 @@ def seed_pak(tmp_path, metadata, name="pakchunk9-Sora-randomizer-AP_12345678-1_9
     return pak
 
 
-@pytest.mark.parametrize("version", [None, "", "  ", "0.17.25"])
-def test_incompatible_catalog_is_preserved_and_disabled_regardless_of_version(tmp_path, version):
+@pytest.mark.parametrize("original_version,replacement_version", [
+    (None, None), ("", ""), ("  ", "0.1.0"), ("0.17.25", "0.17.25"),
+])
+def test_catalog_compatibility_controls_seed_replacement_regardless_of_version(
+    tmp_path, original_version, replacement_version,
+):
     metadata = compatible_metadata()
     metadata["slot_data"]["location_catalog"]["sha256"] = "wrong-catalog"
-    if version is not None:
-        metadata["seed_creation_version"] = version
+    if original_version is not None:
+        metadata["seed_creation_version"] = original_version
     pak = seed_pak(tmp_path, metadata)
     original = pak.read_bytes()
+    unrelated = pak.parent / "pakchunk99-GardenOfAssemblageRandomizer_99_P.pak"
+    unrelated.write_bytes(b"not a seed")
     cached = tmp_path / "bridge/kh3_ap_seed_metadata.json"
     cached.parent.mkdir()
     cached.write_text(json.dumps(metadata))
@@ -63,18 +69,14 @@ def test_incompatible_catalog_is_preserved_and_disabled_regardless_of_version(tm
     assert json.loads(cached.read_text()) == metadata
     assert deactivate_incompatible_seed_paks(pak.parent)
 
-
-@pytest.mark.parametrize("version", [None, "", "0.1.0", "0.17.25"])
-def test_compatible_seed_and_unrelated_mod_stay_active_regardless_of_version(tmp_path, version):
-    metadata = compatible_metadata()
-    if version is not None:
-        metadata["seed_creation_version"] = version
-    pak = seed_pak(tmp_path, metadata)
-    unrelated = pak.parent / "pakchunk99-GardenOfAssemblageRandomizer_99_P.pak"
-    unrelated.write_bytes(b"not a seed")
-    original = pak.read_bytes()
-    assert deactivate_incompatible_seed_paks(pak.parent)
-    assert pak.read_bytes() == original
+    # A valid replacement at the same path must survive the next startup.
+    replacement = compatible_metadata()
+    if replacement_version is not None:
+        replacement["seed_creation_version"] = replacement_version
+    active = seed_pak(tmp_path, replacement)
+    active_bytes = active.read_bytes()
+    assert deactivate_incompatible_seed_paks(active.parent)
+    assert active.read_bytes() == active_bytes
     assert unrelated.read_bytes() == b"not a seed"
 
 

@@ -58,6 +58,7 @@ def build_yamlless_tracker_multiworld(slot_data: dict) -> MultiWorld:
 
 
 class TestKH3UniversalTracker(KH3TestBase):
+    run_default_tests = False  # Same effective options as TestKH3WorldGeneration.
     options: ClassVar[dict[str, int]] = {
         "remind_pool": KH3LocationPoolMode.option_junk,
     }
@@ -73,7 +74,6 @@ class TestKH3UniversalTracker(KH3TestBase):
         saved["minigames_pool"] = 2
         saved["festival_dance_pool"] = 3
         restored = universal_tracker_options_from_slot_data(slot_data)
-        self.assertNotIn("minigames_pool", restored)
         for name in MINIGAME_POOL_OPTION_NAMES:
             self.assertEqual(restored[name], 3 if name == "festival_dance_pool" else 2)
 

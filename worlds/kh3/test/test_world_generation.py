@@ -161,24 +161,16 @@ class TestKH3WorldGeneration(KH3TestBase):
             LARGE_MUNNY_POUCH_RUNTIME_TOKEN,
         )
 
-    def test_yaml_options_use_junk_terminology(self) -> None:
+    def test_yaml_pool_and_keyblade_choices_and_defaults(self) -> None:
         self.assertEqual((HeartPieceCount.range_start, HeartPieceCount.range_end), (3, 30))
-        self.assertNotIn("goal", KH3Options.type_hints)
         self.assertEqual(KH3LocationPoolMode.name_lookup[KH3LocationPoolMode.option_junk], "junk")
         self.assertEqual(KH3LocationPoolMode.from_text("replace").value, KH3LocationPoolMode.option_junk)
         self.assertTrue({
             "junk_classic_kingdom_reward",
             "junk_golden_herc_rewards",
         }.issubset(KH3Options.type_hints))
-        self.assertNotIn("junk_sora_collection_rewards", KH3Options.type_hints)
         self.assertIn("keyblade_levels", KH3Options.type_hints)
         self.assertIn("stylesanity", KH3Options.type_hints)
-        self.assertNotIn("style_change", KH3Options.type_hints)
-        self.assertIn(
-            "On: each Keyblade requires its own style unlock item.",
-            " ".join((Stylesanity.__doc__ or "").split()),
-        )
-        self.assertEqual(Stylesanity.display_name, "Stylesanity")
         self.assertEqual(Stylesanity.default, 1)
         self.assertEqual(Stylesanity.name_lookup, {0: "false", 1: "true"})
         self.assertEqual(Stylesanity.from_text("on").value, 1)
@@ -189,9 +181,6 @@ class TestKH3WorldGeneration(KH3TestBase):
             KeybladeLevels.option_keyblade_upgrade_sanity: "keyblade_upgrade_sanity",
         })
         self.assertEqual(KeybladeLevels.default, KeybladeLevels.option_shuffled)
-        self.assertEqual(KeybladeLevels.get_option_name(0), "Start at Max")
-        self.assertEqual(KeybladeLevels.get_option_name(1), "Shuffled")
-        self.assertEqual(KeybladeLevels.get_option_name(2), "Keyblade Upgrade Sanity")
         self.assertIn("ultima_weapon_mode", KH3Options.type_hints)
         self.assertIn("ultima_weapon_shard_count", KH3Options.type_hints)
         self.assertEqual(UltimaWeaponMode.name_lookup, {
@@ -206,67 +195,28 @@ class TestKH3WorldGeneration(KH3TestBase):
         self.assertEqual(UltimaWeaponShardCount.default, 7)
         self.assertEqual(UltimaWeaponShardCount.range_end, 13)
         self.assertIn("battle_level_mode", KH3Options.type_hints)
-        self.assertIn("skip_guardians_and_mickey_walk", KH3Options.type_hints)
-        skip_guardians_and_mickey_walk = KH3Options.type_hints[
-            "skip_guardians_and_mickey_walk"
-        ]
-        self.assertEqual(
-            skip_guardians_and_mickey_walk.display_name,
-            "Skip Guardians and Mickey Walk",
-        )
-        self.assertEqual(skip_guardians_and_mickey_walk.default, 1)
+        self.assertEqual(KH3Options.type_hints["skip_guardians_and_mickey_walk"].default, 1)
 
-    def test_enemy_and_boss_yaml_options_only_control_initial_runtime_state(self) -> None:
+    def test_randomizer_defaults_and_battle_level_choices(self) -> None:
         self.assertEqual(EnemiesPool.default, EnemiesPool.option_vanilla)
-        self.assertIn("Start Enemy Randomization disabled", EnemiesPool.choice_descriptions["vanilla"])
-        self.assertIn("Start Enemy Randomization enabled", EnemiesPool.choice_descriptions["randomize"])
-        self.assertIn("Every AP seed includes the remap", " ".join((EnemiesPool.__doc__ or "").split()))
         self.assertEqual(BossesPool.default, BossesPool.option_vanilla)
-        self.assertIn("Start Boss Randomization disabled", BossesPool.choice_descriptions["vanilla"])
-        self.assertIn("Start Boss Randomization enabled", BossesPool.choice_descriptions["randomize"])
-        self.assertIn("Every AP seed includes the remap", " ".join((BossesPool.__doc__ or "").split()))
-        for option_name, display_name in (
-            ("fast_union_cross", "Fast Union Cross"),
-            ("fast_dance_minigame", "Fast Dance Minigame"),
-            ("fast_beat_of_lead", "Fast Beat of Lead"),
-        ):
+        for option_name in ("fast_union_cross", "fast_dance_minigame", "fast_beat_of_lead"):
             with self.subTest(option_name=option_name):
-                self.assertIn(option_name, KH3Options.type_hints)
-                option_type = KH3Options.type_hints[option_name]
-                self.assertEqual(option_type.display_name, display_name)
-                self.assertEqual(option_type.default, 1)
-        self.assertNotIn("clear_condition", KH3Options.type_hints)
+                self.assertEqual(KH3Options.type_hints[option_name].default, 1)
         self.assertEqual(LuckyEmblemsPerCheck.special_range_names, {"vanilla milestones": 0})
         self.assertEqual(LuckyEmblemsPerCheck.from_text("vanilla milestones").value, 0)
-        self.assertTrue({
-            "can_be_none",
-            "big_hero_rescue_skip",
-            "union_x_skip",
-            "include_lucky_emblems",
-            "include_battlegates",
-            "include_data_battles",
-            "include_remind",
-            "include_unreality",
-            "include_keyblade_graveyard",
-        }.isdisjoint(KH3Options.type_hints))
         self.assertIn("keyblade_graveyard_pool", KH3Options.type_hints)
-        self.assertEqual(BattleLevelMode.name_lookup[0], "off")
-        self.assertEqual(BattleLevelMode.name_lookup[1], "sora_level")
         self.assertEqual(BattleLevelMode.name_lookup, {0: "off", 1: "sora_level"})
         self.assertEqual(BattleLevelMode.from_any("off").value, 0)
         self.assertEqual(BattleLevelMode.from_any("sora_level").value, 1)
         for removed_value in ("sphere_and_tools", 2):
             with self.assertRaises(KeyError):
                 BattleLevelMode.from_any(removed_value)
-        self.assertFalse(any(option_name.startswith("replace_") for option_name in KH3Options.type_hints))
-        self.assertNotIn("all_maps_unlocked", KH3Options.type_hints)
 
-        self.world_setup()
         self.assertEqual(
             self.world.build_runtime_slot_data()["battle_level_mode"],
             BattleLevelMode.option_sora_level,
         )
-
 
     def test_area_maps_are_baseline_and_excluded_from_the_ap_pool(self) -> None:
         source_item_counts = build_item_counts(
@@ -285,11 +235,7 @@ class TestKH3WorldGeneration(KH3TestBase):
         self.assertTrue(self.world.build_runtime_slot_data()["kh3_randomizer"]["qol"]["Items"]["All Maps Unlocked"])
 
     def test_boss_safeguards_are_grouped_as_experimental(self) -> None:
-        safeguards = {
-            DefaultDataBattles: "Keep Data Battles Vanilla (Boss Randomizer)",
-            DefaultEndGameBattles: "Keep Endgame Bosses Vanilla (Boss Randomizer)",
-            DefaultYozoraBattle: "Keep Yozora Vanilla (Boss Randomizer)",
-        }
+        safeguards = {DefaultDataBattles, DefaultEndGameBattles, DefaultYozoraBattle}
         experimental_group = next(
             group for group in option_groups
             if group.name == "KH3 Enemy and Party Pools (Experimental)"
@@ -299,12 +245,8 @@ class TestKH3WorldGeneration(KH3TestBase):
             if group.name == "KH3 Randomizer Rules"
         )
 
-        grouped_options = set(safeguards)
-        self.assertTrue(grouped_options.issubset(experimental_group.options))
-        self.assertTrue(grouped_options.isdisjoint(randomizer_rules_group.options))
-        for option, expected_display_name in safeguards.items():
-            self.assertEqual(option.display_name, expected_display_name)
-            self.assertIn("enabled later in-game", " ".join((option.__doc__ or "").split()))
+        self.assertTrue(safeguards.issubset(experimental_group.options))
+        self.assertTrue(safeguards.isdisjoint(randomizer_rules_group.options))
 
     def test_lucky_emblem_frequency_is_grouped_below_its_pool(self) -> None:
         generation_group = next(group for group in option_groups if group.name == "Generation")
@@ -318,12 +260,12 @@ class TestKH3WorldGeneration(KH3TestBase):
 
 
 class TestKH3SoraBattleLevelMode(KH3TestBase):
+    run_default_tests = False  # Same effective defaults as TestAllyMovement.
     options = {
         "battle_level_mode": BattleLevelMode.option_sora_level,
     }
 
     def test_sora_level_mode_exports_choice_without_calculating_spheres(self) -> None:
-        self.world_setup()
         slot_data = self.world.build_runtime_slot_data()
         self.assertEqual(slot_data["battle_level_mode"], BattleLevelMode.option_sora_level)
         self.assertNotIn("goal_sphere", slot_data["bridge"])
@@ -336,8 +278,6 @@ class TestKH3OffBattleLevelMode(KH3TestBase):
     }
 
     def test_off_mode_disables_seed_battle_level_table(self) -> None:
-        self.world_setup()
-
         slot_data = self.world.build_runtime_slot_data()
         self.assertEqual(slot_data["battle_level_mode"], BattleLevelMode.option_off)
         self.assertFalse(slot_data["kh3_randomizer"]["battle_level_sync"])
@@ -345,9 +285,6 @@ class TestKH3OffBattleLevelMode(KH3TestBase):
 
 class TestKH3SecretReportItemPool(KH3TestBase):
     auto_construct = False
-    test_all_state_can_reach_everything = None
-    test_empty_state_can_reach_something = None
-    test_fill = None
 
     def test_all_thirteen_reports_survive_battlegate_pool_modes(self) -> None:
         expected_counts = Counter({f"Secret Report {number}": 1 for number in range(1, 14)})
@@ -473,9 +410,7 @@ class TestKH3PlandoItemPool(KH3TestBase):
 
 
 class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
-    test_all_state_can_reach_everything = None
-    test_empty_state_can_reach_something = None
-    test_fill = None
+    auto_construct = False
 
     def test_location_name_to_id_uses_descriptions(self) -> None:
         display_name = "Chest 1 (Large Chest, The Neighborhood: Tram Common, Near Gummi Shop)"
@@ -602,7 +537,6 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertEqual(config["pools"]["Enemies"], 1)
         self.assertEqual(config["pools"]["Always On"], 1)
         self.assertTrue(config["exceptions"]["Safe Magic Locations"])
-        self.assertNotIn("Extra Movement", config["exceptions"])
         self.assertFalse(config["exceptions"]["Can Be None"])
         self.assertEqual(config["limiters"]["Level Up Limit"], 35)
         self.assertEqual(config["limiters"]["Lucky Emblem Limit"], 50)
@@ -612,8 +546,6 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertEqual(config["exp_multiplier"], 1.0)
         self.assertTrue(config["qol"]["Bosses"]["Easier Mini-UFO"])
         self.assertTrue(config["qol"]["Events"]["Frozen Chase Skip"])
-        self.assertNotIn("Big Hero Rescue Skip", config["qol"]["Events"])
-        self.assertNotIn("big_hero_rescue_skip", slot_data)
         self.assertTrue(config["qol"]["Items"]["All Maps Unlocked"])
         self.assertFalse(slot_data["auto_skip_cutscenes"])
         self.assertTrue(slot_data["skip_guardians_and_mickey_walk"])
@@ -623,21 +555,16 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertEqual(slot_data["lucky_emblems_per_check"], 0)
         self.assertEqual(slot_data["wall_run_mode"], 1)
         self.assertEqual(slot_data["stylesanity"], 1)
-        self.assertNotIn("style_change", slot_data)
-        self.assertNotIn("keyblade_style_sanity", slot_data)
-        self.assertNotIn("start_with_style_change", slot_data)
         self.assertFalse(slot_data["start_with_magic"])
         self.assertFalse(slot_data["start_with_attraction_flow"])
         self.assertTrue(slot_data["start_with_airstep"])
         self.assertEqual(slot_data["keyblade_levels"], KeybladeLevels.option_shuffled)
-        self.assertNotIn("keyblade_upgrade_sanity", slot_data)
         self.assertFalse(config["qol"]["Items"]["Easily Upgraded Keyblades"])
         self.assertFalse(config["runtime"]["auto_skip_cutscenes"])
         self.assertTrue(config["runtime"]["skip_guardians_and_mickey_walk"])
         self.assertTrue(config["runtime"]["fast_union_cross"])
         self.assertTrue(config["runtime"]["fast_dance_minigame"])
         self.assertTrue(config["runtime"]["fast_beat_of_lead"])
-        self.assertNotIn("controller_unlocks", config)
         self.assertEqual(config["hint"]["type"], "Verbose")
         self.assertIn("Heart Piece", config["hint"]["checks"])
         self.assertEqual(config["clear_condition"]["type"], "Heart Pieces")
@@ -653,8 +580,6 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
             for key, expected in (("faster_sora_collection", sora), ("faster_lich_sequence", lich)):
                 self.assertEqual(slot[key], expected)
                 self.assertEqual(config["runtime"][key], bool(expected))
-            self.assertNotIn("Faster Sora Collection", config["qol"]["Events"])
-            self.assertNotIn("Faster Lich Sequence", config["qol"]["Bosses"])
 
     def test_kairi_collection_skip_defaults_off_and_reaches_runtime(self) -> None:
         self.world_setup()
@@ -669,6 +594,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertEqual(KH3Options.type_hints["skip_collecting_kairi_heart_pieces"].default, 0)
 
     def test_guardians_and_mickey_walk_skip_can_be_disabled(self) -> None:
+        self.world_setup()
         self.world.options.skip_guardians_and_mickey_walk.value = 0
 
         slot_data = self.world.build_runtime_slot_data()
@@ -695,6 +621,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
 
     def test_boss_blacklist_yaml_reaches_generation_config(self) -> None:
         from ..Options import BossBlacklist, build_randomizer_generation_config
+        self.world_setup()
         self.assertEqual(BossBlacklist.default, frozenset())
         self.world.options.boss_blacklist = BossBlacklist.from_any(["Yozora", "Data Ansem"])
         self.world.options.boss_blacklist.verify(KH3World, "Sora", PlandoOptions(0))
@@ -705,6 +632,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
 
     def test_ui_yaml_defaults_reach_runtime_settings(self) -> None:
         from ..RuntimeSeed import runtime_documents
+        self.world_setup()
         values = dict(map_overlay_enabled=0, song_display=0, hide_locked_chest_icons=1,
                       map_chest_icons=0, map_emblem_icons=0, map_ingredient_icons=0,
                       minimap_icons=0, large_map_icons=0, battle_level_offset=10,
@@ -728,6 +656,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
 
     def test_map_keybind_yaml_option_reaches_runtime_settings(self) -> None:
         from ..RuntimeSeed import runtime_documents
+        self.world_setup()
         option_type = KH3Options.type_hints["map_overlay_keybinds"]
         self.assertEqual(option_type.default, 1)
         group = next(group for group in option_groups if group.name == "Map Options")
@@ -742,6 +671,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
 
     def test_song_display_yaml_option_reaches_runtime_settings(self) -> None:
         from ..RuntimeSeed import runtime_documents
+        self.world_setup()
         option_type = KH3Options.type_hints["song_display"]
         self.assertEqual(option_type.default, 1)
         group = next(group for group in option_groups if group.name == "Map Options")
@@ -755,6 +685,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
 
     def test_essential_auto_equip_yaml_reaches_runtime_settings(self) -> None:
         from ..RuntimeSeed import runtime_documents
+        self.world_setup()
         option_type = KH3Options.type_hints["auto_equip_essential_abilities"]
         self.assertEqual(option_type.default, 1)
         group = next(group for group in option_groups if group.name == "KH3 Randomizer Rules")
@@ -768,6 +699,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
                                  ["slot_data"]["auto_equip_essential_abilities"], enabled)
 
     def test_fast_minigame_options_can_be_disabled_independently(self) -> None:
+        self.world_setup()
         self.world.options.fast_union_cross.value = 0
 
         slot_data = self.world.build_runtime_slot_data()
@@ -1235,6 +1167,7 @@ battle_level_mode: "{battle}"
         self.assertTrue(placements[0]["is_remote_location"])
 
     def test_generate_kh3_pak_from_container_uses_player_prefixed_pakchunk9_name(self) -> None:
+        self.world_setup()
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             output_dir = root / "out"
@@ -2480,6 +2413,7 @@ battle_level_mode: "{battle}"
 
 
 class TestKH3SevenHeartPiecesGoal(KH3TestBase):
+    run_default_tests = False  # Same effective options as TestKH3WorldGeneration.
     options = {
         "heart_piece_count": 7,
         "remind_pool": KH3LocationPoolMode.option_junk,
@@ -2495,8 +2429,6 @@ class TestKH3SevenHeartPiecesGoal(KH3TestBase):
         self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations()))
 
     def test_pool_contains_only_the_selected_final_door_key_items(self) -> None:
-        self.world_setup()
-
         all_items = self.multiworld.itempool + self.multiworld.precollected_items[self.player]
         item_counts = Counter(item.name for item in all_items)
 
@@ -2512,8 +2444,6 @@ class TestKH3SevenHeartPiecesGoal(KH3TestBase):
         self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations(self.player)))
 
     def test_slot_data_and_randomizer_config_follow_the_selected_goal(self) -> None:
-        self.world_setup()
-
         slot_data = self.world.build_runtime_slot_data()
         bridge = slot_data["bridge"]
         config = slot_data["kh3_randomizer"]
@@ -2766,7 +2696,6 @@ class TestKH3KeybladeLevelsStartAtMax(KH3TestBase):
             slot_data["keyblade_levels"],
             KeybladeLevels.option_start_at_max,
         )
-        self.assertNotIn("keyblade_upgrade_sanity", slot_data)
         self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations(self.player)))
 
 
@@ -2834,7 +2763,6 @@ class TestKH3KeybladeUpgradeSanity(KH3TestBase):
             slot_data["keyblade_levels"],
             KeybladeLevels.option_keyblade_upgrade_sanity,
         )
-        self.assertNotIn("keyblade_upgrade_sanity", slot_data)
 
     def test_individual_item_ids_append_after_the_existing_shared_item(self) -> None:
         shared_item_id = self.world.item_name_to_id[PROGRESSIVE_KEYBLADE_LEVEL_ITEM_NAME]

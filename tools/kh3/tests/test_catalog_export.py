@@ -29,13 +29,12 @@ def test_player_journal_catalogs_match_authoring_inputs():
         assert json.loads((DATA / filename).read_text(encoding="utf-8")) == expected
 
 
-@pytest.mark.parametrize("module,builder,section", [
-    ("generate_native_catalog", "chest_data", "chests"),
-    ("generate_native_catalog", "catalog_data", "catalog"),
-    ("generate_native_catalog", "chest_journal_data", "chest_journal"),
-    ("generate_randomization_catalog", "catalog_data", "randomization"),
+@pytest.mark.parametrize("module,builder,section,scope", [
+    ("generate_native_catalog", "chest_data", "chests", None),
+    ("generate_native_catalog", "catalog_data", "catalog", '["caller-owned-setting"]'),
+    ("generate_native_catalog", "chest_journal_data", "chest_journal", None),
+    ("generate_randomization_catalog", "catalog_data", "randomization", '["caller-owned-setting"]'),
 ])
-@pytest.mark.parametrize("scope", [None, '["caller-owned-setting"]'])
 def test_builders_work_first_and_preserve_import_settings(tmp_path, module, builder, section, scope):
     code = '''
 import importlib, json, os, sys
@@ -48,8 +47,17 @@ build = getattr(module, sys.argv[3])
 first = build()
 assert sys.path == paths
 assert os.environ.get("AP_WORLD_LOAD_PATHS") == scope
+# Exercise the opposite scope on the repeat build in this same interpreter.
+if scope is None:
+    scope = os.environ["AP_WORLD_LOAD_PATHS"] = '["caller-owned-setting"]'
+else:
+    del os.environ["AP_WORLD_LOAD_PATHS"]
+    scope = None
+assert build() == first
+assert sys.path == paths
+assert os.environ.get("AP_WORLD_LOAD_PATHS") == scope
 from export_dll_inputs import runtime_inputs
-assert first == runtime_inputs()[sys.argv[4]] == build()
+assert first == runtime_inputs()[sys.argv[4]]
 from catalog_imports import import_world_module
 from worlds.kh3 import Data, KH3World
 assert Path(Data.__file__).resolve() == Path(sys.argv[1]).resolve().parents[1] / "worlds/kh3/Data.py"

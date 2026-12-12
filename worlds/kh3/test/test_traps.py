@@ -82,6 +82,7 @@ class TestKH3TrapItems(TestCase):
 
 
 class TestKH3TrapGenerationDisabled(KH3TestBase):
+    auto_construct = False  # The pool check supplies its own seed.
     options = {
         "remind_pool": KH3LocationPoolMode.option_junk,
         "trap_percentage": 0,
