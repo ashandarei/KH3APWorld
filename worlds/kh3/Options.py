@@ -1085,7 +1085,7 @@ class KH3NumericChoice(Choice):
 
 class LevelLock(DefaultOnToggle):
     """
-    For each level unlocked, Sora's level cap is raised by 7 levels.
+    For each world unlocked, Sora's level cap is raised by 7 levels.
     The sixth world lifts the cap through level 99.
     Experience is banked, so if you are capped you are still gaining xp.
     The qualifying worlds are Toy Box, Kingdom of Corona, Monstropolis,
