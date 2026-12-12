@@ -154,6 +154,28 @@ class TestWindowsXInput(unittest.TestCase):
 
 
 class TestXInputMigration(unittest.TestCase):
+    def test_windows_keeps_epic_supplied_xinput_through_patch_and_status(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary) / "KINGDOM HEARTS III"
+            (root.parent / ".egstore").mkdir()
+            local = root / "Binaries/Win64/xinput1_3.dll"
+            local.parent.mkdir(parents=True)
+            local.write_bytes(b"epic-supplied")
+            digest = hashlib.sha256(local.read_bytes()).hexdigest()
+            with (patch.object(installer_platform.os, "name", "nt"),
+                  patch.object(installer_platform, "LEGACY_XINPUT_SHA256", digest),
+                  patch.object(installer_platform, "windows_xinput_status", return_value={"ready": True}),
+                  patch.object(installer_platform, "ensure_windows_xinput", return_value={"ready": True})):
+                self.assertTrue(installer_platform.xinput_runtime_status(root)["ready"])
+                result = installer_platform.prepare_xinput_runtime(root, "test")
+                self.assertIsNone(result["legacy_backup"])
+                self.assertEqual(local.read_bytes(), b"epic-supplied")
+                self.assertEqual(list(local.parent.iterdir()), [local])
+                local.write_bytes(b"another-mod")
+                self.assertFalse(installer_platform.xinput_runtime_status(root)["ready"])
+                with self.assertRaisesRegex(ValueError, "unrecognized"):
+                    installer_platform.prepare_xinput_runtime(root, "test")
+
     def test_windows_migrates_known_dll_only_after_success(self):
         for success in (False, True):
             with self.subTest(success=success), TemporaryDirectory() as temporary:

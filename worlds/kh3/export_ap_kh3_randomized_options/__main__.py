@@ -243,8 +243,11 @@ def export_randomized_options(args: argparse.Namespace) -> ExportResult:
     multidata = load_multidata(args.ap_zip, args.runtime_root)
     slot = resolve_kh3_slot(multidata, args.slot)
     slot_data = require_kh3_slot_data(multidata, slot)
-    locations = slot_data["bridge"]["locations"]
     race = bool(multidata.get("race_mode") or slot_data.get("race_mode"))
+    if race:
+        from ..RaceMode import race_slot_data
+        slot_data = race_slot_data({**slot_data, "race_mode": True})
+    locations = slot_data["bridge"]["locations"]
     include_hint_locations = not race and not slot_data.get("kh3_seed", {}).get("secret_reports")
     remote_hints = []
     if not race:

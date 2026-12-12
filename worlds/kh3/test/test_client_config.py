@@ -2719,6 +2719,57 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             )
             popen.assert_not_called()
 
+    def test_epic_preview_detects_and_launches_only_the_registered_kh3_executable(self) -> None:
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            game = root / "KINGDOM HEARTS III"
+            exe = game / "Binaries/Win64/KINGDOM HEARTS III.exe"
+            exe.parent.mkdir(parents=True)
+            exe.touch()
+            (root / ".egstore").mkdir()
+            index = root / "installations.jsonl"
+            record = dict(installationId="kh3", dir=str(root), platform="Windows", complete=True,
+                          launchExecutable=str(exe.relative_to(root)).replace("/", "\\"),
+                          namespace="space", itemId="item", artifactId="app")
+            rows = [{"version": 1, "entries": 2}, {**record, "complete": False},
+                    {**record, "installationId": "other", "dir": str(root / "other")},
+                    {**record, "installationId": "invalid", "artifactId": "bad:id"}, record]
+            index.write_text("\n".join(map(json.dumps, rows)) + "\n{", encoding="utf-8-sig")
+            with (patch.dict(os.environ, {"KH3_EPIC_MANIFEST_DIR": ""}),
+                  patch.object(game_discovery, "registered_preview_index", return_value=index),
+                  patch.object(game_launch, "_open_launch_uri", return_value=True) as launch,
+                  patch.object(game_launch.subprocess, "Popen") as popen):
+                self.assertEqual(detect_kh3_install_dir(source="egs"), game.resolve())
+                self.assertIsNone(game_discovery.resolve_epic_launch_uri_for_kh3_executable(root / exe.name))
+                launch_kh3_game_config(root)
+                launch.assert_called_once_with("com.epicgames.launcher://apps/space%3Aitem%3Aapp?action=launch&silent=true",
+                                               description="Epic Games Launcher")
+                popen.assert_not_called()
+
+    def test_epic_incomplete_or_missing_registration_never_starts_the_game_directly(self) -> None:
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / ".egstore").mkdir()
+            exe = root / "KINGDOM HEARTS III/Binaries/Win64/KINGDOM HEARTS III.exe"
+            exe.parent.mkdir(parents=True)
+            exe.touch()
+            index = root / "installations.jsonl"
+            item = dict(installationId="kh3", dir=str(root), platform="Windows", complete=True,
+                        launchExecutable=exe.relative_to(root).as_posix(),
+                        namespace="space", itemId="item", artifactId="app")
+            index.write_text(json.dumps(item) + '\n{"installationId":"kh3","complete":false}', encoding="utf-8")
+            with (patch.dict(os.environ, {"KH3_EPIC_MANIFEST_DIR": ""}),
+                  patch.object(game_discovery, "registered_preview_index", return_value=index),
+                  patch.object(game_launch, "_open_launch_uri") as launch,
+                  patch.object(game_launch.subprocess, "Popen") as popen,
+                  self.assertLogs("Client", level="ERROR") as logs):
+                launch_kh3_game_config(exe.parent)
+                index.unlink()
+                launch_kh3_game_config(root)
+                self.assertEqual(sum("Repair" in message for message in logs.output), 2)
+                launch.assert_not_called()
+                popen.assert_not_called()
+
     def test_client_detects_kh3_install_from_epic_manifest(self) -> None:
         with TemporaryDirectory() as temp_dir:
             install_root = Path(temp_dir) / "KH_3"

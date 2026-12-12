@@ -3,6 +3,7 @@
 import json
 import zlib
 import zipfile
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,11 +14,15 @@ from test.general import TestWorld as ForeignWorld, setup_multiworld
 
 from .. import KH3_CONTAINER_PAYLOAD, KH3World, PakGenerator
 from ..Pak import PakReader
-from ..RaceMode import RACE_ITEM_NAME
-from ..SlotData import ASSIGNMENT_FIELDS, decode_slot_data
+from ..RaceMode import RACE_ITEM_NAME, race_slot_data, validate_race_export
+from ..ShopEconomy import build_moogle_shop_funding_plan
+from ..SlotData import ASSIGNMENT_FIELDS, decode_slot_data, encode_slot_data
 from ..client_support.item_sync_service import ItemSyncInput
 from ..client_support.seed_import_service import KH3SeedImportService
+from ..export_ap_kh3_randomized_options import __main__ as exporter
+from ..seedgen.assets import Asset, get
 from ..seedgen.generator import METADATA_PATH, generate_seed
+from ..seedgen.tables import PATHS
 from . import test_client_status as sync_fixture
 from . import test_python_seedgen as generator_fixture
 from .test_universal_tracker import build_yamlless_tracker_multiworld
@@ -30,12 +35,15 @@ def room():
         "include_space": 1, "synthesis_pool": "randomize", "photo_missions_pool": "randomize",
         "keyblade_upgrade_rewards_pool": "randomize", "olympus_coliseum_pool": "randomize",
         "adversary_checks": 1, "ingredients": 1, "music_chest_count": 1,
+        "moogle_shop_checks": 4, "moogle_shop_price": 100,
     })
     mw.seed_name = "610065002"
     for player in (1, 2):
         for index, location in enumerate(mw.get_unfilled_locations(player)):
             location.item = (mw.worlds[player].create_item("Potion") if index % 2 else
                              Item("RACE_SECRET_MARKER", ItemClassification.progression, 987654321, 3))
+    for index, name in enumerate(("Potion", "Ability: Thunder Boost", "Heart Piece", "Sneeze Trap"), 1):
+        mw.get_location(f"Moogle Shop - Archipelago Purchase {index}", 1).item = mw.worlds[1].create_item(name)
     region = Region("Foreign", 3, mw)
     mw.regions.append(region)
     remote = Location(3, "REMOTE_SECRET_MARKER", 900001, region)
@@ -50,8 +58,17 @@ def race_data(room):
     return room.worlds[1].build_runtime_slot_data()
 
 
+def shop_prices(data):
+    return [row["shop_price"] for row in data["bridge"]["locations"] if row["type"] == "shop"]
+
+
 def assert_private(data):
     assert data["race_mode"] is True
+    assert shop_prices(data) == [100] * 4
+    assert data["moogle_shop_price_tiers"] == dict.fromkeys(("filler", "useful", "progression", "trap"), 100)
+    assert data["moogle_shop_price_tiers"] == data["moogle_shop_economy"]["price_tiers"]
+    assert data["moogle_shop_economy"]["actual_shop_cost"] == 400
+    assert data["bridge"]["moogle_shop_economy"] == data["moogle_shop_economy"]
     assert "secret_reports" not in data["kh3_seed"]
     assert data["kh3_randomizer"]["hint"] == {"type": "None", "checks": []}
     for row in data["bridge"]["locations"]:
@@ -65,6 +82,8 @@ def assert_private(data):
 def test_race_server_and_container_data_hide_rewards_without_changing_fill(room, tmp_path):
     world = room.worlds[1]
     normal = world.build_runtime_slot_data()
+    assert shop_prices(normal) == [100, 500, 1000, 50]
+    assert normal["moogle_shop_economy"]["actual_shop_cost"] == 1650
     assert "RACE_SECRET_MARKER" in json.dumps(normal)
     assert "REMOTE_SECRET_MARKER" in json.dumps(normal)
     placements = [(location, location.item) for location in room.get_locations()]
@@ -80,6 +99,46 @@ def test_race_server_and_container_data_hide_rewards_without_changing_fill(room,
     assert "remote_hint_placements" not in payload
     assert_private(decode_slot_data(payload["slot_data"]))
     assert "RACE_SECRET_MARKER" not in json.dumps(payload)
+
+
+@pytest.mark.parametrize("available, effective", [(0, 0), (1, 41)])
+def test_race_shop_redaction_uses_funded_price_even_when_reduced_or_free(room, available, effective):
+    world = room.worlds[1]
+    world._moogle_shop_funding_plan = build_moogle_shop_funding_plan(
+        shop_check_count=4, requested_base_price=100, existing_pouch_munny=0,
+        available_filler_slots=available, large_pouch_munny=1000,
+    )
+    normal = world.build_runtime_slot_data()
+    assert normal["moogle_shop_economy"]["effective_base_price"] == effective
+    # The archive itself can mark a slot as a race at import time.
+    redacted = race_slot_data({**normal, "race_mode": True})
+    assert shop_prices(redacted) == [effective] * 4
+    assert redacted["moogle_shop_economy"]["actual_shop_cost"] == 4 * effective
+    assert redacted["bridge"]["moogle_shop_economy"] == redacted["moogle_shop_economy"]
+    assert race_slot_data(redacted) == redacted
+    assert shop_prices(normal) == [effective, effective * 5, effective * 10, effective // 2]
+
+
+def test_archive_race_flag_hides_tiered_prices_in_cli_export(room, templates, monkeypatch):
+    normal = room.worlds[1].build_runtime_slot_data()
+    archive = {
+        "race_mode": 1, "slot_data": {1: encode_slot_data(normal)},
+        "slot_info": {1: NetworkSlot(room.get_player_name(1), KH3World.game, SlotType.player)},
+    }
+    monkeypatch.setattr(exporter, "load_multidata", lambda *_: archive)
+    result = exporter.export_randomized_options(SimpleNamespace(
+        ap_zip=templates / "race.zip", runtime_root=templates, slot=1,
+        default_kh3=templates / "wwwroot/DefaultKH3.json",
+        default_kh3_overrides=templates / "wwwroot/DefaultKH3.ArchipelagoOverrides.json",
+        extracted_data=exporter.EXTRACTED_DATA_PATH, chrinit_sora_have_ability=[], event_reward_override=[],
+    ))
+    shops = [row for row in result.placement_summary["locations"] if row["location_type"] == "shop"]
+    assert [row["shop_price"] for row in shops] == [100] * 4
+    metadata = {"slot_data": race_data(room), "placement_summary": result.placement_summary}
+    validate_race_export(metadata)
+    shops[0]["shop_price"] = 1000
+    with pytest.raises(ValueError, match="effective base price"):
+        validate_race_export(metadata)
 
 
 @pytest.mark.parametrize("source", ["container", "connected", "archive"])
@@ -141,6 +200,15 @@ def test_race_player_pak_generation_has_no_placements_or_spoilers(room, tmp_path
         assert b"RACE_SECRET_MARKER" not in payload, name
         assert b"REMOTE_SECRET_MARKER" not in payload, name
     summary = json.loads(next(output.rglob("*.placement-summary.json")).read_bytes())
+    shops = [row for row in summary["locations"] if row["location_type"] == "shop"]
+    assert [row["shop_price"] for row in shops] == [100] * 4
+    base = "KINGDOM HEARTS III/" + PATHS["Items"]
+    table = Asset(pak.read(base + ".uasset"), pak.read(base + ".uexp"))
+    for row in runtime["bridge"]["locations"]:
+        if row["type"] == "shop":
+            native = table.rows[row["shop_item_row_name"]]
+            assert get(native, "m_KeyName").value == row["shop_item_token"]
+            assert get(native, "m_BuyPrice").value == row["shop_price"]
     assert summary["hint_locations"] == []
     assert {row["item_name"] for row in summary["locations"]} == {RACE_ITEM_NAME}
     assert {row["recipient_slot"] for row in summary["locations"]} == {0}
