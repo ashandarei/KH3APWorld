@@ -7,7 +7,6 @@ from . import KH3TestBase
 
 class TestQualityOfLifeOptions(KH3TestBase):
     def test_seed_options_drive_native_rules(self) -> None:
-        self.world_setup()
         enabled = self.world.build_runtime_slot_data()
         self.assertEqual(enabled["dark_baymax_phase_1_skip"], 1)
         self.assertEqual(enabled["max_level_ship"], 1)

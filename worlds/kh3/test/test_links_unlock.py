@@ -62,7 +62,6 @@ class TestLinksRequirements(unittest.TestCase):
 
 class TestKH3SeparateLinksPool(KH3TestBase):
     def test_unlocks_generate_independently(self):
-        self.world_setup()
         pool = [item.name for item in self.multiworld.itempool]
         self.assertEqual(pool.count("Unlock: Links"), 1)
         self.assertEqual(pool.count("Unlock: Magic"), 1)
@@ -72,7 +71,6 @@ class TestKH3StartWithLinks(KH3TestBase):
     options = {"start_with_links": 1}
 
     def test_links_starting_option_does_not_precollect_magic(self):
-        self.world_setup()
         starting = [item.name for item in self.multiworld.precollected_items[self.player]]
         pool = [item.name for item in self.multiworld.itempool]
         self.assertIn("Unlock: Links", starting)

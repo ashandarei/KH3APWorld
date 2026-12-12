@@ -15,7 +15,6 @@ class TestAdversaryChecks(KH3WorldIntegrityMixin, KH3TestBase):
     options = {"adversary_checks": 1}
 
     def test_catalog_and_delivery(self):
-        self.world_setup()
         checks = [r for r in self.world.active_locations if r["type"] == "adversary"]
         self.assertEqual(len(checks), 48)
         journal_only = {"Dark Inferno", "Metal Troll", "Chaos Carriage", "Frost Serpent", "Sniper"}
@@ -29,7 +28,6 @@ class TestAdversaryChecks(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations()))
 
     def test_only_filler_and_useful_for_every_player(self):
-        self.world_setup()
         for row in self.world.active_locations:
             if row["type"] != "adversary":
                 continue
@@ -46,7 +44,6 @@ class TestAdversaryChecks(KH3WorldIntegrityMixin, KH3TestBase):
                             ItemClassification.filler, ItemClassification.useful))
 
     def test_one_source_world_is_enough(self):
-        self.world_setup()
         state = self._state_without_precollected_items()
         soldier = self.multiworld.get_location("Adversaries - Soldier", self.player)
         self.assertFalse(soldier.can_reach(state))
@@ -54,7 +51,6 @@ class TestAdversaryChecks(KH3WorldIntegrityMixin, KH3TestBase):
         self.assertTrue(soldier.can_reach(state))
 
     def test_sorcerer_inherits_battlegate_story_gate(self):
-        self.world_setup()
         state = self._state_without_precollected_items()
         sorcerer = self.multiworld.get_location("Adversaries - Sorcerer", self.player)
         self.assertFalse(sorcerer.can_reach(state))

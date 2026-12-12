@@ -531,6 +531,18 @@ def test_native_creator_categories_search_and_editor_callbacks():
              and widget.cget('text') == 'Apply').invoke()
         assert set(app.model.values['boss_blacklist']) == {'BOSS_002', 'BOSS_0106'}
         assert 'BOSS_' not in app.rows['boss_blacklist']['picker'].tooltip.text
+        app.root.deiconify()
+        app.search.set('a')
+        app.render()
+        app.root.update()
+        app.canvas.yview_moveto(.4)
+
+        def double_click(listing, y):
+            for _ in range(2):
+                listing.event_generate('<ButtonPress-1>', x=5, y=y)
+                listing.event_generate('<ButtonRelease-1>', x=5, y=y)
+            app.root.update()
+
         for song_option in ('melody_of_memory_song_whitelist', 'melody_of_memory_song_blacklist'):
             app.pick_entries(song_option)
             picker = next(child for child in app.root.winfo_children()
@@ -556,12 +568,48 @@ def test_native_creator_categories_search_and_editor_callbacks():
             assert lists[0].size() > 0
             assert all('kingdom hearts' in entry.casefold() for entry in lists[0].get(0, 'end'))
             assert lists[1].get(0, 'end') == (selected_world,)
+            available, chosen = lists
+            buttons = {widget.cget('text'): widget for widget in widgets if isinstance(widget, tk.Button)}
+            dropdown.set('Songs')
+            app.root.update()
+            available.yview(35)
+            available_view = available.yview()
+            assert available_view[0] > 0
+            song = available.get(35)
+            double_click(available, available.bbox(35)[1] + 2)
+            assert song in chosen.get(0, 'end'), 'Double-click did not add the song'
+            assert available.yview() == available_view, 'Available scrolled after adding a song'
+            double_click(chosen, chosen.winfo_height() - 2)
+            assert chosen.size() == 2, 'Double-click in blank space removed a song'
+            double_click(chosen, chosen.bbox(chosen.get(0, 'end').index(song))[1] + 2)
+            assert chosen.get(0, 'end') == (selected_world,), 'Double-click did not remove the song'
+            assert all(box.cget('activestyle') == 'none' for box in lists)
+
+            available.selection_set(0, 'end')
+            buttons['Add'].invoke()
+            app.root.update()
+            chosen.yview(35)
+            top = chosen.index('@0,0')
+            assert top > 0
+            next_song = chosen.get(top + 1)
+            chosen.selection_set(0)
+            chosen.selection_set(top)
+            buttons['Remove'].invoke()
+            app.root.update()
+            assert available.yview() == available_view, 'Available scrolled after removing songs'
+            assert chosen.get(chosen.index('@0,0')) == next_song
+
             search.delete(0, 'end')
+            assert available.yview()[0] == 0
+            assert chosen.get(chosen.index('@0,0')) == next_song
             dropdown.set('All')
             assert lists[0].get(0, 'end') == all_entries
-            next(widget for widget in widgets if isinstance(widget, tk.Button)
-                 and widget.cget('text') == 'Apply').invoke()
+            chosen.selection_set(0, 'end')
+            chosen.selection_clear(chosen.get(0, 'end').index(selected_world))
+            buttons['Remove'].invoke()
+            buttons['Apply'].invoke()
             assert app.model.values[song_option] == [selected_world]
+            assert app.canvas.yview()[0] > .2
         with TemporaryDirectory() as directory:
             target = Path(directory) / 'player.yaml'
             with patch('tkinter.filedialog.asksaveasfilename', return_value=str(target)):
@@ -807,8 +855,21 @@ def test_native_creator_categories_search_and_editor_callbacks():
                 app.root.update()
                 assert app.font_size == 12
             assert not errors, errors
-            app.name.set('Changed')
+            app.name.set('S')
+            app.name.set('Sóra')
+            app.root.after(600, app.root.quit)
+            app.root.mainloop()
+            assert app.presets.load_player_name() == 'Sóra'
+            assert app.model.name == 'Sóra'
+            assert not errors, errors
+            app.name.set('Riku')
             app.close()
+
+        reopened = YamlCreator(preset_directory=preset_directory.name)
+        assert reopened.name.get() == reopened.model.name == 'Riku'
+        reopened.name.set('')
+        reopened.close()
+        assert reopened.presets.load_player_name() == ''
         preset_directory.cleanup()
     ''')], cwd=root, env=environment, capture_output=True, text=True, timeout=40)
     assert result.returncode == 0, result.stdout + result.stderr

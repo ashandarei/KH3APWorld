@@ -110,8 +110,6 @@ class TestGateOpeners(KH3TestBase):
 
 
 class TestNoGateOpeners(KH3TestBase):
-    options = {"gate_opener_count": 0}
-
     def test_no_gate_items_by_default(self):
         self.assertFalse(any(item.name == "Gate Opener" for item in self.multiworld.get_items()))
 

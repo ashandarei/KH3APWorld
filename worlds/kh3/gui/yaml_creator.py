@@ -206,10 +206,12 @@ class YamlCreator:
         self.tooltip_surface = TooltipSurface(self.root)
         self.model = PlayerOptions()
         self.review = None
-        self.model.name = ""
         self.presets = PresetStore(preset_directory)
+        self.saved_player_name = self.presets.load_player_name()
+        self.model.name = self.saved_player_name
         self.active_preset = None
         self.current_group = next(iter(self.model.groups))
+        self.pending_name_save = None
         self.pending_search = None
         self.editors = {}
         self.rows = {}
@@ -464,6 +466,21 @@ class YamlCreator:
 
     def _name_changed(self, *_):
         self.model.name = self.name.get()
+        if self.pending_name_save is not None:
+            self.root.after_cancel(self.pending_name_save)
+            self.pending_name_save = None
+        if self.model.name != self.saved_player_name:
+            self.pending_name_save = self.root.after(350, self._save_player_name)
+
+    def _save_player_name(self):
+        self.pending_name_save = None
+        name = self.name.get()
+        try:
+            self.presets.save_player_name(name)
+        except (OSError, UnicodeError) as exc:
+            self.status.set(f"Could not save player name: {exc}")
+        else:
+            self.saved_player_name = name
 
     def _schedule_search(self, *_):
         if self.pending_search is not None:
@@ -850,20 +867,27 @@ class YamlCreator:
         chosen_names = []
         error = tk.StringVar(dialog)
 
-        def refresh(*_):
+        def refresh_available(*_):
             visible[:] = [name for name in entries
                           if (category.get() == "All" or entry_categories.get(name) == category.get())
                           and query.get().casefold() in entry_label(option, name).casefold()]
             available.delete(0, "end")
             for name in visible:
                 available.insert("end", entry_label(option, name))
+
+        def refresh_chosen():
+            top = chosen.index("@0,0")
+            # A selection edit can change the index of the first visible entry.
+            anchor = next((name for name in chosen_names[top:] if name in selected), None) if top > 0 else None
             chosen_names[:] = sorted(selected, key=lambda name: entry_label(option, name).casefold())
             chosen.delete(0, "end")
             for name in chosen_names:
                 label = entry_label(option, name)
                 chosen.insert("end", f"{selected[name]} × {label}" if counter else label)
+            if top > 0:
+                chosen.yview(chosen_names.index(anchor) if anchor is not None else top)
 
-        def add():
+        def add(indices):
             try:
                 number = max(1, min(999, int(amount.get()))) if counter else 1
                 if counter:
@@ -872,14 +896,26 @@ class YamlCreator:
                 error.set("Enter a whole number from 1 to 999.")
                 return
             error.set("")
-            for index in available.curselection():
+            for index in indices:
                 selected[visible[index]] = number
-            refresh()
+            available.selection_clear(0, "end")
+            refresh_chosen()
 
-        def remove():
-            for index in chosen.curselection():
+        def remove(indices):
+            for index in indices:
                 selected.pop(chosen_names[index], None)
-            refresh()
+            available.selection_clear(0, "end")
+            refresh_chosen()
+
+        def activate_entry(event, action):
+            box = event.widget
+            index = box.nearest(event.y)
+            bounds = box.bbox(index)
+            if bounds is not None:
+                _, top, _, height = bounds
+                if top <= event.y < top + height:
+                    action((index,))
+            return "break"
 
         def apply():
             try:
@@ -889,7 +925,7 @@ class YamlCreator:
                 return
             self._set(key, value)
             dialog.destroy()
-            self.render()
+            self.render(reset_scroll=False)
 
         ttk.Label(body, textvariable=error, foreground="#ffb1bb", wraplength=680).pack(fill="x", pady=(8, 0))
         row = ttk.Frame(body)
@@ -898,13 +934,20 @@ class YamlCreator:
         if counter:
             ttk.Label(row, text="Count").pack(side="left", padx=(0, 5))
             ttk.Spinbox(row, from_=1, to=999, textvariable=amount, width=5).pack(side="left", padx=(0, 8))
-        self.button(row, "Add / set count" if counter else "Add", add).pack(side="left")
-        self.button(row, "Remove", remove).pack(side="left", padx=6)
+        self.button(row, "Add / set count" if counter else "Add",
+                    lambda: add(available.curselection())).pack(side="left")
+        self.button(row, "Remove", lambda: remove(chosen.curselection())).pack(side="left", padx=6)
         self.button(row, "Apply", apply, primary=True).pack(side="right")
         self.button(row, "Cancel", dialog.destroy).pack(side="right", padx=6)
-        query.trace_add("write", refresh)
-        category.trace_add("write", refresh)
-        refresh()
+        if key.endswith(("_blacklist", "_whitelist")):
+            available.configure(activestyle="none")
+            chosen.configure(activestyle="none")
+            available.bind("<Double-Button-1>", lambda event: activate_entry(event, add))
+            chosen.bind("<Double-Button-1>", lambda event: activate_entry(event, remove))
+        query.trace_add("write", refresh_available)
+        category.trace_add("write", refresh_available)
+        refresh_available()
+        refresh_chosen()
 
     def edit_weights(self, key):
         dialog = tk.Toplevel(self.root)
@@ -1082,6 +1125,10 @@ class YamlCreator:
         self.status.set("Restored default settings.")
 
     def close(self):
+        if self.pending_name_save is not None:
+            self.root.after_cancel(self.pending_name_save)
+        if self.name.get() != self.saved_player_name:
+            self._save_player_name()
         if self.pending_search is not None:
             self.root.after_cancel(self.pending_search)
         self.root.destroy()

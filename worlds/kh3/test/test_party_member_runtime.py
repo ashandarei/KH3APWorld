@@ -445,7 +445,6 @@ class TestPartyMemberCatalog(unittest.TestCase):
 
 class TestPartyMemberItemPool(KH3TestBase):
     def test_all_party_members_are_available_once(self) -> None:
-        self.world_setup()
         counts = Counter(
             item.name
             for item in self.multiworld.itempool
@@ -459,7 +458,6 @@ class TestPartyMemberItemPool(KH3TestBase):
         self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations(self.player)))
 
     def test_default_party_forms_are_not_ap_items(self) -> None:
-        self.world_setup()
         precollected = Counter(
             item.name for item in self.multiworld.precollected_items[self.player]
         )

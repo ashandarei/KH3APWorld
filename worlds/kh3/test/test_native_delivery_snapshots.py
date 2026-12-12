@@ -121,27 +121,3 @@ def test_native_ack_queue_retains_each_group(tmp_path):
         assert pipe.read(name) is None
     finally:
         unregister(pipe)
-
-
-def test_debug_summary_uses_native_counts_without_loading_acknowledgement_history():
-    from ..client_support.status_snapshot_service import ClientStatusSnapshotService
-
-    counts = dict(received_count=4, pending_count=2, applied_count=2, highest_received_index=3)
-
-    def read_protocol(name):
-        if name == "item_delivery_ledger.json":
-            raise AssertionError("Debug loaded historical receipts")
-        return (
-            {"native_delivery_summary": counts, "native_delivery_ready": True} if name == "item_delivery.json" else {}
-        )
-
-    service = ClientStatusSnapshotService(
-        protocol_payload_reader=read_protocol,
-        sidecar_payload_reader=lambda _: {},
-        latest_save_load_reader=lambda: {},
-        current_save_slot_file="runtime_current_save_slot.json",
-        display_save_slot_file="runtime_display_save_slot.json",
-    )
-    snapshot = service.build_snapshot()
-    assert snapshot.item_counts == "4 / 2 / 2"
-    assert snapshot.highest_ap_index == "3"

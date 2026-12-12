@@ -447,6 +447,30 @@ class TestBridgeFoundations(unittest.TestCase):
 
 class TestKH3BridgeSessionAutoAck(KH3BridgeTestCase):
 
+    def test_duplicate_check_and_goal_commands_do_not_republish_game_state(self) -> None:
+        with TemporaryDirectory() as temp_dir:
+            bridge_dir = Path(temp_dir)
+            self._write_minimal_slot_data(bridge_dir)
+            service = KH3BridgeSession(bridge_dir)._core.game_state
+
+            def resolve(token):
+                return {"bridge_key": token.lower()}
+
+            self.assertEqual(service.add_checks(["A", "a"], resolve), 1)
+            service.set_goal_complete(True)
+            before = service.load()
+            with patch.object(service, "save", side_effect=AssertionError("Unexpected game-state write")):
+                self.assertEqual(service.add_checks([], resolve), 0)
+                self.assertEqual(service.add_checks(["a", "A"], resolve), 0)
+                service.set_goal_complete(True)
+            self.assertEqual(service.load(), before)
+            self.assertEqual(service.add_checks(["A", "B"], resolve), 1)
+            service.set_goal_complete(False)
+            after = service.load()
+            self.assertEqual(after["seq"], before["seq"] + 2)
+            self.assertEqual(after["last_newly_reported_keys"], ["b"])
+            self.assertFalse(after["goal_complete"])
+
     def test_optional_bridge_json_empty_file_is_treated_as_absent(self) -> None:
         with TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "runtime_item_grant_state.json"

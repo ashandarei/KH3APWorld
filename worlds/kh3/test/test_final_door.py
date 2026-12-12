@@ -31,7 +31,6 @@ class TestFinalDoor(KH3TestBase):
                     self.multiworld.get_all_state(False)))
 
     def test_both_requirements_and_dark_aqua_but_not_pooh(self):
-        self.world_setup()
         region = self.multiworld.get_region("Final Door", self.player)
         world_keys = {PORTAL_KEYBLADE_REGION_LOCKS[name] for name in COLISEUM_WORLD_COMPLETION_SOURCES}
         excluded = world_keys | {"Oblivion", "Hunny Spout", HEART_PIECE_ITEM_NAME}

@@ -127,12 +127,14 @@ def set_rules(world) -> None:
         # they must not become AP locations, events, or exported checks.
         return CanReachRegion(row["world"]) & location_rule(source_key)
 
+    @cache
     def can_complete_coliseum_world(region_name):
         return CanReachRegion(region_name) & And(*(
             can_reach_source(source_key)
             for source_key in COLISEUM_WORLD_COMPLETION_SOURCES[region_name]
         ))
 
+    @cache
     def world_requirement(routes, region_name):
         if world.options.wall_run_mode != "split":
             return requirement_rule(routes, starting_logic_item_names)

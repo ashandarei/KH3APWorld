@@ -9,9 +9,38 @@ import sys
 import textwrap
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, create_autospec
 
 import pytest
+
+
+def test_game_connection_follows_only_the_active_bridge(tmp_path):
+    from ..Client import KH3Context
+    from ..transport.pipe_transport import register, unregister
+
+    ctx = KH3Context.__new__(KH3Context)
+    ctx.server = object()
+    ctx.bridge_dir = None
+    assert not ctx.is_kh3_connected()
+    ctx.bridge_dir = tmp_path
+    assert not ctx.is_kh3_connected()
+    transport = register(tmp_path)
+    try:
+        assert not ctx.is_kh3_connected()
+        ctx.server = None
+        transport.connected = True
+        assert ctx.is_kh3_connected()
+        ctx.bridge_dir = tmp_path / "other_run"
+        assert not ctx.is_kh3_connected()
+        ctx.bridge_dir = tmp_path
+        transport.connected = False
+        assert not ctx.is_kh3_connected()
+        transport.connected = True
+        assert ctx.is_kh3_connected()
+        transport.close()
+        assert not ctx.is_kh3_connected()
+    finally:
+        unregister(transport)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Native window smoke test requires a Windows desktop")
@@ -41,12 +70,13 @@ def test_native_window_tabs_dialogs_and_shutdown():
                     try:
                         assert "worlds.kh3.gui.config" in sys.modules
                         assert not any("worlds.kh3.gui." + name in sys.modules
-                                       for name in ("debug", "save_manager", "mods"))
+                                       for name in ("save_manager", "mods"))
                         for name, page in app.pages.items():
                             app.tabs.select(page)
                             app.root.update()
                             await app.refresh()
-                        assert set(app.views) == {"KH3 Config", "KH3 Debug", "Save Manager", "Third Party Mods"}
+                        assert "KH3 Debug" not in app.pages
+                        assert set(app.views) == {"KH3 Config", "Save Manager", "Third Party Mods"}
                         created_views = dict(app.views)
                         for name in created_views:
                             app.tabs.select(app.pages[name])
@@ -69,13 +99,19 @@ def test_native_window_tabs_dialogs_and_shutdown():
                             for child in widget.winfo_children():
                                 texts.extend(widget_texts(child, widget_class))
                             return texts
-                        debug = app.views["KH3 Debug"].frame
-                        debug_labels = set(widget_texts(debug, "TLabel"))
-                        assert {"Saves", "Highest AP Index", "Received / Pending / Applied"} <= debug_labels
-                        assert {"Checks", "Current Map", "Sora State", "Map Safe?",
-                                "Special Battle", "Last Ingredient Spot"}.isdisjoint(debug_labels)
-                        assert not any("UObjects" in label for label in debug_labels)
-                        assert widget_texts(debug, "TButton") == []
+                        launch = app.launch_button
+                        assert launch.instate(["!selected"])
+                        size = launch.winfo_width(), launch.winfo_height()
+                        with patch.object(ctx, "is_kh3_connected", return_value=True):
+                            await app.refresh()
+                            app.root.update_idletasks()
+                            assert launch.instate(["selected", "active"])
+                            assert launch.cget("text") == "Launch KH3"
+                            assert (launch.winfo_width(), launch.winfo_height()) == size
+                            assert launch.identify(size[0] - 8, 8) == "KH3.GameConnection"
+                            assert app.connect_button.cget("text") == "Connect"
+                        await app.refresh()
+                        assert launch.instate(["!selected"])
                         save_manager = app.views["Save Manager"]
                         assert save_manager.tree.heading("checks", "text") == "Checks"
                         runs = [SimpleNamespace(run_id=name, slot_name=name, seed_id=seed,
@@ -195,16 +231,6 @@ def test_native_window_tabs_dialogs_and_shutdown():
                         config.patch_tooltip.show()
                         assert config.patch_tooltip.window is not None
                         config.patch_tooltip.hide()
-                        debug = app.views["KH3 Debug"]
-                        assert debug.counts_tooltip.widget is debug.item_counts
-                        assert debug.slots.winfo_children()[0].tooltip.text
-                        delivery = {"native_delivery_ready": True, "native_delivery_summary": {
-                            "received_count": 5, "pending_count": 2, "applied_count": 3, "highest_received_index": 4,
-                        }}
-                        with patch.object(ctx._get_status_snapshot_service(), "protocol_payload_reader", return_value=delivery):
-                            await debug.refresh()
-                        assert debug.highest_ap_index.cget("text") == "4"
-                        assert debug.item_counts.cget("text") == "5 / 2 / 3"
                         # The normal slide is still moving halfway through Kivy's
                         # duration, but clicking the selected tab again snaps to it.
                         app.tabs.buttons[str(app.pages["Hints"])].invoke()
@@ -216,7 +242,7 @@ def test_native_window_tabs_dialogs_and_shutdown():
                         assert app.pages["Hints"].winfo_x() == 0
                         # Rapid navigation cancels the previous transition and settles
                         # on just the requested page without leaving delayed callbacks.
-                        for name in ("Hints", "Archipelago", "KH3 Debug", "Hints"):
+                        for name in ("Hints", "Archipelago", "Save Manager", "Hints"):
                             app.tabs.select(app.pages[name])
                         await asyncio.sleep(.5)
                         assert app.tabs.animation is None
@@ -893,17 +919,17 @@ def test_inline_hint_status_menu_and_lifecycle():
     assert result.returncode == 0, f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
 
 
-@pytest.mark.parametrize("args", [(), ("--experimental-native-ui",)])
-def test_native_cli_default_and_compatibility_alias(monkeypatch, args):
+def test_native_cli_default_and_compatibility_alias(monkeypatch):
     from worlds.kh3 import Client
 
-    main = AsyncMock()
+    main = create_autospec(Client.main)
     monkeypatch.setattr(Client, "main", main)
-    Client.launch(*args)
+    Client.launch()
     main.assert_awaited_once()
-    assert "legacy_kivy_ui" not in main.await_args.kwargs
-
-
+    default_call = main.await_args
+    main.reset_mock()
+    Client.launch("--experimental-native-ui")
+    main.assert_awaited_once_with(*default_call.args, **default_call.kwargs)
 
 
 def test_gui_dispatch_uses_native_manager(monkeypatch):
@@ -991,9 +1017,8 @@ def test_native_chat_is_plain_text_and_does_not_mutate_server_message():
     assert data == [{"type": "player_id", "text": "1"}]
 
 
-@pytest.mark.parametrize("node_type", ["item_id", "item_name"])
 @pytest.mark.parametrize("flags", range(8))
-def test_native_chat_keeps_item_classification_separate_from_text_color(node_type, flags):
+def test_native_chat_keeps_item_classification_separate_from_text_color(flags):
     import copy
     import queue
 
@@ -1004,14 +1029,16 @@ def test_native_chat_keeps_item_classification_separate_from_text_color(node_typ
     ctx = SimpleNamespace(item_names=SimpleNamespace(lookup_in_slot=Mock(return_value="Bonus MP +5")))
     app.parser = RawJSONtoTextParser(ctx)
     app.messages = queue.SimpleQueue()
+    # Opposite flags expose any classification leaking between adjacent items.
+    name_flags = flags ^ 0b111
     data = [{"type": "color", "text": "Same color", "color": "slateblue"},
-            {"type": node_type, "text": "123" if node_type == "item_id" else "Bonus MP +5",
-             "player": 1, "flags": flags}]
+            {"type": "item_id", "text": "123", "player": 1, "flags": flags},
+            {"type": "item_name", "text": "Potion", "player": 1, "flags": name_flags}]
     original = copy.deepcopy(data)
     app.print_json(data)
     entry = app.messages.get()
-    assert entry.item_flags == (None, flags)
-    assert entry.text == "Same colorBonus MP +5"
+    assert entry.item_flags == (None, flags, name_flags)
+    assert entry.text == "Same colorBonus MP +5Potion"
     assert data == original
 
 

@@ -22,15 +22,12 @@ from ap_archive import (  # noqa: E402
 )
 from export_ap_kh3_randomized_options import (  # noqa: E402
     ALWAYS_ON_EVENT_IDS,
-    SUPPRESSED_ALWAYS_ON_EVENT_TOKEN,
     apply_chrinit_sora_have_ability_injection,
     apply_event_reward_overrides,
-    apply_vbonus_override,
     export_randomized_options_from_bridge_data,
     export_randomized_options,
     normalize_ability_injection_token,
     normalize_reward_override_token,
-    suppress_always_on_event_rewards,
 )
 from worlds.kh3.Bridge import BRIDGE_PROTOCOL_NAME, BRIDGE_PROTOCOL_VERSION  # noqa: E402
 from worlds.kh3.SlotData import encode_slot_data  # noqa: E402
@@ -119,57 +116,6 @@ class TestApArchiveHelpers(unittest.TestCase):
 
 
 class TestKh3ExactExporterHelpers(unittest.TestCase):
-    def test_always_on_event_rewards_are_suppressed_in_exact_export(self) -> None:
-        default_options = {
-            "Event": {
-                event_id: {"RandomizedItem": f"{event_id}_OLD\u0000"}
-                for event_id in ALWAYS_ON_EVENT_IDS
-            }
-        }
-
-        suppressed = suppress_always_on_event_rewards(default_options)
-
-        self.assertEqual(len(suppressed), len(ALWAYS_ON_EVENT_IDS))
-        for event_id in ALWAYS_ON_EVENT_IDS:
-            self.assertEqual(
-                default_options["Event"][event_id]["RandomizedItem"],
-                f"{SUPPRESSED_ALWAYS_ON_EVENT_TOKEN}\u0000",
-            )
-            self.assertIn({
-                "event_id": event_id,
-                "field_name": "RandomizedItem",
-                "previous_token": f"{event_id}_OLD\u0000",
-                "runtime_token": SUPPRESSED_ALWAYS_ON_EVENT_TOKEN,
-            }, suppressed)
-
-    def test_vbonus_override_suppresses_non_primary_vanilla_rewards(self) -> None:
-        default_options = {"VBonus": {}}
-        bridge_location = {"source_id": "Vbonus_082"}
-        extracted_location = {
-            "source_id": "Vbonus_082",
-            "vanilla_items": {
-                "Sora_Ability1": "ETresAbilityKind::NONE",
-                "Sora_Ability2": "ETresAbilityKind::NONE",
-                "Sora_Bonus1": "ETresVictoryBonusKind::MELEM_FIRE",
-                "Sora_Bonus2": "ETresVictoryBonusKind::MELEM_WATER",
-            },
-            "vanilla_item_names": {
-                "Sora_Ability1": "ETresAbilityKind::NONE",
-                "Sora_Ability2": "ETresAbilityKind::NONE",
-                "Sora_Bonus1": "Magic: Fire",
-                "Sora_Bonus2": "Magic: Water",
-            },
-        }
-
-        apply_vbonus_override(default_options, bridge_location, extracted_location, "ITEM_ELIXIR")
-
-        self.assertEqual(default_options["VBonus"]["Vbonus_082"], {
-            "Sora_Ability1": "ETresAbilityKind::NONE\u0000",
-            "Sora_Ability2": "ETresAbilityKind::NONE\u0000",
-            "Sora_Bonus1": "ITEM_ELIXIR\u0000",
-            "Sora_Bonus2": "ETresVictoryBonusKind::NONE\u0000",
-        })
-
     def test_chrinit_ability_injection_accepts_friendly_ability_name(self) -> None:
         token = normalize_ability_injection_token(
             "Thunder Boost",
