@@ -18,7 +18,7 @@ from .. import Client as client
 from ..bridge_support.files import load_optional_json_file_once
 from ..client_support import command_executor, received_items_trace, runtime_artifact_executor
 from ..client_support.bridge_publisher import OrderedBridgePublisher
-from ..client_support.bridge_sync_service import GameStateSyncInput
+from ..client_support.bridge_sync_service import BridgeInitializationInput, GameStateSyncInput
 from ..client_support.item_sync_service import ItemSyncInput
 from ..client_support.presentation import ClientStatusPresenter
 from ..client_support.runtime_artifact_service import RuntimeArtifactAction, RuntimeArtifactActionKind
@@ -254,6 +254,44 @@ class TestIncrementalItems(unittest.TestCase):
             service.cached_items_payload(source), service.build_items_payload(source)
         )
 
+    def test_duplicate_only_packet_retains_snapshot_and_next_real_index(self):
+        service = fixtures.build_item_sync_service()
+        source = self.make_source([NetworkItem(1, 10, 1, 0)])
+        original = service.cached_items_payload(source)
+        source.received_items.append(NetworkItem(2, 10, 1, 0))
+        self.assertIs(service.cached_items_payload(source), original)
+        source.received_items.append(NetworkItem(1, 11, 1, 0))
+        updated = service.cached_items_payload(source)
+        self.assertEqual([item["index"] for item in updated["items"]], [0, 2])
+        self.assertEqual(updated, service.build_items_payload(source))
+
+    def test_reconnect_selects_one_shared_receipt_snapshot_for_items_and_status(self):
+        from ..transport.pipe_transport import register, unregister
+        from ..client_support.json_snapshot import freeze_json
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            pipe = register(root)
+            try:
+                ctx = client.KH3Context.__new__(client.KH3Context)
+                service = ctx._get_item_sync_service()
+                seed = {"seed_name": "test-seed", "slot": 1, "slot_name": "Sora"}
+                built = {**service.empty_payload(), "kh3_seed": seed}
+                previous = freeze_json({**built, "items": [{"index": 0}]})
+                pipe.write("ap_items.json", previous)
+                selected = service.payload_for_refresh(built, bridge_dir=root, ap_connected=False)
+                self.assertIs(selected["items"], previous["items"])
+                with patch.object(service, "load_cached_payload", side_effect=AssertionError("Second read")):
+                    self.assertEqual(service.received_item_count(
+                        [], bridge_dir=root, ap_connected=False, selected_payload=selected), 1)
+                    self.assertEqual(service.received_item_count(
+                        [], bridge_dir=root, ap_connected=True, received_items_snapshot_ready=True,
+                        selected_payload=selected), 0)
+                    self.assertEqual(service.received_item_count(
+                        [1, 2], bridge_dir=root, ap_connected=True, selected_payload=selected), 2)
+            finally:
+                unregister(pipe)
+
     def test_failed_name_lookup_does_not_mark_unbuilt_receipts_as_duplicates(self):
         service = fixtures.build_item_sync_service()
         source = self.make_source([NetworkItem(1, 10, 1, 0), NetworkItem(2, 11, 1, 0)])
@@ -377,6 +415,34 @@ class TestOrderedPublication(unittest.TestCase):
         with TemporaryDirectory() as directory:
             asyncio.run(run_case(Path(directory)))
 
+    def test_cumulative_observations_retry_only_unconfirmed_checks_and_keep_goal(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            messages, local, publications = [], set(), []
+
+            async def send(batch):
+                messages.extend(batch)
+
+            service = fixtures.TestBridgeSyncService.build_service(
+                send_msgs=send, recorded_locations=local, publish_bridge_files=lambda: publications.append(True))
+            confirmed = {1}
+            source = GameStateSyncInput(root, {"a": 1, "b": 2, "c": 3}, True, confirmed)
+            for seq, keys in enumerate((["a", "b"], ["a", "b", "c"], ["a", "b", "c"]), 1):
+                if seq == 3:
+                    confirmed.update({2, 3})
+                (root / "game_state.json").write_text(json.dumps({
+                    "protocol_name": fixtures.BRIDGE_PROTOCOL_NAME, "protocol_version": fixtures.BRIDGE_PROTOCOL_VERSION,
+                    "seq": seq, "checked_locations": keys, "goal_complete": seq == 3,
+                }), encoding="utf-8")
+                asyncio.run(service.synchronize_game_state(source))
+            self.assertEqual(local, {1, 2, 3})
+            self.assertEqual(messages, [
+                {"cmd": "LocationChecks", "locations": [2]},
+                {"cmd": "LocationChecks", "locations": [2, 3]},
+                {"cmd": "StatusUpdate", "status": client.ClientStatus.CLIENT_GOAL},
+            ])
+            self.assertEqual(len(publications), 3)
+
     def test_failed_async_progress_write_retries_without_resending_checks(self):
         async def run_case(root):
             sends = []
@@ -414,6 +480,67 @@ class TestOrderedPublication(unittest.TestCase):
 
         with TemporaryDirectory() as directory:
             asyncio.run(run_case(Path(directory)))
+
+    def test_reconnect_compares_the_stored_slot_projection_and_keeps_observation_sequence(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            bridge = root / "seed_Sora"
+            slot = {"bridge": {"locations": [{"bridge_key": "chest", "ap_location_id": 10}]},
+                    "kh3_seed": {"slot": 1, "seed_name": "seed", "all_players": ["Sora"],
+                                 "secret_reports": {"text": ["hint"]}}}
+            snapshots = dict(slot_data=slot, status_payload={}, items_payload={"items": []})
+            initial = fixtures.TestBridgeSyncService.build_service()
+            OrderedBridgePublisher(initial.publish, self.fail).submit(bridge, **snapshots)
+            state = {"seq": 42, "checked_locations": ["chest"], "goal_complete": False,
+                     "protocol_name": fixtures.BRIDGE_PROTOCOL_NAME, "protocol_version": fixtures.BRIDGE_PROTOCOL_VERSION}
+            fixtures.atomic_write_json(bridge / "game_state.json", state)
+            writes = Mock(wraps=fixtures.atomic_write_json)
+            service = fixtures.TestBridgeSyncService.build_service(atomic_write_json=writes)
+            source = BridgeInitializationInput(slot, root, "seed", "Sora", bridge, {10}, {10}, False)
+            with patch.object(service, "load_optional_json", wraps=service.load_optional_json) as read:
+                service.initialize(source)
+                self.assertEqual([call.args[0].name for call in read.call_args_list],
+                                 ["game_state.json", "slot_data.json"])
+            OrderedBridgePublisher(service.publish, self.fail).submit(bridge, **snapshots)
+            writes.assert_not_called()
+            self.assertEqual(load_optional_json_file_once(bridge / "game_state.json"), state)
+            self.assertIn("secret_reports", slot["kh3_seed"])
+            slot["kh3_seed"]["slot"] = 2
+            service.initialize(source)
+            self.assertEqual(writes.call_args.args[0], bridge / "game_state.json")
+
+    def test_live_reconnect_reuses_slot_view_but_repairs_missing_or_invalid_observations(self):
+        from ..transport.pipe_transport import register, unregister
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            bridge = root / "seed_Sora"
+            bridge.mkdir()
+            slot = {"bridge": {"locations": []}, "kh3_seed": {"slot": 1}}
+            source = BridgeInitializationInput(slot, root, "seed", "Sora", bridge, set(), set(), False)
+            pipe = register(bridge)
+            try:
+                ctx = client.KH3Context.__new__(client.KH3Context)
+                read = ctx._get_bridge_sync_service().load_optional_json
+                path = bridge / "slot_data.json"
+                fixtures.atomic_write_json(path, slot)
+                self.assertIs(read(path), read(path))
+                writes = Mock(wraps=fixtures.atomic_write_json)
+                service = fixtures.TestBridgeSyncService.build_service(atomic_write_json=writes)
+                service.load_optional_json = read
+                service.initialize(source)
+                writes.assert_called_once()
+                writes.reset_mock()
+                service.initialize(source)
+                writes.assert_not_called()
+                pipe.write("game_state.json", {"protocol_name": "invalid"})
+                service.initialize(source)
+                writes.assert_called_once()
+                self.assertEqual(writes.call_args.args[0], bridge / "game_state.json")
+                fixtures.atomic_write_json(path, {**slot, "kh3_seed": {"slot": 2}})
+                self.assertEqual(read(path)["kh3_seed"]["slot"], 2)
+            finally:
+                unregister(pipe)
 
     def test_unchanged_publication_skips_reads_but_recreates_deleted_files(self):
         with TemporaryDirectory() as directory:

@@ -41,7 +41,7 @@ def test_client_gui_import_does_not_require_gui_dependencies() -> None:
         import worlds.kh3.client_support.presentation as presentation
 
         assert callable(client_gui.run_kh3_gui)
-        assert presentation.ClientStatusSnapshot
+        assert presentation.ClientStatusPresenter
         assert not any(
             name == "kvui" or name.startswith(("kivy", "kivymd"))
             for name in sys.modules
