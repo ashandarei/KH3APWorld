@@ -1,11 +1,9 @@
-from itertools import permutations
-
 from BaseClasses import CollectionState, ItemClassification
+from Options import OptionError
 
 from ..CharacterUnlocks import (
     CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME,
     DATA_BATTLE_COMPLETION_SOURCE_KEYS,
-    ROXAS_REQUIRED_KEYBLADES,
 )
 from ..Data import classify_runtime_grant_method, resolve_item_runtime_token, resolve_runtime_token_display_name
 from ..SlotData import decode_slot_data, encode_slot_data
@@ -45,36 +43,17 @@ class TestCharacterUnlocks(KH3TestBase):
                 expected = dict(trigger_bridge_key=row["trigger_bridge_key"],
                                 ap_location_id=row["ap_location_id"],
                                 ap_location_name=row["ap_location_name"])
-                if "required_item_ids" in row:
-                    expected["required_item_ids"] = row["required_item_ids"]
+                self.assertNotIn("required_item_ids", row)
                 self.assertIn(expected, bridge["conditional_checks"])
 
-    def test_roxas_requires_completion_and_both_keyblades_in_any_order(self):
+    def test_roxas_unlocks_after_keyblade_graveyard_without_either_keyblade(self):
         reward = self.multiworld.get_location("Keyblade Graveyard - Unlock Roxas", self.player)
-        parent = self.get_location_by_source("VBonus", "Vbonus_075")
-        original = parent.access_rule
-        for order in permutations(("finish", *ROXAS_REQUIRED_KEYBLADES)):
-            with self.subTest(order=order):
-                state = self.multiworld.get_all_state(False)
-                for name in ROXAS_REQUIRED_KEYBLADES:
-                    while state.has(name, self.player):
-                        state.remove(self.world.create_item(name))
-                finished = False
-                parent.access_rule = lambda state: finished
-                self.reset_reachability(state)
-                self.assertFalse(reward.can_reach(state))
-                for step, requirement in enumerate(order):
-                    if requirement == "finish":
-                        finished = True
-                    else:
-                        state.collect(self.world.create_item(requirement), True)
-                    self.reset_reachability(state)
-                    self.assertEqual(reward.can_reach(state), step == 2)
-        parent.access_rule = original
-        bridge = self.world.build_runtime_slot_data()["bridge"]
-        row = next(row for row in bridge["locations"] if row["ap_location_name"] == reward.name)
-        self.assertEqual(row["required_item_ids"],
-                         [self.world.item_name_to_id[name] for name in ROXAS_REQUIRED_KEYBLADES])
+        state = self.multiworld.get_all_state(False)
+        for name in ("Oblivion", "Oathkeeper"):
+            while state.has(name, self.player):
+                state.remove(self.world.create_item(name))
+        self.reset_reachability(state)
+        self.assertTrue(reward.can_reach(state))
 
     def test_riku_is_fixed_local_reward_for_every_data_fight(self):
         reward = self.multiworld.get_location("Data Battles - Unlock Riku", self.player)
@@ -201,6 +180,6 @@ class TestAllyCharactersDisabled(TestAllyMovement):
         starting_allies = {name: 1 for name in CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME}
         for option in ("start_inventory", "start_inventory_from_pool"):
             with self.subTest(option=option):
-                with self.assertRaisesRegex(ValueError, "disabled Combat Ally items"):
+                with self.assertRaisesRegex(OptionError, "disabled Combat Ally items"):
                     setup_multiworld(type(self.world), steps=("generate_early",), seed=357,
                                      options={**self.options, option: starting_allies})

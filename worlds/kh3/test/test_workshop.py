@@ -287,6 +287,15 @@ class WorkshopMaxLevelTests(KH3TestBase):
 class WorkshopIndividualLevelTests(KH3TestBase):
     options = {'keyblade_upgrade_rewards_pool': 'randomize', 'keyblade_levels': 'keyblade_upgrade_sanity'}
 
+    def test_starting_keyblades_keep_levels_required_by_workshop_checks(self):
+        self.options = {**self.options, 'start_inventory_from_pool': {'Ever After': 1, 'Hunny Spout': 1}}
+        self.world_setup(seed=607317717)
+        counts = Counter(item.name for item in self.multiworld.itempool + self.multiworld.precollected_items[1])
+        for name in self.options['start_inventory_from_pool']:
+            self.assertEqual(counts[f'Progressive {name} Level'], 10)
+        distribute_items_restrictive(self.multiworld)
+        self.assertTrue(self.multiworld.fulfills_accessibility())
+
     def test_levels_from_another_weapon_do_not_unlock_check(self):
         check = self.get_location_by_source('WeaponEnhance', 'IW_3')
         self.assertFalse(check.filler_only)

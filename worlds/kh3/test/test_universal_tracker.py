@@ -141,6 +141,7 @@ class TestKH3UniversalTracker(KH3TestBase):
             "olympus_pool": KH3LocationPoolMode.option_junk,
             "lucky_emblems_per_check": 5,
             "lucky_emblem_limit": 20,
+            "level_lock": 0,
             "level_up_limit": 10,
             "exclude_locations": [excluded_location_name],
             "start_inventory_from_pool": {"Magic: Fire": 2},
@@ -157,6 +158,7 @@ class TestKH3UniversalTracker(KH3TestBase):
         )
         self.assertIsInstance(tracker_world.options.lucky_emblems_per_check, LuckyEmblemsPerCheck)
         self.assertEqual(tracker_world.options.lucky_emblems_per_check.value, 5)
+        self.assertFalse(tracker_world.options.level_lock.value)
         self.assertEqual(
             tracker_world.options.start_inventory_from_pool.value,
             {"Magic: Fire": 2},
