@@ -17,7 +17,7 @@ from rule_builder.rules import (
 from worlds.generic.Rules import add_item_rule
 
 from .Battlegates import BATTLEGATE_SOURCE_ID_REGION_LOCKS
-from .CharacterUnlocks import DATA_BATTLE_COMPLETION_SOURCE_KEYS, ROXAS_REQUIRED_KEYBLADES
+from .CharacterUnlocks import DATA_BATTLE_COMPLETION_SOURCE_KEYS
 from .ColiseumLogic import (
     COLISEUM_CUP_REQUIRED_WORLDS,
     COLISEUM_POSTGAME_CUP_IDS,
@@ -172,8 +172,6 @@ def set_rules(world) -> None:
             rule &= Has(MAGIC_UNLOCK_ITEM)
         if row.get("type") == "character_unlock" and "trigger_bridge_key" in row:
             rule &= can_reach_source(tuple(row["trigger_bridge_key"].split(":", 1)))
-            if row.get("required_item_names"):
-                rule &= HasAll(*row["required_item_names"])
         if row.get("type") == "character_unlock" and row["source_id"] == "Riku":
             rule &= And(*(can_reach_source(key) for key in DATA_BATTLE_COMPLETION_SOURCE_KEYS))
         if row["source_table"] == "Adversary":
@@ -210,7 +208,7 @@ def set_rules(world) -> None:
         if include_chest_lock and row.get("keyblade_chest_keyblade") and not row.get("keyblade_chest_native"):
             blade = row["keyblade_chest_keyblade"]
             if (world.options.chestsanity.value and world.options.roxas_chestsanity.value
-                    and blade in ROXAS_REQUIRED_KEYBLADES):
+                    and blade in {"Oblivion", "Oathkeeper"}):
                 rule &= HasAny(blade, "Playable Character: Roxas")
             else:
                 rule &= Has(blade)

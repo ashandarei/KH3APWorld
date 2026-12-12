@@ -711,11 +711,10 @@ class FlashTracerCourseBMaxRank(FestivalDanceMaxRank):
 
 
 class AllyCharacters(DefaultOnToggle):
-    """Award playable Roxas after Keyblade Graveyard with Oblivion and Oathkeeper
-    owned, Kairi after Re Mind,
+    """Award playable Roxas after Keyblade Graveyard, Kairi after Re Mind,
     Riku after all Data battles, and Aqua after 0.2 (when enabled).
-    Off disables Combat Allies and
-    removes their completion rewards and dedicated style items.
+    Off disables Combat Allies and removes their completion rewards and
+    dedicated style items.
     """
     display_name = "Ally Characters"
 
