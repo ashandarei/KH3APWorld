@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from collections import Counter
 from unittest import TestCase
 
 from BaseClasses import ItemClassification
 
 from ..Data import (
     TRAP_ITEM_NAMES,
+    ULTIMA_WEAPON_SHARD_ITEM_NAME,
     KING_MICKEY_TRAP_ITEM_NAME,
     BETRAYAL_TRAP_ITEM_NAME,
     BETRAYAL_TRAP_RUNTIME_TOKEN,
@@ -19,6 +21,7 @@ from ..Data import (
 )
 from ..Items import classify_item, item_name_to_id
 from ..Options import KH3LocationPoolMode
+from ..Space import SPACE_POOL_ITEMS
 from . import KH3TestBase
 
 
@@ -104,6 +107,17 @@ class TestKH3TrapGenerationFull(KH3TestBase):
         "remind_pool": KH3LocationPoolMode.option_junk,
         "trap_percentage": 100,
     }
+
+    def test_traps_leave_requested_shards_space_rewards_and_gate_openers_intact(self) -> None:
+        self.options = {"trap_percentage": 100, "include_space": 1, "gate_opener_count": 7,
+                        "ultima_weapon_mode": "shards", "ultima_weapon_shard_count": 13}
+        self.world_setup(seed=0)
+        counts = Counter(item.name for item in self.multiworld.itempool)
+        self.assertEqual(counts[ULTIMA_WEAPON_SHARD_ITEM_NAME], 13)
+        self.assertEqual(counts["Gate Opener"], 7)
+        for name in SPACE_POOL_ITEMS:
+            self.assertEqual(counts[name], 1, name)
+        self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations(self.player)))
 
     def test_full_percentage_replaces_every_filler_without_resizing_pool(self) -> None:
         self.world_setup(seed=1)

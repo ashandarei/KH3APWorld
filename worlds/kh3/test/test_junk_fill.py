@@ -5,6 +5,7 @@ from Fill import distribute_items_restrictive, fill_restrictive
 from Options import OptionError
 from test.general import gen_steps, setup_multiworld
 from worlds.AutoWorld import call_all
+from worlds.generic.Rules import exclusion_rules
 
 from .. import KH3World
 from ..MelodyOfMemory import music_chest_bonus_name
@@ -100,6 +101,41 @@ class TestJunkFill(TestCase):
         multiworld = setup_multiworld(KH3World, seed=2026112903, options=options)
         distribute_items_restrictive(multiworld)
         self.assertTrue(multiworld.fulfills_accessibility())
+
+    def test_single_shop_opening_with_junk_starting_worlds(self):
+        options = dict.fromkeys((
+            "olympus_pool", "arendelle_pool", "kingdom_of_corona_pool",
+            "san_fransokyo_pool", "monstropolis_pool", "toy_box_pool",
+        ), "junk")
+        options.update(moogle_shop_checks=1, moogle_shop_price=10000, heart_piece_count=30,
+                       chestsanity=1, default_base_abilities=0, start_with_attraction_flow=0,
+                       level_lock=1, the_caribbean_pool="randomize", junk_the_caribbean_chests=0,
+                       adversary_checks=1, synthesis_pool="randomize", moogle_synthesis_limit=67,
+                       lucky_emblems_pool="junk",
+                       remind_pool="randomize", keyblade_graveyard_pool="randomize")
+        mw = setup_multiworld(KH3World, seed=42, options={**options, "kh02_enabled": 0, "level_up_limit": 1})
+        with self.assertRaisesRegex(OptionError, "only starting check.*level_up_limit"):
+            distribute_items_restrictive(mw)
+        # Wall Run from the shop can open enough minigame rewards for both
+        # the portal and the safety item, even with level-ups disabled.
+        mw = setup_multiworld(KH3World, seed=42, options={
+            **options, "kh02_enabled": 0, "level_up_limit": 1, "wall_run_mode": "shared",
+            "flantastic_flans_pool": "randomize",
+        })
+        distribute_items_restrictive(mw)
+        self.assertTrue(mw.fulfills_accessibility())
+        self.assertEqual(mw.get_location("Moogle Shop - Archipelago Purchase 1", 1).item.name, "Unlock: Wall Run")
+
+        for mode in ("keyblades", "party_members", "mixed"):
+            for chapter, limit in ((1, 1), (0, 8)):
+                with self.subTest(mode=mode, chapter=chapter):
+                    mw = setup_multiworld(KH3World, seed=42, options={
+                        **options, "portal_unlocks": mode, "kh02_enabled": chapter, "level_up_limit": limit,
+                    })
+                    distribute_items_restrictive(mw)
+                    self.assertTrue(mw.fulfills_accessibility())
+                    shop = mw.get_location("Moogle Shop - Archipelago Purchase 1", 1)
+                    self.assertIn(shop.item.name, mw.worlds[1].portal_unlock_items.values())
 
     def test_solo_fill_keeps_movement_available_for_a_level_up_opening(self):
         mw = setup_multiworld(KH3World, seed=42, options={
@@ -228,3 +264,12 @@ class TestJunkFill(TestCase):
                 options={"ultima_weapon_mode": "yozora",
                          "exclude_locations": ["Unreality - EVENT_YOZORA_001 - RandomizedItem"]},
             )
+
+    def test_excluding_fixed_character_reward_is_an_option_conflict(self):
+        name = "Keyblade Graveyard - Unlock Roxas"
+        mw = setup_multiworld(KH3World, steps=gen_steps[:-1], seed=42, options={
+            "ally_characters": 1, "exclude_locations": [name],
+        })
+        exclusion_rules(mw, 1, {name})
+        with self.assertRaisesRegex(OptionError, "Unlock Roxas.*exclude_locations"):
+            call_all(mw, "pre_fill")

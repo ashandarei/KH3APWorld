@@ -1,4 +1,5 @@
 from BaseClasses import CollectionState, ItemClassification
+from Options import OptionError
 
 from ..CharacterUnlocks import (
     CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME,
@@ -179,6 +180,6 @@ class TestAllyCharactersDisabled(TestAllyMovement):
         starting_allies = {name: 1 for name in CHARACTER_UNLOCK_RUNTIME_TOKEN_BY_ITEM_NAME}
         for option in ("start_inventory", "start_inventory_from_pool"):
             with self.subTest(option=option):
-                with self.assertRaisesRegex(ValueError, "disabled Combat Ally items"):
+                with self.assertRaisesRegex(OptionError, "disabled Combat Ally items"):
                     setup_multiworld(type(self.world), steps=("generate_early",), seed=357,
                                      options={**self.options, option: starting_allies})
