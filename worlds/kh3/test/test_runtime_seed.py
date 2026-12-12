@@ -63,28 +63,32 @@ def test_runtime_projection_retains_gameplay_and_separates_optional_hints():
     }
 
 
-@pytest.mark.parametrize("key,value", [
-    ("music_shuffle", 3), ("include_custom_music", 0), ("form_themes", 1),
-    ("auto_skip_cutscenes", 1), ("skip_guardians_and_mickey_walk", 1),
-    ("skip_collecting_kairi_heart_pieces", 0), ("skip_collecting_kairi_heart_pieces", 1),
-    ("fast_dance_minigame", 1), ("fast_beat_of_lead", 1), ("fast_union_cross", 1),
-    ("dark_baymax_phase_1_skip", 1), ("max_level_ship", 1), ("fun_10k_heartless", 1),
-    ("stylesanity", 0), ("keyblade_levels", 0), ("map_overlay_keybinds", 0),
-    ("ally_characters", 0),
-    ("melody_of_memory_difficulty", 2), ("melody_of_memory_party", 3),
-    ("moogle_shop_checks", 80), ("ultima_weapon_mode", 1),
-    ("ultima_weapon_shop_required_keyblades", ["EX030"]),
-    ("include_space", 1), ("include_grindy_space_missions", 1), ("include_space_superbosses", 1),
-    ("portal_unlocks", 1), ("worlds_required", 9), ("heart_piece_count", 12),
-    ("kh02_enabled", 0), ("kh02_enabled", 1), ("kh02_challenges", 0), ("kh02_challenges", 1),
-    ("classic_kingdom_checks", 2), ("olympus_coliseum_pool", 2),
+@pytest.mark.parametrize("options", [
+    pytest.param({
+        "music_shuffle": 3, "include_custom_music": 0, "form_themes": 1,
+        "auto_skip_cutscenes": 1, "skip_guardians_and_mickey_walk": 1,
+        "skip_collecting_kairi_heart_pieces": 0,
+        "fast_dance_minigame": 1, "fast_beat_of_lead": 1, "fast_union_cross": 1,
+        "dark_baymax_phase_1_skip": 1, "max_level_ship": 1, "fun_10k_heartless": 1,
+        "map_overlay_keybinds": 0, "melody_of_memory_difficulty": 2, "melody_of_memory_party": 3,
+        "kh02_enabled": 0, "kh02_challenges": 0,
+    }, id="presentation-and-skips"),
+    pytest.param({
+        "stylesanity": 0, "keyblade_levels": 0, "ally_characters": 0,
+        "moogle_shop_checks": 80, "ultima_weapon_mode": 1,
+        "ultima_weapon_shop_required_keyblades": ["EX030"],
+        "include_space": 1, "include_grindy_space_missions": 1, "include_space_superbosses": 1,
+        "portal_unlocks": 1, "worlds_required": 9, "heart_piece_count": 12,
+        "skip_collecting_kairi_heart_pieces": 1, "kh02_enabled": 1, "kh02_challenges": 1,
+        "classic_kingdom_checks": 2, "olympus_coliseum_pool": 2,
+    }, id="progression-and-checks"),
 ])
-def test_fixed_options_survive_pak_settings_encoding(key, value):
+def test_fixed_options_survive_pak_settings_encoding(options):
     source = metadata()
-    source["slot_data"][key] = value
+    source["slot_data"].update(copy.deepcopy(options))
     settings = runtime_documents(source)[SETTINGS_FILE]
     stored = json.loads(encode_document(SETTINGS_FILE, settings))
-    assert stored["slot_data"][key] == value
+    assert {key: stored["slot_data"][key] for key in options} == options
     assert "bridge" not in stored["slot_data"]
 
 

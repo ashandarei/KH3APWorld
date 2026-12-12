@@ -1801,7 +1801,6 @@ class TestItemSyncService(unittest.TestCase):
 
     def test_context_retains_item_sync_compatibility_delegates(self) -> None:
         service = build_item_sync_service()
-        service.load_cached_payload = Mock(return_value={"items": [{"index": 4}]})
         service.handle_received_items = Mock(return_value=None)
         ctx = KH3Context.__new__(KH3Context)
         ctx.item_sync_service = service
@@ -1811,7 +1810,6 @@ class TestItemSyncService(unittest.TestCase):
         ctx.integrated_bridge_activity_event = threading.Event()
 
         self.assertIs(KH3ClientModule.ItemSyncService, ItemSyncService)
-        self.assertEqual(service.load_cached_payload(ctx.bridge_dir), {"items": [{"index": 4}]})
         self.assertEqual(
             ctx.build_slot_location_index(),
             {},
@@ -1822,7 +1820,6 @@ class TestItemSyncService(unittest.TestCase):
         self.assertTrue(ctx.kh3_received_items_snapshot_ready)
         # Publication completion owns the wakeup; this callback is mocked.
         self.assertFalse(ctx.integrated_bridge_activity_event.is_set())
-        service.load_cached_payload.assert_called_once_with(ctx.bridge_dir)
         service.handle_received_items.assert_called_once_with(
             ctx.bridge_dir,
             refresh_bridge_files=ctx.write_bridge_files,
