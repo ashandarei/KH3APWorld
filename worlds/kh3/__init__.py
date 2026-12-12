@@ -312,7 +312,7 @@ class KH3Container(APPlayerContainer):
 
     def write_contents(self, opened_zipfile: zipfile.ZipFile) -> None:
         super().write_contents(opened_zipfile)
-        opened_zipfile.writestr(KH3_CONTAINER_PAYLOAD, json.dumps(self.data, indent=2, sort_keys=True))
+        opened_zipfile.writestr(KH3_CONTAINER_PAYLOAD, json.dumps(self.data, separators=(",", ":"), sort_keys=True))
 
 
 KH3_HOST_ONLY = json.loads(read_package_text("archipelago.json", module_file=__file__)).get("package_variant") == "host"

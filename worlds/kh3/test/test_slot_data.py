@@ -80,6 +80,16 @@ class TestCompactSlotData(unittest.TestCase):
         with self.assertRaisesRegex(BridgeProtocolError, "Secret Report count"):
             decode_slot_data({**server, "kh3_seed": {**seed, "secret_reports": []}})
 
+    def test_encoding_detaches_nested_overrides_and_bridge_metadata(self):
+        runtime = copy.deepcopy(self.runtime)
+        row = runtime["bridge"]["locations"][0]
+        row["required_item_ids"] = [123, 456]
+        wire = encode_slot_data(runtime)
+        row["required_item_ids"].clear()
+        runtime["bridge"]["conditional_checks"].clear()
+        self.assertEqual(wire["location_catalog"]["entries"][0][2]["required_item_ids"], [123, 456])
+        self.assertEqual(wire["bridge"]["conditional_checks"], self.runtime["bridge"]["conditional_checks"])
+
     def test_reconstruction_does_not_mutate_wire_or_cached_catalog(self):
         wire = encode_slot_data(self.runtime)
         snapshot = copy.deepcopy(wire)
