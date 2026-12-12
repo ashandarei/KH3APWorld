@@ -793,6 +793,7 @@ class KH3Context(
             ap_connected=self._is_ap_connected(),
             received_items_snapshot_ready=bool(getattr(self, "kh3_received_items_snapshot_ready", False)),
             expected_seed=getattr(self, "slot_data", {}).get("kh3_seed"),
+            selected_payload=items_payload,
         )
         installed_pak = self._get_seed_policy_service().installed_pak_decision()
         seed_name = self.seed_name or getattr(self, "offline_seed_name", None)

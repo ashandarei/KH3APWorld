@@ -126,11 +126,12 @@ def load_json_file(path: Path) -> dict[str, Any]:
     raise last_decode_error
 
 
-def load_optional_json_file(path: Path) -> dict[str, Any] | None:
+def load_optional_json_file(path: Path, *, share_snapshot: bool = False) -> dict[str, Any] | None:
+    """Optionally reuse a read-only live view while retaining offline read retries."""
     transport = transport_for(path) or state_for(path)
     if transport:
         try:
-            return transport.read(path.name)
+            return transport.read_view(path.name) if share_snapshot else transport.read(path.name)
         except (FileNotFoundError, PermissionError, UnicodeError, json.JSONDecodeError):
             return None
     if not path.exists():

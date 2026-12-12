@@ -40,16 +40,23 @@ def test_bridge_status_skips_unchanged_updates_after_a_minute(tmp_path, monkeypa
     assert process_status.call_count == 4
     assert session.load_bridge_runtime_status() == before
 
+    writer.details["settings"] = {"path": "first"}
+    writer.heartbeat("watching_native_channels")
+    writer.details["settings"]["path"] = "second"
+    writer.heartbeat("watching_native_channels")
+    assert write.call_count == 5
+    assert session.load_bridge_runtime_status()["settings"] == {"path": "second"}
+
     elapsed += 5
     process.update(running=False, pid=None)
     writer.heartbeat("watching_native_channels")
-    assert write.call_count == 4
+    assert write.call_count == 6
     assert session.load_bridge_runtime_status()["kh3_process_running"] is False
 
     elapsed += 5
     process.update(running=True, pid=778)
     writer.heartbeat("watching_native_channels")
-    assert write.call_count == 5
+    assert write.call_count == 7
     assert session.load_bridge_runtime_status()["kh3_process_pid"] == 778
 
     writer.mark_error("pipe failed")
@@ -124,6 +131,50 @@ def test_catalog_publishes_only_ap_facts_and_leaves_decoding_to_native(tmp_path)
         assert all(not key.startswith("kh3_") for key in row)
     assert session.store.read_optional_json("runtime_item_grant.json") is None
     assert session.store.read_optional_json("runtime_trap_queue_request.json") is None
+
+
+def test_catalog_reuses_only_unchanged_batches_and_retries_failed_publication(tmp_path, monkeypatch):
+    from ..bridge_support import native_reconciliation as reconciliation
+    from ..client_support.json_snapshot import chunked_json_array, encode_json, freeze_json
+    from ..transport.pipe_transport import SET, register, unregister
+
+    session, native = native_session(tmp_path)
+    pipe = register(tmp_path)
+    try:
+        pipe.accept([(SET, reconciliation.STATE, 1, json.dumps(native).encode())])
+        protocol = session.store.protocol_metadata()
+
+        def publish(*batches):
+            pipe.write("ap_items.json", freeze_json({**protocol, "items": chunked_json_array(batches)}))
+            session.sync_native_receipt_catalog()
+            return pipe.read_view(reconciliation.CATALOG)
+
+        first = freeze_json([{"index": 0, "item_name": "Potion", "bridge_key": "local"}])
+        second = freeze_json([{"index": 2, "item_name": "エーテル"}])
+        before = publish(first)
+        original = before["items"].chunks[0]
+        encoded = encode_json(original)
+        pipe.write("ap_status.json", {**protocol, "connected": True, "checked_locations": [30, 10]})
+        session.sync_native_receipt_catalog()
+        checked = pipe.read_view(reconciliation.CATALOG)
+        assert checked["server_checked_locations"] == [10, 30]
+        assert checked["items"] is before["items"]
+        with monkeypatch.context() as scoped:
+            scoped.setattr(reconciliation, "atomic_write_json", Mock(side_effect=OSError("busy")))
+            with pytest.raises(OSError):
+                publish(first, second)
+        after = publish(first, second)
+        assert after["items"].chunks[0] is original
+        assert encode_json(original) is encoded
+        assert after["items"] == [{"index": 0, "item_name": "Potion"}, *second]
+        assert pipe.values[reconciliation.CATALOG] == json.dumps(
+            after, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        corrected = freeze_json([{"index": 0, "item_name": "Ether"}])
+        assert publish(corrected, second)["items"] == [*corrected, *second]
+        assert publish(second)["items"] == second
+        assert publish()["items"] == []
+    finally:
+        unregister(pipe)
 
 
 def test_bound_native_ack_is_valid_across_map_changes_and_old_epochs(tmp_path):

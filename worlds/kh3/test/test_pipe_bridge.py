@@ -15,8 +15,39 @@ from ..bridge_support.files import load_optional_json_file
 from ..BridgeSession import KH3BridgeSession
 from ..Client import KH3Context, bridge_watcher
 from ..ExternalBridge import SaveFilesBackend
-from ..transport.pipe_transport import SET, register, unregister
+from ..transport.pipe_transport import ACK, SET, decode, register, unregister
 from .test_helpers import build_slot_data
+
+
+def test_batch_wakes_once_and_preserves_event_and_ack_order(tmp_path):
+    notify = Mock()
+    pipe = register(tmp_path, notify=notify)
+    try:
+        event = "runtime_receipt_ack_event.json"
+        records = [(SET, "runtime_status.json", 1, b"{}"),
+                   (SET, event, 2, b'{"index":1}'), (SET, event, 3, b'{"index":2}')]
+        pipe.accept(records)
+        pipe.accept(records)
+        notify.assert_called_once()
+        assert pipe.read(event) == {"index": 1}
+        pipe.acknowledge(event)
+        assert notify.call_count == 2
+        assert pipe.read(event) == {"index": 2}
+        pipe.acknowledge(event)
+        pipe.write("ap_status.json", {"connected": True})
+        sent = []
+
+        def capture(handle, cancel, data, **kwargs):
+            sent.extend(decode(data)[1])
+            pipe.stop.set()
+
+        pipe._io = capture
+        pipe._send(None, pipe.stop, [])
+        assert sent[:2] == [(ACK, event, 2, b""), (ACK, event, 3, b"")]
+        assert sent[2][:2] == (SET, "ap_status.json")
+        assert not pipe.pending and not pipe.acks
+    finally:
+        unregister(pipe)
 
 
 def test_chest_manifests_are_native_snapshots_and_only_external_clears_republish(tmp_path):
