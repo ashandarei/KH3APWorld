@@ -273,13 +273,25 @@ def test_category_hints_cover_all_thirteen_reports_in_one_remote_world_without_s
 
 def test_invalid_generation_preserves_an_existing_output_pak(templates, tmp_path):
     config, items, metadata = inputs(templates)
+    original = copy.deepcopy((config, items, metadata))
     first, _ = generate_seed(templates, tmp_path, metadata["seed"], config, items, metadata)
+    assert (config, items, metadata) == original
     previous = first.read_bytes()
     items["Event"]["EVENT_001"]["RandomizedItem"] = "invalid-token"
     metadata["slot_data"]["stylesanity"] = 99
     with pytest.raises(ValueError, match="Stylesanity"):
         generate_seed(templates, tmp_path, metadata["seed"], config, items, metadata)
     assert first.read_bytes() == previous
+
+
+def test_property_tag_rejects_invalid_type_and_truncated_scalar(templates):
+    asset = Asset.load(templates / (PATHS["Items"] + ".uasset"))
+    name = asset.name("Example")
+    with pytest.raises(AssetError, match="Invalid FName"):
+        asset.read_properties(Reader(name + struct.pack("<iiii", -1, 0, 0, 0), asset))
+    tag = name + asset.name("IntProperty") + struct.pack("<iiB", 2, 0, 0)
+    with pytest.raises(AssetError, match="Truncated IntProperty"):
+        asset.read_properties(Reader(tag + b"ab" + asset.name("None"), asset))
 
 
 def test_pak_settings_record_accepts_exactly_one_mib(templates, tmp_path):

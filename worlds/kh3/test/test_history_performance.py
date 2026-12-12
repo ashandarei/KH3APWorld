@@ -48,6 +48,24 @@ def test_persistent_publication_shares_encoding_and_snapshot_and_preserves_durab
         unregister(pipe)
 
 
+def test_registered_seed_reuses_validated_bytes_without_computing_journal_deltas(tmp_path):
+    from ..bridge_support import checkpoint, state
+    from ..RuntimeSeed import encode_document
+
+    pipe = register(tmp_path)
+    path = tmp_path / "slot_data.json"
+    try:
+        with patch.object(state, "encode_json", side_effect=AssertionError("Repeated seed encoding")), \
+                patch.object(checkpoint, "byte_delta", side_effect=AssertionError("Unexpected delta")):
+            for version in (1, 2):
+                payload = {"version": version, "text": "界" * 30000}
+                atomic_write_json(path, payload)
+                assert path.read_bytes() == encode_document(path.name, payload)
+                assert load_optional_json_view(path) == payload
+    finally:
+        unregister(pipe)
+
+
 def test_read_only_event_cache_tracks_head_and_delete(tmp_path):
     pipe = register(tmp_path)
     name = "runtime_receipt_ack_event.json"

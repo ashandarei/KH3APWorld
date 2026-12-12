@@ -96,11 +96,11 @@ def test_failed_disable_blocks_offline_startup(tmp_path):
 
 
 def test_pak_metadata_keeps_generation_version_instead_of_current_client_version(tmp_path):
-    for suffix in ("foreign-items", "placement-summary"):
-        (tmp_path / f"seed.{suffix}.json").write_text("{}")
+    from ..export_ap_kh3_randomized_options import ExportResult
     slot = {"slot": 1, "name": "Sora", "slot_name": "Sora",
             "slot_data": {"kh3_seed": {"seed_creation_version": "0.17.25"}}}
-    metadata = json.loads(PakGenerator.write_container_seed_metadata(tmp_path, slot, "seed").read_text())
+    metadata = PakGenerator.write_container_seed_metadata(tmp_path, slot, "seed", ExportResult({}, {}, {}))
+    assert json.loads((tmp_path / "seed.archipelago-seed-metadata.json").read_text()) == metadata
     assert metadata["seed_creation_version"] == "0.17.25"
 
 

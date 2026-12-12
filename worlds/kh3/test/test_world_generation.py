@@ -1178,13 +1178,15 @@ battle_level_mode: "{battle}"
                 "slot_name": "KH3-EZ5",
                 "pak_seed": "AP_123456789_P2_KH3-EZ5",
                 "slot_data": self.world.fill_slot_data(),
-                "randomizer_config": {},
+                "randomizer_config": {"pools": {"Z": 1, "A": 2}},
             }
             with zipfile.ZipFile(container_path, "w") as archive:
                 archive.writestr("archipelago.json", json.dumps({"game": "Kingdom Hearts III"}))
                 archive.writestr(KH3_CONTAINER_PAYLOAD, json.dumps(payload))
 
             def fake_generate(_root, work_dir, seed, _config, _options, _metadata):
+                self.assertEqual(list(_config["pools"]), ["A", "Z"])
+                self.assertEqual(_config["seed"], seed)
                 pak = work_dir / pak_name(seed)
                 pak.write_bytes(b"generated pak")
                 spoiler = work_dir / f"SpoilerLog-{seed}.txt"
@@ -1194,9 +1196,9 @@ battle_level_mode: "{battle}"
             with patch("worlds.kh3.PakGenerator.prepare_randomizer_root", side_effect=lambda work_dir: work_dir), \
                     patch("worlds.kh3.PakGenerator.prepare_extracted_data", side_effect=lambda work_dir: work_dir), \
                     patch("worlds.kh3.PakGenerator.export_exact_randomized_options_from_container",
-                          side_effect=lambda *_args: root / "options.json"), \
+                          return_value=SimpleNamespace(randomized_options={})), \
                     patch("worlds.kh3.PakGenerator.write_container_seed_metadata",
-                          side_effect=lambda *_args: root / "metadata.json"), \
+                          return_value={}), \
                     patch("worlds.kh3.PakGenerator.generate_python_seed", side_effect=fake_generate), \
                     patch("worlds.kh3.PakGenerator.validate_generated_seed_staging") as validate_staging:
                 result = generate_kh3_pak_from_container(container_path, output_dir=output_dir)
@@ -1207,6 +1209,8 @@ battle_level_mode: "{battle}"
             self.assertEqual(result.spoiler_log_path, expected_spoiler.resolve())
             self.assertEqual(expected_pak.read_bytes(), b"generated pak")
             self.assertTrue(expected_spoiler.is_file())
+            self.assertFalse((output_dir / "work" / expected_pak.name).exists())
+            self.assertFalse((output_dir / "work" / expected_spoiler.name).exists())
             self.assertFalse((output_dir / f"KH3-EZ5_{expected_pak.name}").exists())
             validate_staging.assert_called_once()
 
