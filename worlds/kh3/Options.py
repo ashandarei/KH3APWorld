@@ -1156,9 +1156,10 @@ class MoogleShopChecks(Range):
 class MoogleShopPrice(Range):
     """
     Base Munny price for Archipelago items in the Moogle Shop Buy menu.
-    Filler uses this price, useful items cost 5x, progression items cost 10x,
-    and traps cost half. The seed may lower the base if its item pool cannot
-    provide enough Munny Pouches for the planned shop budget.
+    In race seeds, every purchase costs the same base price. In normal seeds,
+    filler costs the base price, useful items cost 5x, progression items cost
+    10x, and traps cost half. The seed may lower the base if its item pool
+    cannot provide enough Munny Pouches for the planned shop budget.
     """
 
     display_name = "Moogle Shop Base Price"
