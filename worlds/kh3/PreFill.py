@@ -6,6 +6,7 @@ from Fill import FillError
 from Options import OptionError
 
 from .Data import (
+    CLASSIC_KINGDOM_ALL_GAMES_LOCATION_NAME,
     HEART_PIECE_ITEM_NAME,
     THE_CARIBBEAN_PORTAL_LOGIC_REQUIREMENTS,
     TWILIGHT_TOWN_PORTAL_LOGIC_REQUIREMENTS,
@@ -125,7 +126,7 @@ def _preserve_opening_portal_checks(world, state, reachable, locations, fill_loc
                and not state.has(item.name, world.player)}
     heart_count = sum(item.player == world.player and item.name == HEART_PIECE_ITEM_NAME
                       for item in progression_items)
-    if not portals:
+    if not portals or not reachable:
         return
     opening = set()
     for location in reachable:
@@ -139,20 +140,26 @@ def _preserve_opening_portal_checks(world, state, reachable, locations, fill_loc
         # later checks so the opening can hold the keys needed to reach them.
         fill_locations.sort(key=opening.__contains__)
         progression_items.sort(key=lambda item: item.player == world.player and item.name == HEART_PIECE_ITEM_NAME)
-        if len(opening) < len(portals):
-            # With very few openings, a portal into a junk world can strand
-            # the player. Keep a portal that opens more placements assumed
-            # until the end of reverse fill. Preserve the shuffled tie order.
-            route = _opening_route(world, state, portals, progression_items, reachable, opening, locations)
-            if route is None:
-                raise OptionError(
-                    f"{next(iter(opening))} is the only starting check that accepts progression, "
-                    "and every placement leads to a dead end. Randomize a starting world's pool, "
-                    "raise level_up_limit, or make another starting check available."
-                )
-            if route:
-                priority = {id(item): i for i, item in enumerate(route)}
-                progression_items.sort(key=lambda item: priority.get(id(item), len(route)))
+    else:
+        # Reverse fill also assumes enough items for Yozora and all Classic
+        # Kingdom games, even when the opening has too few levels for either.
+        fill_locations.sort(key=lambda loc: (
+            loc.parent_region.name == "Unreality" or loc.name == CLASSIC_KINGDOM_ALL_GAMES_LOCATION_NAME
+        ))
+
+    if len(opening) < len(portals):
+        # Prefer a portal that opens more placements, including when its
+        # first possible check needs movement from a level-up.
+        route = _opening_route(world, state, portals, progression_items, reachable, opening, locations)
+        if route is None:
+            raise OptionError(
+                f"{next(iter(opening))} is the only starting check that accepts progression, "
+                "and every placement leads to a dead end. Randomize a starting world's pool, "
+                "raise level_up_limit, or make another starting check available."
+            )
+        if route:
+            priority = {id(item): i for i, item in enumerate(route)}
+            progression_items.sort(key=lambda item: priority.get(id(item), len(route)))
 
 
 def prepare_solo_progression_fill(multiworld, fill_locations, progression_items):

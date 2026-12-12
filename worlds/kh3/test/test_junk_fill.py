@@ -163,6 +163,26 @@ class TestJunkFill(TestCase):
         self.assertIs(level.item, air_slide)
         self.assertIs(ship.item, aqua)
 
+    def test_level_only_start_can_reach_a_portal_before_late_game_checks(self):
+        options = dict.fromkeys((
+            "olympus_pool", "arendelle_pool", "kingdom_of_corona_pool",
+            "san_fransokyo_pool", "monstropolis_pool", "toy_box_pool",
+        ), "junk")
+        options.update(
+            kh02_enabled=1, flantastic_flans_pool="randomize", level_lock=1, level_up_limit=8,
+            moogle_shop_checks=0, default_base_abilities=0, unreality_pool="randomize",
+            wall_run_mode="split", verum_rex_pool="junk", classic_kingdom_checks="off",
+            junk_classic_kingdom_reward=0,
+        )
+        # Seven level-ups can open a Flan, but cannot supply all of Yozora's
+        # combat requirements or all 23 Classic Kingdom games.
+        for seed in (2, 5, 6):
+            with self.subTest(seed=seed):
+                mw = setup_multiworld(KH3World, seed=seed, options=options)
+                distribute_items_restrictive(mw)
+                self.assertTrue(mw.can_beat_game())
+                self.assertTrue(mw.fulfills_accessibility())
+
     def test_solo_fill_keeps_a_scarce_shop_check_for_a_portal(self):
         mw = setup_multiworld(KH3World, seed=42, options={"moogle_shop_checks": 2})
         world = mw.worlds[1]
