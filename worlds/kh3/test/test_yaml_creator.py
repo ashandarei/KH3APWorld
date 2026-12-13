@@ -18,6 +18,17 @@ from ..yaml_options import GAME, PlayerOptions, SettingsValidationError, catalog
 from ..yaml_presets import PresetStore, load_builtin_preset
 
 
+def test_extra_heart_pieces_round_trip():
+    model = PlayerOptions()
+    model.name = "Sora"
+    model.values.update(heart_piece_count=7, extra_heart_pieces=3)
+    exported = model.export_text()
+    assert PlayerOptions.from_text(exported).values["extra_heart_pieces"] == 3
+    rolled = roll_settings(yaml.safe_load(exported))
+    assert rolled.heart_piece_count.value == 7
+    assert rolled.extra_heart_pieces.value == 3
+
+
 def test_range_clamping_preserves_special_and_unfinished_values():
     model = PlayerOptions()
     heart = model.types["heart_piece_count"]

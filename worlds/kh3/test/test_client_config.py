@@ -2746,6 +2746,43 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                                                description="Epic Games Launcher")
                 popen.assert_not_called()
 
+    def test_epic_preview_fallback_uses_matching_executable_and_respects_overrides(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            legacy = root / "Manifests"
+            legacy.mkdir()
+            game = root / "KINGDOM HEARTS III"
+            exe = game / "Binaries/Win64/KINGDOM HEARTS III.exe"
+            exe.parent.mkdir(parents=True)
+            exe.touch()
+            index = root / "installations.jsonl"
+            record = dict(installationId="kh3", dir=str(root), platform="Windows", complete=True,
+                          launchExecutable=exe.relative_to(root).as_posix(),
+                          namespace="space", itemId="item", artifactId="app")
+            index.write_text(json.dumps(record))
+            settings = KH3ClientSettings()
+            resolve = game_discovery.resolve_epic_launch_uri_for_kh3_executable
+            with (patch.object(game_discovery, "EPIC_MANIFEST_DIR", legacy),
+                  patch.object(game_discovery, "registered_preview_index", return_value=None),
+                  patch("worlds.kh3.platform_support.epic_preview.local_preview_index", return_value=index),
+                  patch.object(game_discovery, "_default_epic_kh3_roots", return_value=[])):
+                self.assertEqual(detect_kh3_install_dir(settings, source="egs"), game.resolve())
+                self.assertIsNone(resolve(exe, KH3ClientSettings(kh3_epic_manifest_dir=legacy)))
+                item = legacy / "other.item"
+                item.write_text(json.dumps(dict(AppName="other", InstallLocation=str(root), LaunchExecutable="other.exe")))
+                self.assertIn("space%3Aitem%3Aapp", resolve(exe, settings))
+                for wrong in ("archive/KINGDOM HEARTS III.exe", "KINGDOM HEARTS III.exe.old"):
+                    index.write_text(json.dumps({**record, "launchExecutable": wrong}))
+                    self.assertIsNone(detect_kh3_install_dir(settings, source="egs"))
+                    self.assertIsNone(resolve(exe, settings))
+                index.write_text(json.dumps(record))
+                item.write_text(json.dumps(dict(AppName="legacy", InstallLocation=str(root),
+                                                LaunchExecutable=record["launchExecutable"])))
+                self.assertIn("/legacy?", resolve(exe, settings))
+                index.write_text(json.dumps({**record, "complete": False}))
+                with patch.object(game_discovery, "registered_preview_index", return_value=index):
+                    self.assertIsNone(resolve(exe, settings))
+
     def test_epic_incomplete_or_missing_registration_never_starts_the_game_directly(self) -> None:
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)

@@ -659,6 +659,13 @@ class KH3Context(
         if self.kh3_run_action_running:
             logger.info("Finish the current Save Manager action before launching KH3.")
             return
+        if self.steam_local_save_dir:
+            from .platform_support.steam_local_saves import require_support
+            try:
+                require_support(self.kh3_dir)
+            except (OSError, ValueError) as exc:
+                logger.error("Cannot launch KH3 with local Steam saves. %s", exc)
+                return
         if not self.restore_installed_backup_if_empty():
             return
         if not self._ensure_modloader_pak_priority():
