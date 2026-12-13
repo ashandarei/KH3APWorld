@@ -7,6 +7,7 @@ from unittest.mock import patch
 import pytest
 
 from ..kh02 import installation as source
+from ..platform_support import epic_preview
 
 
 def make_install(collection, platform):
@@ -47,6 +48,30 @@ def test_discovers_both_stores_preferring_egs_and_filters(tmp_path):
     assert [i.root for i in source.discover_installs(**args)] == [epic, steam]
     assert [i.root for i in source.discover_installs(source="steam", **args)] == [steam]
     assert [i.root for i in source.discover_installs(source="egs", **args)] == [epic]
+
+
+def test_epic_preview_collection_uses_latest_complete_windows_record(tmp_path, monkeypatch):
+    epic = make_install(tmp_path / "KH_2.8", "egs")
+    legacy = tmp_path / "Epic/EpicGamesLauncher/Data/Manifests"
+    legacy.mkdir(parents=True)
+    monkeypatch.setenv("PROGRAMDATA", str(tmp_path))
+    index = tmp_path / "installations.jsonl"
+    registration = dict(installationId="kh28", dir=str(epic.parent), platform="Windows", complete=True,
+                        launchExecutable=source.COLLECTION + ".exe", namespace="space", itemId="item",
+                        artifactId="app")
+    index.write_text(json.dumps(registration) + "\n{", encoding="utf-8-sig")
+    monkeypatch.setattr(epic_preview, "registered_preview_index", lambda: None)
+    monkeypatch.setattr(epic_preview, "local_preview_index", lambda: index)
+    expected = [source.Installation(epic, "egs")]
+    assert source.discover_installs(source="egs") == expected
+    assert source.discover_installs(source="egs", manifest_root=legacy) == []
+    monkeypatch.setattr(epic_preview, "registered_preview_index", lambda: index)
+    (legacy / "stale.item").write_text(json.dumps(dict(DisplayName=source.COLLECTION, InstallLocation=str(epic.parent))))
+    assert source.discover_installs(source="egs") == expected
+    for change in ({"complete": False}, {"platform": "Mac"}, {"launchExecutable": "wrong.exe"},
+                   {"launchExecutable": "../" + source.COLLECTION + ".exe"}, {"dir": str(tmp_path / "missing")}):
+        index.write_text(json.dumps(registration) + "\n" + json.dumps({**registration, **change}))
+        assert source.discover_installs(source="egs") == []
 
 
 def test_explicit_selection_wins_and_invalid_selection_does_not_fall_back(tmp_path):

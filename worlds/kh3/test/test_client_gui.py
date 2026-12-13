@@ -72,6 +72,13 @@ def test_client_save_cleanup_confirmation_and_junction_guard() -> None:
                 yield from descendants(child)
 
         async def smoke(root):
+            from worlds.kh3.platform_support import steam_local_saves as local
+            import os
+            os.environ["LOCALAPPDATA"] = str(root / "Local")
+            game = root / "steamapps" / "common" / "game"
+            dll = game / "Binaries/Win64/Mods/KH3APProbeCpp/dlls/main.dll"
+            dll.parent.mkdir(parents=True)
+            dll.write_bytes(local.MARKER.encode("utf-16-le"))
             saves = root / "SaveGames"
             native = saves / "kh3sv2/data/KHIII_slot0.bin"
             native.parent.mkdir(parents=True)
@@ -87,7 +94,7 @@ def test_client_save_cleanup_confirmation_and_junction_guard() -> None:
             # Use the actual context and Tk frontend, with every filesystem path
             # isolated and no server, game launch, or background bridge/status loop.
             ctx = KH3Context(None, None, bridge_root=str(root / "bridge"), integrated_bridge=False,
-                kh3_dir=str(root / "game"), save_dir=str(saves),
+                kh3_dir=str(game), save_dir=str(saves),
                 ue4ss_log=str(root / "UE4SS.log"), probe_config=str(root / "probe.json"),
                 kh3_mods_dir=str(root / "mods"))
             app = KH3Manager(ctx)
@@ -113,6 +120,17 @@ def test_client_save_cleanup_confirmation_and_junction_guard() -> None:
 
             try:
                 assert view.paths["Save Dir"].get() == str(saves)
+                assert not view.local_saves.get()
+                with patch("worlds.kh3.Client.is_process_running", return_value=False):
+                    view.local_switch.invoke()
+                    await until(lambda: not app.tasks)
+                    assert view.paths["Save Dir"].get() == str(local.local_directory())
+                    assert all(control.instate(["disabled"]) for control in view.save_controls)
+                    assert ctx._get_run_manager_service().save_dir == local.local_directory()
+                    view.local_switch.invoke()
+                    await until(lambda: not app.tasks)
+                    assert view.paths["Save Dir"].get() == str(saves)
+                    assert all(control.instate(["!disabled"]) for control in view.save_controls)
                 view.delete_saves_button.invoke()
                 await until(lambda: bool(app.dialogs))
                 assert str(saves) in dialog_text()

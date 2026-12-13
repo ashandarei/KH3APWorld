@@ -228,7 +228,7 @@ HINT_CHECK_KEYS = tuple(sorted(
 
 
 class HeartPieceCount(Range):
-    """Number of Heart Pieces in the pool. Collect all of them to open Portal 1.
+    """Number of Heart Pieces required to open the Goal Portal.
     Victory requires defeating Master Xehanort.
     """
     display_name = "Heart Pieces Required"
@@ -237,8 +237,18 @@ class HeartPieceCount(Range):
     default = 7
 
 
+class ExtraHeartPieces(Range):
+    """Add Heart Pieces to the pool without raising the goal requirement.
+    For example, 7 required and 3 extra lets you collect any 7 of 10.
+    """
+    display_name = "Extra Heart Pieces"
+    range_start = 0
+    range_end = 15
+    default = 0
+
+
 class WorldsRequired(Range):
-    """Completed worlds required alongside all Heart Pieces to open the Goal Portal.
+    """Completed worlds required alongside the Heart Piece requirement to open the Goal Portal.
     Counts Olympus, Twilight Town, Toy Box, Kingdom of Corona, Monstropolis,
     Arendelle, The Caribbean, San Fransokyo, and the KH3 Dark Aqua fight.
     Zero disables the world completion requirement.
@@ -1731,6 +1741,7 @@ class KH3Options(PerGameCommonOptions):
     battle_level_mode: BattleLevelMode
     battle_level_offset: BattleLevelOffset
     heart_piece_count: HeartPieceCount
+    extra_heart_pieces: ExtraHeartPieces
     worlds_required: WorldsRequired
     lucky_emblems_per_check: LuckyEmblemsPerCheck
     keyblade_levels: KeybladeLevels
@@ -1957,6 +1968,7 @@ def build_randomizer_generation_config(options: KH3Options, mixed_unlocks: dict 
 option_groups = [
     OptionGroup("Generation", [
         HeartPieceCount,
+        ExtraHeartPieces,
         WorldsRequired,
         DeathLink,
         DeathLinkAmnesty,

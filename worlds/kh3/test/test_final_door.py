@@ -2,7 +2,7 @@ from collections import Counter
 
 from BaseClasses import CollectionState
 from ..Data import HEART_PIECE_ITEM_NAME, PROOF_ITEMS, PORTAL_KEYBLADE_REGION_LOCKS
-from ..Options import HeartPieceCount, WorldsRequired
+from ..Options import ExtraHeartPieces, HeartPieceCount, WorldsRequired
 from ..ColiseumLogic import COLISEUM_WORLD_COMPLETION_SOURCES
 from . import KH3TestBase
 
@@ -12,6 +12,7 @@ class TestFinalDoor(KH3TestBase):
 
     def test_ranges(self):
         self.assertEqual((HeartPieceCount.range_start, HeartPieceCount.range_end), (3, 30))
+        self.assertEqual((ExtraHeartPieces.range_start, ExtraHeartPieces.range_end), (0, 15))
         self.assertEqual((WorldsRequired.range_start, WorldsRequired.range_end), (0, 7))
 
     def test_exact_pool_counts_and_export_at_boundaries(self):
@@ -29,6 +30,25 @@ class TestFinalDoor(KH3TestBase):
                 self.assertEqual(slot["kh3_randomizer"]["clear_condition"]["conditions"], {"KEY_ITEM17\0": count})
                 self.assertTrue(self.multiworld.get_region("Final Door", self.player).can_reach(
                     self.multiworld.get_all_state(False)))
+
+    def test_extra_hearts_increase_pool_only(self):
+        for required, extra in ((7, 3), (30, 15)):
+            with self.subTest(required=required, extra=extra):
+                self.options = {"heart_piece_count": required, "extra_heart_pieces": extra, "worlds_required": 0}
+                self.world_setup(seed=14009901)
+                hearts = [item for item in self.multiworld.itempool if item.name == HEART_PIECE_ITEM_NAME]
+                self.assertEqual(len(hearts), required + extra)
+                slot = self.world.build_runtime_slot_data()
+                self.assertEqual(slot["heart_piece_count"], required)
+                self.assertEqual(slot["bridge"]["goal_required_item_counts"], {HEART_PIECE_ITEM_NAME: required})
+                self.assertEqual(slot["kh3_randomizer"]["clear_condition"]["conditions"], {"KEY_ITEM17\0": required})
+                state = CollectionState(self.multiworld)
+                door = self.multiworld.get_region("Final Door", self.player)
+                for item in hearts[:required - 1]:
+                    state.collect(item)
+                self.assertFalse(door.can_reach(state))
+                state.collect(hearts[-1])
+                self.assertTrue(door.can_reach(state))
 
     def test_both_requirements_and_dark_aqua_but_not_pooh(self):
         region = self.multiworld.get_region("Final Door", self.player)
