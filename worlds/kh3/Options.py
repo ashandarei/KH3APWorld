@@ -416,7 +416,16 @@ class KH3StatPoolMode(Choice):
     option_vanilla = 1
     option_balanced = 4
     option_boosted = 5
+    option_boosted_plus = 6
     default = option_vanilla
+
+    @classmethod
+    def from_text(cls, text):
+        return super().from_text("boosted_plus" if text.casefold() == "boosted+" else text)
+
+    @classmethod
+    def get_option_name(cls, value):
+        return "Boosted+" if value == cls.option_boosted_plus else super().get_option_name(value)
 
 
 class KH3EnemyPoolMode(Choice):
@@ -831,25 +840,36 @@ class BattlegatesPool(KH3LocationPoolMode):
 
 
 class BaseSoraStatsPool(KH3StatPoolMode):
-    """Choose vanilla, balanced, or boosted Sora base stats.
+    """Randomize Sora base stats.
 
-    These are the base Sora stats; level-based Strength, Magic,
-    Defense, and AP are controlled separately by Level Up Stats.
+    Balanced varies each base stat by about 20% in either direction.
+    Boosted adds about 21% on average. 
+    Boosted+ is for if you just want to chill and not worry too much about combat
     """
 
     display_name = "Base Sora Stats"
 
 
 class LevelUpStatsPool(KH3StatPoolMode):
-    """Choose vanilla, balanced, or boosted level-based Strength, Magic,
+    """Randomize level-based Strength, Magic,
     Defense, and AP.
+
+    Balanced and Boosted keep level 1 unchanged. Balanced shuffles vanilla gains
+    in blocks of ten levels. Boosted uses the same shuffle and scales
+    gains so each stat ends 50-75% above vanilla at level 99, rounded
+    to the nearest point. Boosted+ adds 0-6 per stat starting at level 1.
     """
 
     display_name = "Level Up Stats"
 
 
 class KeybladeEnhanceStatsPool(KH3StatPoolMode):
-    """Choose vanilla, balanced, or boosted Keyblade upgrade stat bonuses.
+    """Randomize Keyblade upgrade stat bonuses.
+
+    Balanced moves points between upgrades on the same Keyblade, keeping
+    its final Strength and Magic. Some upgrades may give no points.
+    Boosted adds 0-2 points per eligible stat, averaging +0.6.
+    Boosted+ adds 0-2 with equal odds.
     """
 
     display_name = "Keyblade Enhance Stats"
@@ -857,7 +877,11 @@ class KeybladeEnhanceStatsPool(KH3StatPoolMode):
 
 
 class EquipmentStatsPool(KH3StatPoolMode):
-    """Choose vanilla, balanced, or boosted equipment stats and resistances.
+    """Randomize equipment stats and resistances.
+    Balanced varies bonuses by about 25% in either direction (at least
+    one point of variation) and resistances by up to 10 points.
+    Boosted adds 0-3 to bonuses and varies resistances by up to 30 points.
+    Boosted+ adds 0-5 to bonuses and uses the original resistance rolls.
     Equipment ability randomization is controlled separately.
     """
 
@@ -865,7 +889,10 @@ class EquipmentStatsPool(KH3StatPoolMode):
 
 
 class FoodEffectStatsPool(KH3StatPoolMode):
-    """Choose vanilla, balanced, or boosted food stat bonuses.
+    """Randomize food stat bonuses.
+    Balanced varies bonuses by about 25% in either direction, with at
+    least one point of variation. Boosted adds 0-3 to each eligible bonus.
+    Boosted+ adds 0-5.
     This does not change full-course meal abilities.
     """
 
@@ -1011,15 +1038,16 @@ class JunkGoldenHercRewards(DefaultOnToggle):
 
 
 class AllowAllStats(Toggle):
-    """Include normally zero stats when a stat pool is balanced or boosted.
-    Vanilla stat pools are unaffected.
+    """Include normally zero stats in randomized stat pools.
+    Balanced moves existing points into empty slots. Boosted and Boosted+ roll
+    those slots independently. Vanilla stat pools are unaffected.
     """
 
     display_name = "Allow All Stats"
 
 
 class AllowNegativeStats(Toggle):
-    """Allow balanced or boosted stat rolls to be negative, except Sora base
+    """Allow randomized stat rolls to be negative, except Sora base
     stats and AP (including equipment AP). Vanilla stat pools are unaffected.
     """
 

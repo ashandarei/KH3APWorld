@@ -22,7 +22,7 @@ from ..seedgen.localization import Locres, make_hints
 from ..seedgen.presentation import text_ids
 from .reference_remaps import PINNED_BOSSES, boss_compatible, boss_remap
 from ..seedgen.rng import SeedRandom
-from ..seedgen.tables import PATHS, prefix, randomize_options
+from ..seedgen.tables import PATHS, STAT_POOLS, prefix, randomize_options
 
 
 @pytest.fixture(scope="module")
@@ -335,7 +335,90 @@ def test_generated_heart_piece_capacity_supports_goal(templates, tmp_path, heart
     )
 
 
-@pytest.mark.parametrize("stat_mode", ["Vanilla", "Balanced", "Boosted"])
+@pytest.mark.parametrize("include_zero", [False, True])
+def test_balanced_stat_budgets(templates, include_zero):
+    _, defaults, _ = inputs(templates)
+    config = {"pools": dict.fromkeys(STAT_POOLS, "Balanced"), "exceptions": {"Allow All Stats": include_zero}}
+    rolls = {}
+    randomize_options("balanced-test", rolls, config, defaults)
+
+    def gains(rows, start):
+        return sorted(
+            tuple(int(rows[str(i + 1)][field]) - int(rows[str(i)][field]) for field in rows["1"])
+            for i in range(start, min(start + 10, 99))
+        )
+
+    levels = rolls["LevelUpStat"]
+    vanilla = defaults["LevelUpStat"]
+    assert levels != vanilla
+    assert levels["1"] == vanilla["1"]
+    for start in range(1, 99, 10):
+        assert gains(levels, start) == gains(vanilla, start)
+
+    def totals(rows):
+        result = {}
+        for name, fields in rows.items():
+            for field, value in fields.items():
+                key = (int(name[3:]) // 10, field)
+                result[key] = result.get(key, 0) + int(value)
+        return result
+
+    assert totals(rolls["WeaponEnhanceStat"]) == totals(defaults["WeaponEnhanceStat"])
+    for table in ("EquipItemStat", "FoodItemEffectStat", "WeaponEnhanceStat"):
+        changes = [int(value) - int(defaults[table][row][field])
+                   for row, fields in rolls[table].items() for field, value in fields.items()]
+        assert min(changes) < 0 < max(changes)
+        assert include_zero == any(int(value) and defaults[table][row][field] == "0"
+                                   for row, fields in rolls[table].items() for field, value in fields.items())
+
+
+@pytest.mark.parametrize("stat_mode", ["Balanced", "Boosted"])
+def test_stat_ranges_and_signs(templates, stat_mode):
+    _, defaults, _ = inputs(templates)
+    config = {"pools": dict.fromkeys(STAT_POOLS, stat_mode)}
+    rolls = {}
+    randomize_options("stats", rolls, config, defaults)
+    for field, value in rolls["BaseCharStat"]["Sora"].items():
+        base = int(defaults["BaseCharStat"]["Sora"][field])
+        if stat_mode == "Balanced":
+            assert abs(int(value) - base) <= max(1, round(base * 0.2))
+        else:
+            assert base <= int(value) <= base + max(1, round(base * 0.30))
+    if stat_mode == "Boosted":
+        levels = rolls["LevelUpStat"]
+        assert levels["1"] == defaults["LevelUpStat"]["1"]
+        for field in levels["1"]:
+            values = [int(levels[str(i)][field]) for i in range(1, 100)]
+            assert values == sorted(values)
+            final = int(defaults["LevelUpStat"]["99"][field])
+            bonus = values[-1] - final
+            assert round(final * 0.50) <= bonus <= round(final * 0.75)
+            for level in range(11, 99, 10):
+                vanilla = int(defaults["LevelUpStat"][str(level)][field])
+                progress = (vanilla - values[0]) / (final - values[0])
+                assert abs(values[level - 1] - vanilla - progress * bonus) <= 0.5
+    negative = {}
+    config["exceptions"] = {"Allow Negative Stats": True}
+    randomize_options("stats", negative, config, defaults)
+    assert negative != rolls
+    for table, rows in negative.items():
+        for row, fields in rows.items():
+            for field, value in fields.items():
+                protected = table == "BaseCharStat" or field in ("AP", "AbilityPoint")
+                assert (int(value) if protected else abs(int(value))) == int(rolls[table][row][field])
+
+
+@pytest.mark.parametrize("mode", ["Boosted+", "boosted_plus", 6])
+def test_boosted_plus_matches_original_boosted(templates, mode):
+    _, defaults, _ = inputs(templates)
+    rolls = {}
+    randomize_options("plus9", rolls, {"pools": dict.fromkeys(STAT_POOLS, mode)}, defaults)
+    # Original Boosted output for all five pools, including the shared RNG order.
+    digest = hashlib.sha256(json.dumps(rolls, sort_keys=True).encode()).hexdigest()
+    assert digest == "ffc48bff610933d160701490878610751da4fd3bd2b8ae74df59da89cdf8b907"
+
+
+@pytest.mark.parametrize("stat_mode", ["Vanilla", "Balanced", "Boosted", "Boosted+"])
 def test_weight_armor_keeps_strength_and_magic_in_generated_pak(templates, tmp_path, stat_mode):
     config, items, metadata = inputs(templates)
     config["pools"]["Equipment Stats"] = stat_mode
@@ -359,8 +442,12 @@ def test_weight_armor_keeps_strength_and_magic_in_generated_pak(templates, tmp_p
                 assert value == 0
             elif stat_mode == "Vanilla":
                 assert value == 3
+            elif stat_mode == "Balanced":
+                assert 2 <= value <= 4
+            elif stat_mode == "Boosted":
+                assert 3 <= value <= 6
             else:
-                assert 3 <= value < (7 if stat_mode == "Balanced" else 9)
+                assert 3 <= value <= 8
 
 
 def test_equipment_edits_preserve_numbered_weapon_keys_and_unselected_resistances(templates, tmp_path):

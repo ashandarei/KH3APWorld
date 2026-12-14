@@ -9,7 +9,7 @@ from tkinter import filedialog, font, messagebox, simpledialog, ttk
 import yaml
 
 from Options import Choice, NamedRange, OptionCounter, OptionSet, Range, Toggle
-from ..Options import ExpMultiplier
+from ..Options import ExpMultiplier, KH3StatPoolMode
 from ..yaml_options import (PlayerOptions, catalog, clamp_range_value, default_value, entry_label, is_random,
                            normalize_value, option_description)
 from ..yaml_presets import BUILTIN_PRESETS, PresetStore, load_builtin_preset
@@ -99,6 +99,8 @@ class PillSelector(ttk.Frame):
 
 
 def choice_labels(option):
+    if issubclass(option, KH3StatPoolMode):
+        return [(name, option.get_option_name(value)) for value, name in option.name_lookup.items()]
     if issubclass(option, ExpMultiplier):
         return [(name, option.get_option_name(value).replace("x", "×"))
                 for value, name in option.name_lookup.items()]
