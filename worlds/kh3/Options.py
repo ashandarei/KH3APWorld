@@ -744,14 +744,14 @@ class KH02Enabled(Toggle):
     Off disables all 0.2 content, including challenges, and keeps the normal
     Dark World route.
     """
-    display_name = "0.2 Enabled (Experimental)"
+    display_name = "0.2 Enabled"
 
 
 class KH02Challenges(DefaultOnToggle):
-    """Add 51 0.2 challenges as checks when 0.2 Enabled is on.
+    """Add 50 challenge checks when 0.2 Enabled is on.
     Off keeps the 0.2 chapter's chest and boss checks.
     """
-    display_name = "0.2 Challenges (Experimental)"
+    display_name = "0.2 Challenges"
 
 
 class AdversaryChecks(Toggle):
@@ -901,13 +901,12 @@ class FoodEffectStatsPool(KH3StatPoolMode):
 
 class EnemiesPool(KH3EnemyPoolMode):
     """
-    Experimental: controls whether the enemy randomization starts
-    enabled. Every AP seed includes the remap, which can also be toggled from
-    the in-game settings menu.
+    Controls whether enemy randomization starts enabled. 
+    You can toggle in the in-game settings menu.
     This can cause softlocks or unusual fight behavior.
     """
 
-    display_name = "Enemies (Experimental)"
+    display_name = "Enemies"
     choice_descriptions = {
         "vanilla": (
             "Start Enemy Randomization disabled. "
@@ -1098,10 +1097,10 @@ class DefaultYozoraBattle(Toggle):
 
 class EnemyChaos(Toggle):
     """
-    Experimental: randomizes enemies per entity instead of per enemy type.
+    Randomizes each enemy individually instead of by enemy type.
     """
 
-    display_name = "Enemy Chaos (Experimental)"
+    display_name = "Enemy Chaos"
 
 
 class PartyChaos(Toggle):
@@ -1334,7 +1333,7 @@ class AutoSkipCutscenes(Toggle):
     Automatically selects Skip when the game offers it, including during world openings.
     """
 
-    display_name = "Auto Skip Cutscenes (Experimental)"
+    display_name = "Auto Skip Cutscenes"
 
 
 class ColorRandomization(Choice):
@@ -2105,7 +2104,7 @@ option_groups = [
         MelodyOfMemoryPlayStyle,
         MelodyOfMemoryStartingItem,
     ]),
-    OptionGroup("KH3 Enemy and Party Pools (Experimental)", [
+    OptionGroup("KH3 Enemy and Party Pools", [
         EnemiesPool,
         EnemyChaos,
         BossesPool,
