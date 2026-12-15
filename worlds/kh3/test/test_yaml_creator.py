@@ -18,6 +18,39 @@ from ..yaml_options import GAME, PlayerOptions, SettingsValidationError, catalog
 from ..yaml_presets import PresetStore, load_builtin_preset
 
 
+def test_experimental_label_is_specific_to_boss_randomization():
+    from ..gui.yaml_creator import YamlCreator
+    from ..yaml_options import option_description
+
+    options = PlayerOptions().types
+    assert YamlCreator.group_label("KH3 Enemy and Party Pools") == "Enemies & party"
+    for key in ("enemies_pool", "enemy_chaos", "auto_skip_cutscenes", "kh02_enabled", "kh02_challenges"):
+        assert "experimental" not in options[key].display_name.lower()
+        assert "experimental" not in option_description(options[key]).lower()
+    assert options["bosses_pool"].display_name == "Bosses (Experimental)"
+
+
+def test_boosted_plus_stat_choices_round_trip():
+    from ..gui.yaml_creator import choice_labels
+    from ..yaml_options import option_description
+
+    model = PlayerOptions()
+    model.name = "Sora"
+    keys = ("base_sora_stats_pool", "level_up_stats_pool", "keyblade_enhance_stats_pool",
+            "equipment_stats_pool", "food_effect_stats_pool")
+    for key in keys:
+        option = model.types[key]
+        assert ("boosted_plus", "Boosted+") in choice_labels(option)
+        assert "boosted+ is for if you just want to chill and not worry too much about combat" in option_description(option)
+        model.values[key] = "Boosted+"
+    exported = model.export_text()
+    loaded = PlayerOptions.from_text(exported)
+    rolled = roll_settings(yaml.safe_load(exported))
+    for key in keys:
+        assert loaded.values[key] == "boosted_plus"
+        assert getattr(rolled, key).value == 6
+
+
 def test_extra_heart_pieces_round_trip():
     model = PlayerOptions()
     model.name = "Sora"
@@ -390,6 +423,22 @@ def test_posted_windows_file_drops_survive_the_tk_mainloop(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.parametrize("pointer, area, expected", [
+    ((-1700, 250), (-2560, 6, 0, 1446), "400x120+-1700+268"),
+    ((-10, 1400), (-2560, 6, 0, 1446), "400x120+-412+1274"),
+    ((2200, 120), (1920, 0, 3840, 1080), "400x120+2200+138"),
+    ((350, -700), (0, -1080, 1920, 0), "400x120+350+-682"),
+])
+def test_yaml_tooltip_uses_pointer_monitor(pointer, area, expected):
+    from types import SimpleNamespace
+    from ..gui import yaml_tooltips
+
+    widget = SimpleNamespace(winfo_pointerxy=lambda: pointer)
+    with patch.object(yaml_tooltips, "_work_area", return_value=area) as work_area:
+        assert yaml_tooltips._tooltip_geometry(widget, 400, 120) == expected
+        work_area.assert_called_once_with(widget, *pointer)
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Requires a desktop")
 def test_native_creator_categories_search_and_editor_callbacks():
     root = Path(__file__).resolve().parents[3]
@@ -409,6 +458,29 @@ def test_native_creator_categories_search_and_editor_callbacks():
         errors = []
         app.root.report_callback_exception = lambda *args: errors.append(args)
         app.root.withdraw()
+        def wait_for_estimate():
+            done = tk.BooleanVar(app.root)
+            app.root.after(225, lambda: done.set(True))
+            app.root.wait_variable(done)
+            assert app.pending_estimate is None, errors
+            return {key: label.cget('text') for key, label in app.estimate_labels.items()}
+
+        default = wait_for_estimate()
+        assert int(default['Est. checks']) == int(default['Shuffled']) + int(default['Fixed'])
+        assert all('%' in default[key] for key in ('Progression', 'Useful', 'Filler', 'Traps'))
+        price = app.rows['moogle_shop_price']['label']
+        assert price.cget('style') == 'CardMuted.TLabel'
+        app.editors['moogle_shop_checks'].set('5')
+        assert price.cget('style') == 'CardTitle.TLabel'
+        assert int(wait_for_estimate()['Est. checks']) == int(default['Est. checks']) + 5
+        app.editors['moogle_shop_price'].set('250')
+        app.editors['moogle_shop_checks'].set('0')
+        assert price.cget('style') == 'CardMuted.TLabel'
+        assert app.model.values['moogle_shop_price'] == 250
+        app.editors['moogle_shop_checks'].set('')
+        assert wait_for_estimate()['Est. checks'] == '—'
+        app._replace_model(PlayerOptions())
+        assert wait_for_estimate() == default
         original_rows = {key: row['frame'] for key, row in app.rows.items()}
         with patch.object(app, '_card', side_effect=AssertionError('navigation rebuilt a row')):
             for group in app.model.groups:

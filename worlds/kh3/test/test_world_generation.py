@@ -234,18 +234,19 @@ class TestKH3WorldGeneration(KH3TestBase):
         self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations(self.player)))
         self.assertTrue(self.world.build_runtime_slot_data()["kh3_randomizer"]["qol"]["Items"]["All Maps Unlocked"])
 
-    def test_boss_safeguards_are_grouped_as_experimental(self) -> None:
+    def test_boss_safeguards_are_grouped_with_boss_randomization(self) -> None:
         safeguards = {DefaultDataBattles, DefaultEndGameBattles, DefaultYozoraBattle}
-        experimental_group = next(
+        enemy_group = next(
             group for group in option_groups
-            if group.name == "KH3 Enemy and Party Pools (Experimental)"
+            if group.name == "KH3 Enemy and Party Pools"
         )
         randomizer_rules_group = next(
             group for group in option_groups
             if group.name == "KH3 Randomizer Rules"
         )
 
-        self.assertTrue(safeguards.issubset(experimental_group.options))
+        self.assertIn(BossesPool, enemy_group.options)
+        self.assertTrue(safeguards.issubset(enemy_group.options))
         self.assertTrue(safeguards.isdisjoint(randomizer_rules_group.options))
 
     def test_lucky_emblem_frequency_is_grouped_below_its_pool(self) -> None:
@@ -627,7 +628,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
         self.world.options.boss_blacklist.verify(KH3World, "Sora", PlandoOptions(0))
         config = build_randomizer_generation_config(self.world.options)
         self.assertEqual(config["boss_blacklist"], ["Data Ansem", "Yozora"])
-        group = next(group for group in option_groups if group.name == "KH3 Enemy and Party Pools (Experimental)")
+        group = next(group for group in option_groups if group.name == "KH3 Enemy and Party Pools")
         self.assertIn(BossBlacklist, group.options)
 
     def test_ui_yaml_defaults_reach_runtime_settings(self) -> None:
@@ -781,7 +782,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
             ("0_5x", "vanilla", 0, "off", "vanilla", 0, 0, "off"),
             ("5_0x", "randomize", 1, "wild", "chaos", 1, 1, "sora_level"),
             ("20_0x", "randomize", 0, "coordinated", "shuffle_battle_themes", 0, 1, "sora_level"),
-            ("2_0x", "vanilla", 1, "off", "shuffle_worlds", 1, 0, "off"),
+            ("2_0x", "vanilla", 1, "chaos", "shuffle_worlds", 1, 0, "off"),
         ):
             with self.subTest(exp=exp, color=color, music=music):
                 yaml_options = yaml.safe_load(f"""

@@ -48,7 +48,7 @@ def settings_for(index: int, player: int = 1) -> dict:
         "trap_percentage": choose([0, 25, 100]),
         "ingredients": choose(["off", "ingredientsanity", "ingredientsanity_plus"]),
         "classic_kingdom_checks": choose(["off", "high_score"]),
-        "color_randomization": choose(["off", "coordinated", "wild"]),
+        "color_randomization": choose(["off", "coordinated", "wild", "chaos"]),
         "music_shuffle": choose(["vanilla", "shuffle_worlds", "shuffle_battle_themes", "chaos"]),
         "battle_level_mode": choose(["off", "sora_level"]),
         "wall_run_mode": choose(["starting", "shared", "split"]),

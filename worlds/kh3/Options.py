@@ -416,7 +416,16 @@ class KH3StatPoolMode(Choice):
     option_vanilla = 1
     option_balanced = 4
     option_boosted = 5
+    option_boosted_plus = 6
     default = option_vanilla
+
+    @classmethod
+    def from_text(cls, text):
+        return super().from_text("boosted_plus" if text.casefold() == "boosted+" else text)
+
+    @classmethod
+    def get_option_name(cls, value):
+        return "Boosted+" if value == cls.option_boosted_plus else super().get_option_name(value)
 
 
 class KH3EnemyPoolMode(Choice):
@@ -735,14 +744,14 @@ class KH02Enabled(Toggle):
     Off disables all 0.2 content, including challenges, and keeps the normal
     Dark World route.
     """
-    display_name = "0.2 Enabled (Experimental)"
+    display_name = "0.2 Enabled"
 
 
 class KH02Challenges(DefaultOnToggle):
-    """Add 51 0.2 challenges as checks when 0.2 Enabled is on.
+    """Add 50 challenge checks when 0.2 Enabled is on.
     Off keeps the 0.2 chapter's chest and boss checks.
     """
-    display_name = "0.2 Challenges (Experimental)"
+    display_name = "0.2 Challenges"
 
 
 class AdversaryChecks(Toggle):
@@ -831,25 +840,36 @@ class BattlegatesPool(KH3LocationPoolMode):
 
 
 class BaseSoraStatsPool(KH3StatPoolMode):
-    """Choose vanilla, balanced, or boosted Sora base stats.
+    """Randomize Sora base stats.
 
-    These are the base Sora stats; level-based Strength, Magic,
-    Defense, and AP are controlled separately by Level Up Stats.
+    Balanced varies each base stat by about 20% in either direction.
+    Boosted adds about 21% on average. 
+    Boosted+ is for if you just want to chill and not worry too much about combat
     """
 
     display_name = "Base Sora Stats"
 
 
 class LevelUpStatsPool(KH3StatPoolMode):
-    """Choose vanilla, balanced, or boosted level-based Strength, Magic,
+    """Randomize level-based Strength, Magic,
     Defense, and AP.
+
+    Balanced and Boosted keep level 1 unchanged. Balanced shuffles vanilla gains
+    in blocks of ten levels. Boosted uses the same shuffle and scales
+    gains so each stat ends 50-75% above vanilla at level 99, rounded
+    to the nearest point. Boosted+ adds 0-6 per stat starting at level 1.
     """
 
     display_name = "Level Up Stats"
 
 
 class KeybladeEnhanceStatsPool(KH3StatPoolMode):
-    """Choose vanilla, balanced, or boosted Keyblade upgrade stat bonuses.
+    """Randomize Keyblade upgrade stat bonuses.
+
+    Balanced moves points between upgrades on the same Keyblade, keeping
+    its final Strength and Magic. Some upgrades may give no points.
+    Boosted adds 0-2 points per eligible stat, averaging +0.6.
+    Boosted+ adds 0-2 with equal odds.
     """
 
     display_name = "Keyblade Enhance Stats"
@@ -857,7 +877,11 @@ class KeybladeEnhanceStatsPool(KH3StatPoolMode):
 
 
 class EquipmentStatsPool(KH3StatPoolMode):
-    """Choose vanilla, balanced, or boosted equipment stats and resistances.
+    """Randomize equipment stats and resistances.
+    Balanced varies bonuses by about 25% in either direction (at least
+    one point of variation) and resistances by up to 10 points.
+    Boosted adds 0-3 to bonuses and varies resistances by up to 30 points.
+    Boosted+ adds 0-5 to bonuses and uses the original resistance rolls.
     Equipment ability randomization is controlled separately.
     """
 
@@ -865,7 +889,10 @@ class EquipmentStatsPool(KH3StatPoolMode):
 
 
 class FoodEffectStatsPool(KH3StatPoolMode):
-    """Choose vanilla, balanced, or boosted food stat bonuses.
+    """Randomize food stat bonuses.
+    Balanced varies bonuses by about 25% in either direction, with at
+    least one point of variation. Boosted adds 0-3 to each eligible bonus.
+    Boosted+ adds 0-5.
     This does not change full-course meal abilities.
     """
 
@@ -874,13 +901,12 @@ class FoodEffectStatsPool(KH3StatPoolMode):
 
 class EnemiesPool(KH3EnemyPoolMode):
     """
-    Experimental: controls whether the enemy randomization starts
-    enabled. Every AP seed includes the remap, which can also be toggled from
-    the in-game settings menu.
+    Controls whether enemy randomization starts enabled. 
+    You can toggle in the in-game settings menu.
     This can cause softlocks or unusual fight behavior.
     """
 
-    display_name = "Enemies (Experimental)"
+    display_name = "Enemies"
     choice_descriptions = {
         "vanilla": (
             "Start Enemy Randomization disabled. "
@@ -1011,15 +1037,16 @@ class JunkGoldenHercRewards(DefaultOnToggle):
 
 
 class AllowAllStats(Toggle):
-    """Include normally zero stats when a stat pool is balanced or boosted.
-    Vanilla stat pools are unaffected.
+    """Include normally zero stats in randomized stat pools.
+    Balanced moves existing points into empty slots. Boosted and Boosted+ roll
+    those slots independently. Vanilla stat pools are unaffected.
     """
 
     display_name = "Allow All Stats"
 
 
 class AllowNegativeStats(Toggle):
-    """Allow balanced or boosted stat rolls to be negative, except Sora base
+    """Allow randomized stat rolls to be negative, except Sora base
     stats and AP (including equipment AP). Vanilla stat pools are unaffected.
     """
 
@@ -1070,10 +1097,10 @@ class DefaultYozoraBattle(Toggle):
 
 class EnemyChaos(Toggle):
     """
-    Experimental: randomizes enemies per entity instead of per enemy type.
+    Randomizes each enemy individually instead of by enemy type.
     """
 
-    display_name = "Enemy Chaos (Experimental)"
+    display_name = "Enemy Chaos"
 
 
 class PartyChaos(Toggle):
@@ -1306,7 +1333,7 @@ class AutoSkipCutscenes(Toggle):
     Automatically selects Skip when the game offers it, including during world openings.
     """
 
-    display_name = "Auto Skip Cutscenes (Experimental)"
+    display_name = "Auto Skip Cutscenes"
 
 
 class ColorRandomization(Choice):
@@ -1325,6 +1352,9 @@ class ColorRandomization(Choice):
     Coordinated protects, faces included. Some seeds will produce genuinely
     clashing characters - that is the mode working as intended.
 
+    Chaos adds random colours to the scenery, props and other characters
+    in playable rooms. It also changes the room's colour grading where available.
+
     This sets the starting value only. It can be changed at any time from
     AP Options in the in-game settings menu, and that choice is saved.
     """
@@ -1333,6 +1363,7 @@ class ColorRandomization(Choice):
     option_off = 0
     option_coordinated = 1
     option_wild = 2
+    option_chaos = 3
     default = option_off
 
     @classmethod
@@ -1341,6 +1372,7 @@ class ColorRandomization(Choice):
             cls.option_off: "Off",
             cls.option_coordinated: "Coordinated",
             cls.option_wild: "Wild",
+            cls.option_chaos: "Chaos",
         }[value]
 
 
@@ -2077,7 +2109,7 @@ option_groups = [
         MelodyOfMemoryPlayStyle,
         MelodyOfMemoryStartingItem,
     ]),
-    OptionGroup("KH3 Enemy and Party Pools (Experimental)", [
+    OptionGroup("KH3 Enemy and Party Pools", [
         EnemiesPool,
         EnemyChaos,
         BossesPool,
