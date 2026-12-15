@@ -1352,6 +1352,9 @@ class ColorRandomization(Choice):
     Coordinated protects, faces included. Some seeds will produce genuinely
     clashing characters - that is the mode working as intended.
 
+    Chaos adds random colours to the scenery, props and other characters
+    in playable rooms. It also changes the room's colour grading where available.
+
     This sets the starting value only. It can be changed at any time from
     AP Options in the in-game settings menu, and that choice is saved.
     """
@@ -1360,6 +1363,7 @@ class ColorRandomization(Choice):
     option_off = 0
     option_coordinated = 1
     option_wild = 2
+    option_chaos = 3
     default = option_off
 
     @classmethod
@@ -1368,6 +1372,7 @@ class ColorRandomization(Choice):
             cls.option_off: "Off",
             cls.option_coordinated: "Coordinated",
             cls.option_wild: "Wild",
+            cls.option_chaos: "Chaos",
         }[value]
 
 

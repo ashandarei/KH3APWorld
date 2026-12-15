@@ -782,7 +782,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
             ("0_5x", "vanilla", 0, "off", "vanilla", 0, 0, "off"),
             ("5_0x", "randomize", 1, "wild", "chaos", 1, 1, "sora_level"),
             ("20_0x", "randomize", 0, "coordinated", "shuffle_battle_themes", 0, 1, "sora_level"),
-            ("2_0x", "vanilla", 1, "off", "shuffle_worlds", 1, 0, "off"),
+            ("2_0x", "vanilla", 1, "chaos", "shuffle_worlds", 1, 0, "off"),
         ):
             with self.subTest(exp=exp, color=color, music=music):
                 yaml_options = yaml.safe_load(f"""

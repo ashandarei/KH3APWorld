@@ -58,7 +58,7 @@ Player menu preferences still persist in `goa_runtime_settings.json`; that is
 player-owned state, not generated encounter data. Existing event-driven spawn
 hooks, compatibility restrictions, and toggles remain in use.
 
-Color randomization also reads its initial Off/Coordinated/Wild mode from the
+Color randomization also reads its initial Off/Coordinated/Wild/Chaos mode from the
 pak's `slot_data.color_randomization`, preserving the YAML option. Character,
 weapon, and Gummi colors share that native setting and pak seed identity.
 Saved in-game color preferences override the initial mode. No loose color
