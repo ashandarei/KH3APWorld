@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "repository": "ashandarei/KH3APWorld",
+  "asset": "kh3.apworld",
+  "game": "Kingdom Hearts III",
+  "module": "kh3",
+  "client": "KH3 Client",
+  "patch_suffixes": [".apkh3"]
+}
