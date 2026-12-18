@@ -178,7 +178,7 @@ def test_released_templates_reproduce_source_seed(tmp_path, monkeypatch):
             if path.is_file():
                 templates.write(path, path.relative_to(loose))
     payload = buffer.getvalue()
-    monkeypatch.setattr(PakGenerator, "get_apworld_archive_context", lambda: (archive_path, "kh3"))
+    monkeypatch.setattr(PakGenerator, "package_files", lambda _: zipfile.Path(archive_path, "kh3/"))
     monkeypatch.setattr(PakGenerator.Utils, "user_path", lambda *parts: str(tmp_path.joinpath(*parts)))
     monkeypatch.setattr(PakGenerator, "KH3_TEMPLATE_SIZE", len(payload))
     monkeypatch.setattr(PakGenerator, "KH3_TEMPLATE_SHA256", hashlib.sha256(payload).hexdigest())

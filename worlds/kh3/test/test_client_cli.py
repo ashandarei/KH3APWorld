@@ -18,6 +18,13 @@ def test_default_launch_remains_disconnected_with_the_integrated_bridge():
     assert args.bridge_poll_interval == 1.0
 
 
+def test_slot_only_url_uses_a_plain_websocket_endpoint():
+    args = parse_launch_arguments(("archipelago://Sora%20KH3@[::1]:38281",))
+    assert args.connect == "[::1]:38281"
+    assert args.name == "Sora KH3"
+    assert args.password is None
+
+
 def test_url_credentials_and_explicit_runtime_paths_reach_the_client_entrypoint():
     main = AsyncMock()
     with patch.object(client, "main", main):
@@ -41,7 +48,7 @@ def test_url_credentials_and_explicit_runtime_paths_reach_the_client_entrypoint(
             "--experimental-native-ui",
         )
     main.assert_awaited_once_with(
-        "Sora%20KH3:secret@localhost:38281",
+        "localhost:38281",
         "secret",
         "Sora KH3",
         "bridge",

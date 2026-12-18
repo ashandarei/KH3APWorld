@@ -73,6 +73,42 @@ def test_connecting_without_a_pak_requires_a_stopped_game_and_an_accepted_slot(f
         callbacks.start_server.assert_called_once_with("host:38281")
 
 
+@pytest.mark.parametrize("installed", [False, True])
+def test_explicit_launch_slot_survives_connection_preparation(flow, installed):
+    service, callbacks, state = flow
+    state.bootstrap_pending = False
+    callbacks.prepare_seed.return_value = SimpleNamespace(status="already_installed" if installed else "no_source")
+    callbacks.has_installed_pak.return_value = installed
+    callbacks.prepare_connection.side_effect = lambda: setattr(state, "auth", "Remembered")
+    asyncio.run(service.connect("localhost:38281", slot_name="Selected Player"))
+    assert state.bootstrap_pending is (not installed)
+    assert state.auth == "Selected Player"
+    callbacks.prompt_slot.assert_not_awaited()
+    callbacks.start_server.assert_called_once_with("localhost:38281")
+    asyncio.run(service.authenticate(False, parent_auth=AsyncMock()))
+    callbacks.send_connect.assert_awaited_once()
+    callbacks.prompt_slot.assert_not_awaited()
+
+
+def test_explicit_launch_slot_still_requires_a_stopped_game_without_pak(flow):
+    service, callbacks, _ = flow
+    callbacks.prepare_seed.return_value = SimpleNamespace(status="no_source")
+    callbacks.has_installed_pak.return_value = False
+    callbacks.game_running.return_value = True
+    asyncio.run(service.connect("localhost:38281", slot_name="Player"))
+    callbacks.warn.assert_called_once()
+    callbacks.start_server.assert_not_called()
+
+
+def test_cancelled_bootstrap_prompt_does_not_wait_for_server_task(flow):
+    service, callbacks, _ = flow
+    callbacks.prompt_slot.return_value = False
+    asyncio.run(service.authenticate(False, parent_auth=AsyncMock()))
+    callbacks.close_socket.assert_awaited_once()
+    callbacks.disconnect.assert_not_awaited()
+    callbacks.send_connect.assert_not_awaited()
+
+
 def test_authentication_rechecks_login_after_the_parent_password_prompt(flow):
     service, callbacks, state = flow
     parent = AsyncMock(side_effect=lambda requested: setattr(state, "auth", "Provided"))
@@ -93,7 +129,8 @@ def test_authentication_preparation_failure_disconnects_before_username_or_send(
     else:
         callbacks.guard_pak.return_value = False
     asyncio.run(service.authenticate(False, parent_auth=AsyncMock()))
-    callbacks.disconnect.assert_awaited_once()
+    callbacks.close_socket.assert_awaited_once()
+    callbacks.disconnect.assert_not_awaited()
     callbacks.get_username.assert_not_awaited()
     callbacks.send_connect.assert_not_awaited()
     assert callbacks.guard_pak.call_count == int(failure == "guard")
