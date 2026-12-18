@@ -2856,40 +2856,25 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             {"cmd": "ConnectUpdate", "tags": {"AP"}},
         ])
 
-    def test_client_server_auth_disconnects_without_installed_seed_pak(self) -> None:
-        async def run_case() -> tuple[list[bool], list[bool], list[bool]]:
+    def test_failed_server_auth_closes_socket_without_awaiting_itself(self) -> None:
+        async def run_case() -> None:
             with TemporaryDirectory() as temp_dir:
-                mods_dir = Path(temp_dir) / "~mods"
-                mods_dir.mkdir()
-
-                disconnected: list[bool] = []
-                prompted: list[bool] = []
-                sent_connect: list[bool] = []
-
-                async def fake_disconnect() -> None:
-                    disconnected.append(True)
-
-                async def fake_get_username() -> None:
-                    prompted.append(True)
-
-                async def fake_send_connect(*, game: str) -> None:
-                    sent_connect.append(True)
-
                 ctx = KH3Context.__new__(KH3Context)
-                ctx.kh3_mods_dir = mods_dir
-                ctx.last_pak_status_warning = ""
-                ctx.disconnect = fake_disconnect
-                ctx.get_username = fake_get_username
-                ctx.send_connect = fake_send_connect
+                ctx.kh3_mods_dir = Path(temp_dir)
+                ctx.server_task = asyncio.current_task()
+                ctx.server = SimpleNamespace(socket=SimpleNamespace(closed=False, close=AsyncMock()))
+                ctx.disconnected_intentionally = False
+                ctx.get_username = AsyncMock()
+                ctx.send_connect = AsyncMock()
 
                 await ctx.server_auth()
-                return disconnected, prompted, sent_connect
 
-        disconnected, prompted, sent_connect = asyncio.run(run_case())
+                ctx.server.socket.close.assert_awaited_once_with()
+                self.assertTrue(ctx.disconnected_intentionally)
+                ctx.get_username.assert_not_awaited()
+                ctx.send_connect.assert_not_awaited()
 
-        self.assertEqual(disconnected, [True])
-        self.assertEqual(prompted, [])
-        self.assertEqual(sent_connect, [])
+        asyncio.run(run_case())
 
     def test_client_server_auth_allows_pending_server_seed_bootstrap(self) -> None:
         async def run_case() -> tuple[list[bool], list[str]]:
@@ -3479,7 +3464,7 @@ class TestClientNotificationService(unittest.TestCase):
 
 class TestKH3ClientStartup(unittest.TestCase):
     @staticmethod
-    def run_main(connect: str | None) -> SimpleNamespace:
+    def run_main(connect: str | None, name: str | None = None) -> SimpleNamespace:
         lifecycle = SimpleNamespace(
             start_gui=Mock(),
             start_cli=Mock(),
@@ -3489,6 +3474,7 @@ class TestKH3ClientStartup(unittest.TestCase):
         )
         context = SimpleNamespace(
             auth=None,
+            connect=AsyncMock(),
             kh3_mods_dir=Path("mods"),
             lifecycle_service=lifecycle,
             initialize_offline_bridge_after_startup=AsyncMock(return_value=True),
@@ -3499,20 +3485,23 @@ class TestKH3ClientStartup(unittest.TestCase):
             patch.object(KH3ClientModule, "gui_enabled", True),
             patch.object(KH3ClientModule, "deactivate_incompatible_seed_paks", return_value=True),
         ):
-            asyncio.run(KH3ClientModule.main(connect=connect, integrated_bridge=False))
-        return lifecycle
+            asyncio.run(KH3ClientModule.main(connect=connect, name=name, integrated_bridge=False))
+        return context
 
     def test_normal_gui_launch_starts_disconnected(self) -> None:
-        lifecycle = self.run_main(None)
+        context = self.run_main(None)
 
-        lifecycle.start_server.assert_not_called()
-        lifecycle.shutdown.assert_awaited_once_with()
+        context.connect.assert_not_awaited()
+        context.lifecycle_service.start_server.assert_not_called()
+        context.lifecycle_service.shutdown.assert_awaited_once_with()
 
     def test_explicit_connect_argument_still_connects_on_launch(self) -> None:
-        lifecycle = self.run_main("127.0.0.1:38282")
-
-        lifecycle.start_server.assert_called_once_with("127.0.0.1:38282", task_name="ServerLoop")
-        lifecycle.shutdown.assert_awaited_once_with()
+        for slot in (None, "Player"):
+            with self.subTest(slot=slot):
+                context = self.run_main("127.0.0.1:38282", slot)
+                context.connect.assert_awaited_once_with("127.0.0.1:38282", slot_name=slot)
+                context.lifecycle_service.start_server.assert_not_called()
+                context.lifecycle_service.shutdown.assert_awaited_once_with()
 
 
 class TestKH3ClientStatus(unittest.TestCase):

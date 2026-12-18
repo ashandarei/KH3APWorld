@@ -983,49 +983,34 @@ battle_level_mode: "{battle}"
             )
             self.assertEqual(load_kh3_container_data(container_path)["format"], "kh3_ap_seed")
 
-    def test_installed_apworld_prefers_bundled_generation_resources(self) -> None:
+    def test_package_reader_supplies_files_missing_from_extracted_view(self) -> None:
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            loose_randomizer_root = root / "loose-randomizer"
-            loose_project = loose_randomizer_root / "wwwroot" / "DefaultKH3.json"
-            loose_project.parent.mkdir(parents=True)
-            loose_project.write_text("<Project />", encoding="utf-8")
-            loose_extracted_data = root / "loose-extracted-locations.json"
-            loose_extracted_data.write_text("[]", encoding="utf-8")
-            work_dir = root / "work"
+            view = root / ".aes-resources" / "worlds" / "kh3"
+            defaults = view / "randomizer/wwwroot/DefaultKH3.json"
+            defaults.parent.mkdir(parents=True)
+            defaults.write_bytes(b"stale")
+            archive = root / "package.zip"
+            names = ("DefaultKH3.json", "DefaultKH3.ArchipelagoOverrides.json",
+                     "DefaultBosses.json", "DefaultEnemyCompatibility.json")
+            with zipfile.ZipFile(archive, "w") as package:
+                for name in names:
+                    package.writestr(f"kh3/randomizer/wwwroot/{name}", name)
+                package.writestr("kh3/data/extracted_locations.json", b"[]")
 
-            with patch.object(
-                PakGenerator,
-                "get_apworld_archive_context",
-                return_value=(root / "installed-kh3.apworld", "kh3"),
-            ), patch.object(
-                PakGenerator,
-                "KH3_RANDOMIZER_ROOT",
-                loose_randomizer_root,
-            ), patch.object(
-                PakGenerator,
-                "KH3_EXTRACTED_DATA",
-                loose_extracted_data,
-            ), patch.object(
-                PakGenerator,
-                "copy_apworld_tree",
-            ) as copy_tree, patch.object(
-                PakGenerator, "_released_seed_templates", return_value=b"PK\x05\x06" + bytes(18)
-            ), patch.object(
-                PakGenerator,
-                "copy_apworld_file",
-                side_effect=lambda _source, destination: destination,
-            ) as copy_file:
-                randomizer_root = PakGenerator.prepare_randomizer_root(work_dir)
-                extracted_data = PakGenerator.prepare_extracted_data(work_dir)
+            with (
+                zipfile.ZipFile(archive) as package,
+                patch.object(PakGenerator, "KH3_RANDOMIZER_ROOT", view / "randomizer"),
+                patch.object(PakGenerator, "package_files", return_value=zipfile.Path(package, "kh3/")),
+                patch.object(PakGenerator, "_released_seed_templates", return_value=b"PK\x05\x06" + bytes(18)),
+            ):
+                randomizer = PakGenerator.prepare_randomizer_root(root / "work")
+                locations = PakGenerator.prepare_extracted_data(root / "work")
 
-            self.assertEqual(randomizer_root, work_dir / "bundled-randomizer")
-            self.assertEqual(extracted_data, work_dir / "bundled-data" / "extracted_locations.json")
-            copy_tree.assert_called_once_with("randomizer", work_dir / "bundled-randomizer")
-            copy_file.assert_called_once_with(
-                "data/extracted_locations.json",
-                work_dir / "bundled-data" / "extracted_locations.json",
-            )
+            for name in names:
+                self.assertEqual((randomizer / "wwwroot" / name).read_text(), name)
+            self.assertEqual(locations.read_bytes(), b"[]")
+            self.assertEqual(defaults.read_bytes(), b"stale")
 
     def test_source_checkout_uses_writable_generation_copy(self) -> None:
         with TemporaryDirectory() as temp_dir:
@@ -1045,7 +1030,7 @@ battle_level_mode: "{battle}"
             loose_extracted_data.write_text("[]", encoding="utf-8")
             work_dir = root / "work"
 
-            with patch.object(PakGenerator, "get_apworld_archive_context", return_value=None), patch.object(
+            with patch.object(
                 PakGenerator,
                 "KH3_RANDOMIZER_ROOT",
                 loose_randomizer_root,
@@ -1053,10 +1038,7 @@ battle_level_mode: "{battle}"
                 PakGenerator,
                 "KH3_EXTRACTED_DATA",
                 loose_extracted_data,
-            ), patch.object(PakGenerator, "copy_apworld_tree") as copy_tree, patch.object(
-                PakGenerator,
-                "copy_apworld_file",
-            ) as copy_file:
+            ), patch.object(PakGenerator, "_copy_generation_resource") as copy_file:
                 randomizer_root = PakGenerator.prepare_randomizer_root(work_dir)
                 extracted_data = PakGenerator.prepare_extracted_data(work_dir)
 
@@ -1066,7 +1048,6 @@ battle_level_mode: "{battle}"
             self.assertTrue(os.access(copied_asset, os.W_OK))
             self.assertFalse((randomizer_root / "obj").exists())
             self.assertEqual(extracted_data, loose_extracted_data)
-            copy_tree.assert_not_called()
             copy_file.assert_not_called()
 
     def test_source_template_copy_honors_packaging_exclusions_and_exceptions(self) -> None:
@@ -1082,8 +1063,7 @@ battle_level_mode: "{battle}"
                 file = source / "Content/retired" / name
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_bytes(b"table")
-            with patch.object(PakGenerator, "get_apworld_archive_context", return_value=None), \
-                    patch.object(PakGenerator, "KH3_RANDOMIZER_ROOT", source):
+            with patch.object(PakGenerator, "KH3_RANDOMIZER_ROOT", source):
                 copied = PakGenerator.prepare_randomizer_root(root / "work")
             self.assertTrue((copied / "Content/retired/needed.uasset").is_file())
             self.assertFalse((copied / "Content/retired/unused.uasset").exists())
