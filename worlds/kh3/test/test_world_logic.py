@@ -1614,14 +1614,14 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
         wall_run.collect(self.world.create_item("Unlock: Wall Run"))
         self.assertTrue(location.can_reach(wall_run))
 
-    def test_toy_box_drink_factory_and_dissidia_chests_only_require_world_access(self) -> None:
+    def test_toy_box_drink_factory_dissidia_and_customer_service_chests_only_require_world_access(self) -> None:
         self.world_setup()
 
         no_world_access = self._state_without_precollected_items()
         toy_box_access = self._state_without_precollected_items()
         toy_box_access.collect(self.world.create_item("Favorite Deputy"))
 
-        for source_id in ("TS_SBOX_023", "TS_SBOX_006"):
+        for source_id in ("TS_SBOX_023", "TS_SBOX_006", "TS_SBOX_007"):
             with self.subTest(source_id=source_id):
                 source_key = ("TreasureTS", source_id)
                 location = self.get_location_by_source(*source_key)
