@@ -113,7 +113,6 @@ class KH3SeedImportServiceTest(unittest.TestCase):
         archive_calls: list[int | None] | None = None,
         container_writer=None,
         seed_metadata_loader=None,
-        unidentified_save_preparer=None,
     ) -> KH3SeedImportService:
         manager = manager or self._run_manager(root, running=running)
 
@@ -168,7 +167,6 @@ class KH3SeedImportServiceTest(unittest.TestCase):
             slot_iterator=iter_slots,
             container_writer=container_writer,
             seed_metadata_loader=seed_metadata_loader,
-            unidentified_save_preparer=unidentified_save_preparer,
         )
 
     def test_embedded_metadata_loader_defaults_to_all_platform_extractor(self) -> None:
@@ -608,28 +606,7 @@ class KH3SeedImportServiceTest(unittest.TestCase):
             live_save = manager.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
             live_save.parent.mkdir(parents=True)
             live_save.write_bytes(b"unidentified")
-            preserve_calls: list[Path] = []
-
-            def preserve(save_dir: Path) -> dict:
-                preserve_calls.append(save_dir)
-                archive_dir = save_dir.parent / "SaveGames-Unmanaged-test"
-                archived = archive_dir / live_save.relative_to(save_dir)
-                archived.parent.mkdir(parents=True)
-                live_save.replace(archived)
-                return {
-                    "status": "ok",
-                    "mode": "unmanaged_archive",
-                    "preserved_files": 1,
-                    "preserved_dir": str(archive_dir),
-                    "errors": [],
-                }
-
-            service = self._service(
-                root,
-                manager=manager,
-                unidentified_save_preparer=preserve,
-            )
-
+            service = self._service(root, manager=manager)
             result = service.prepare_player_artifact(
                 source,
                 expected_slot=1,
@@ -637,11 +614,9 @@ class KH3SeedImportServiceTest(unittest.TestCase):
                 expected_seed_name="11111111111111111111",
             )
 
-            self.assertEqual(preserve_calls, [manager.save_dir])
             self.assertTrue(result.installed_run.installed)
-            self.assertEqual(len(result.warnings), 1)
-            self.assertIn("existing vanilla backup was left unchanged", result.warnings[0])
-            self.assertFalse(live_save.exists())
+            self.assertEqual(live_save.read_bytes(), b"unidentified")
+            self.assertFalse((manager.save_dir.parent / "SaveGames-vanilla-backup").exists())
 
     def test_prepare_hosted_pak_preserves_saves_with_stale_seed_association(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -656,28 +631,7 @@ class KH3SeedImportServiceTest(unittest.TestCase):
             live_save = manager.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
             live_save.parent.mkdir(parents=True)
             live_save.write_bytes(b"stale association")
-            preserve_calls: list[Path] = []
-
-            def preserve(save_dir: Path) -> dict:
-                preserve_calls.append(save_dir)
-                archive_dir = save_dir.parent / "SaveGames-Unmanaged-test"
-                archived = archive_dir / live_save.relative_to(save_dir)
-                archived.parent.mkdir(parents=True)
-                live_save.replace(archived)
-                return {
-                    "status": "ok",
-                    "mode": "unmanaged_archive",
-                    "preserved_files": 1,
-                    "preserved_dir": str(archive_dir),
-                    "errors": [],
-                }
-
-            service = self._service(
-                root,
-                manager=manager,
-                unidentified_save_preparer=preserve,
-            )
-
+            service = self._service(root, manager=manager)
             result = service.prepare_player_artifact(
                 source,
                 expected_slot=1,
@@ -686,7 +640,8 @@ class KH3SeedImportServiceTest(unittest.TestCase):
                 active_save_seed_id="99999999999999999999",
             )
 
-            self.assertEqual(preserve_calls, [manager.save_dir])
+            [archive] = manager.save_dir.parent.glob("SaveGames-Recovered-99999999999999999999-*")
+            self.assertEqual((archive / live_save.relative_to(manager.save_dir)).read_bytes(), b"stale association")
             self.assertTrue(result.installed_run.installed)
             self.assertEqual(len(result.warnings), 1)
             self.assertFalse(live_save.exists())
@@ -714,9 +669,6 @@ class KH3SeedImportServiceTest(unittest.TestCase):
             service = self._service(
                 root,
                 manager=manager,
-                unidentified_save_preparer=lambda _save_dir: self.fail(
-                    "A valid managed run association must not be archived as unidentified."
-                ),
             )
 
             result = service.prepare_player_artifact(
@@ -759,9 +711,6 @@ class KH3SeedImportServiceTest(unittest.TestCase):
             service = self._service(
                 root,
                 manager=manager,
-                unidentified_save_preparer=lambda _save_dir: self.fail(
-                    "A uniquely resolvable seed association must not be archived as unidentified."
-                ),
             )
 
             result = service.prepare_player_artifact(
@@ -779,38 +728,6 @@ class KH3SeedImportServiceTest(unittest.TestCase):
                 (previous_snapshot / live_save.relative_to(manager.save_dir)).read_bytes(),
                 b"managed seed-only save",
             )
-
-    def test_prepare_hosted_pak_stops_when_unidentified_saves_cannot_be_preserved(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            manager = self._run_manager(root)
-            source = _write_generated_pak(
-                root / "downloads",
-                seed="11111111111111111111",
-                player=1,
-                slot_name="Sora",
-            )
-            service = self._service(
-                root,
-                manager=manager,
-                unidentified_save_preparer=lambda _save_dir: {
-                    "status": "partial",
-                    "mode": "none",
-                    "preserved_files": 0,
-                    "preserved_dir": None,
-                    "errors": ["synthetic archive failure"],
-                },
-            )
-
-            with self.assertRaisesRegex(KH3SeedImportError, "synthetic archive failure"):
-                service.prepare_player_artifact(
-                    source,
-                    expected_slot=1,
-                    expected_slot_name="Sora",
-                    expected_seed_name="11111111111111111111",
-                )
-
-            self.assertEqual(list(manager.mods_dir.glob("*.pak")), [])
 
     def test_prepare_hosted_apkh3_generates_only_the_authenticated_player_pak(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

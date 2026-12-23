@@ -168,6 +168,41 @@ def test_native_window_tabs_dialogs_and_shutdown():
                                 else:
                                     apply.assert_not_awaited()
                                     export_debug.assert_not_called()
+                        await config.refresh_vanilla_button()
+                        assert config.vanilla_button.cget("text") == "Back Up Vanilla Saves"
+                        assert not config.vanilla_button.instate(["disabled"])
+                        with patch.object(config, "vanilla_action", new=AsyncMock()) as action:
+                            config.vanilla_button.invoke()
+                            await asyncio.sleep(0)
+                            action.assert_awaited_once_with()
+                        assert not config.vanilla_button.bind("<Button-3>")
+                        assert not config.vanilla_button.bind("<Shift-F10>")
+                        files = (root / "saves" / "KHIII_slot1.bin",)
+                        with patch.object(ctx, "vanilla_backup_candidates", return_value=files), patch.object(
+                            ctx, "backup_vanilla_save_files",
+                            return_value={"status": "ok", "moved_files": 1, "backup_dir": "test", "errors": []},
+                        ) as backup:
+                            for action in ("No", "Escape", "Return", "Yes"):
+                                prompt = app.spawn(config.offer_vanilla_backup())
+                                async with asyncio.timeout(3):
+                                    while not app.dialogs:
+                                        await asyncio.sleep(.01)
+                                app.root.update()
+                                modal = next(iter(app.dialogs))
+                                assert app.root.grab_current() == modal
+                                buttons = {b.cget("text"): b for b in modal.body.winfo_children()[-1].winfo_children()}
+                                assert set(buttons) == {"Yes", "No"}
+                                assert app.root.focus_get() == buttons["No"]
+                                if action in buttons:
+                                    buttons[action].invoke()
+                                else:
+                                    buttons["No"].event_generate("<" + action + ">")
+                                await asyncio.wait_for(prompt, 3)
+                                assert not app.dialogs
+                                if action == "Yes":
+                                    backup.assert_called_once_with(confirmed_files=files)
+                                else:
+                                    backup.assert_not_called()
                         from worlds.kh3.client_support import custom_music
                         music = root / "My Music 音楽"
                         music.mkdir()
@@ -924,6 +959,7 @@ def test_native_cli_default_and_compatibility_alias(monkeypatch):
 
     main = create_autospec(Client.main)
     monkeypatch.setattr(Client, "main", main)
+    monkeypatch.setattr(Client.Utils, "init_logging", Mock())
     Client.launch()
     main.assert_awaited_once()
     default_call = main.await_args
@@ -1154,11 +1190,12 @@ def test_native_detect_uses_selected_store_and_updates_both_paths(monkeypatch, t
     detect = Mock(return_value=game)
     monkeypatch.setattr(game_discovery, "detect_kh3_install_dir", detect)
     monkeypatch.setattr(mom_installation, "discover_installs", Mock(side_effect=AssertionError("MoM must not auto-detect")))
-    ctx = SimpleNamespace(kh3_run_action_running=False, set_kh3_dir=Mock(),
+    ctx = SimpleNamespace(kh3_run_action_running=False, set_kh3_dir=Mock(), kh3_dir=game, steam_local_save_dir=None,
                           clear_kh3_save_dir_override=Mock(), configure_probe_for_current_bridge=Mock(),
                           display_kh3_save_dir=Mock(return_value=saves))
     view = ConfigView.__new__(ConfigView)
     view.ctx, view.busy = ctx, False
+    view.local_saves, view.local_switch, view.save_controls = Value(), Mock(), []
     view.app = SimpleNamespace(action_running=False, prompt_patch_game_confirmation=AsyncMock(return_value=False))
     view.paths = {name: Value() for name in ("KH3 Dir", "Save Dir", "MoM Dir")}
     asyncio.run(view.detect("KH3 Dir", source))

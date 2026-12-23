@@ -51,8 +51,7 @@ def test_seed_only_owner_with_multiple_players_is_not_assigned_to_selected_run(m
     live.parent.mkdir(parents=True)
     live.write_bytes(b"unknown player")
 
-    with pytest.raises(KH3RunManagerError, match="2 matching managed runs"):
-        manager.activate(target.run_id, active_save_seed_id=OLD)
+    manager.activate(target.run_id, active_save_seed_id=OLD)
     assert live.read_bytes() == b"unknown player"
     assert all(not (run.save_snapshot_dir / live.name).exists() for run in (target, other))
 

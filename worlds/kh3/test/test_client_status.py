@@ -31,6 +31,7 @@ from ..Client import (
     KH3Context,
 )
 from ..client_support import received_items_trace
+from ..client_support.run_actions import ActiveRunSaves
 from ..client_support.bridge_sync_service import (
     BridgeInitializationInput,
     BridgeSyncService,
@@ -365,7 +366,6 @@ class TestRuntimeArtifactService(unittest.TestCase):
         self.assertEqual(
             [action.kind for action in service.plan_runtime_install().actions],
             [
-                RuntimeArtifactActionKind.BACKUP_VANILLA_SAVES,
                 RuntimeArtifactActionKind.ENSURE_GOA_MOD,
                 RuntimeArtifactActionKind.INSTALL_RUNTIME_FILES,
             ],
@@ -421,14 +421,13 @@ class TestRuntimeArtifactService(unittest.TestCase):
 
             effects: list[str] = []
             ctx.disable_steam_cloud_during_patch_game = lambda: effects.append("cloud") or True
-            ctx.backup_vanilla_saves_before_ap_install = lambda: effects.append("backup")
             ctx.ensure_goa_mod_installed = lambda: effects.append("goa")
             with patch(
                 "worlds.kh3.client_support.runtime_artifact_executor.install_kh3_runtime_files",
                 side_effect=lambda *_args: effects.append("install") or {"status": "missing_kh3"},
             ):
                 ctx._install_kh3_runtime_files()
-            self.assertEqual(effects, ["cloud", "backup", "goa", "install"])
+            self.assertEqual(effects, ["cloud", "goa", "install"])
 
             effects.clear()
             ctx.restore_vanilla_save_files = lambda: effects.append("restore") or {
@@ -1995,7 +1994,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             self.assertEqual(write_count, 1)
             self.assertEqual(ctx.last_processed_game_state_seq, 1)
 
-    def test_client_suppresses_location_checks_when_active_saves_have_no_seed_association(self) -> None:
+    def test_client_allows_location_checks_when_active_saves_have_no_seed_association(self) -> None:
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             bridge_dir = root / "bridge"
@@ -2021,6 +2020,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                 sent_messages.append(messages)
 
             ctx = KH3Context.__new__(KH3Context)
+            ctx.locations_checked = set()
             ctx.bridge_dir = bridge_dir
             ctx.kh3_mods_dir = mods_dir
             ctx.bridge_save_dir = save_dir
@@ -2037,8 +2037,8 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                     patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
                 asyncio.run(ctx.handle_game_state_file())
 
-            self.assertEqual(sent_messages, [])
-            self.assertTrue(ctx.save_seed_mismatch_active)
+            self.assertEqual(sent_messages, [[{"cmd": "LocationChecks", "locations": [1263022969]}]])
+            self.assertFalse(ctx.save_seed_mismatch_active)
             self.assertEqual(ctx.last_processed_game_state_seq, 1)
             persistent_store.assert_not_called()
 
@@ -2175,7 +2175,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             self.assertTrue(ctx.save_seed_mismatch_active)
             self.assertEqual(ctx.last_processed_game_state_seq, 1)
 
-    def test_client_suppresses_offline_location_checks_when_active_saves_are_unverified(self) -> None:
+    def test_client_keeps_unverified_saves_available_offline(self) -> None:
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             bridge_dir = root / "bridge"
@@ -2227,8 +2227,8 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                     patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
                 asyncio.run(ctx.handle_game_state_file())
 
-            self.assertEqual(sent_messages, [])
-            self.assertTrue(ctx.save_seed_mismatch_active)
+            self.assertEqual(sent_messages, [[{"cmd": "LocationChecks", "locations": [1263022969]}]])
+            self.assertFalse(ctx.save_seed_mismatch_active)
             self.assertEqual(ctx.last_processed_game_state_seq, 1)
             persistent_store.assert_not_called()
 
@@ -2910,6 +2910,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
 
     def test_connected_seed_bootstrap_prefers_hosted_player_artifact(self) -> None:
         ctx = KH3Context.__new__(KH3Context)
+        ctx._active_kh3_run_saves = Mock(return_value=ActiveRunSaves(Path("saves"), None, None))
         ctx.slot_data = {
             "kh3_room": {
                 "format": "kh3_platform_room",
@@ -2946,6 +2947,9 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
         )
         importer.prepare_player_artifact.assert_called_once_with(
             Path("Sora.pak"),
+            save_dir_override=Path("saves"),
+            active_save_seed_id=None,
+            active_save_run_id=None,
             server_address="ap.aesais.net:38281",
             expected_slot=4,
             expected_slot_name="Sora",
@@ -2956,6 +2960,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
 
     def test_connected_seed_bootstrap_logs_inline_generation_for_local_room(self) -> None:
         ctx = KH3Context.__new__(KH3Context)
+        ctx._active_kh3_run_saves = Mock(return_value=ActiveRunSaves(Path("saves"), None, None))
         ctx.slot_data = {"kh3_seed": {"format": "kh3_server_seed"}}
         ctx.server_address = "127.0.0.1:38281"
         ctx.slot = 4
@@ -3126,6 +3131,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
 
     def test_connected_seed_bootstrap_falls_back_to_inline_seed_when_hosted_download_fails(self) -> None:
         ctx = KH3Context.__new__(KH3Context)
+        ctx._active_kh3_run_saves = Mock(return_value=ActiveRunSaves(Path("saves"), None, None))
         ctx.slot_data = {
             "kh3_room": {
                 "format": "kh3_platform_room",
@@ -3156,6 +3162,9 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
         importer.prepare_player_artifact.assert_not_called()
         importer.prepare_server_slot_data.assert_called_once_with(
             ctx.slot_data,
+            save_dir_override=Path("saves"),
+            active_save_seed_id=None,
+            active_save_run_id=None,
             server_address="ap.aesais.net:38281",
             expected_slot=4,
             expected_slot_name="Sora",
@@ -3936,10 +3945,8 @@ class TestKH3ClientStatus(unittest.TestCase):
         ctx._get_save_management_service = lambda: service
 
         self.assertEqual(ctx.display_kh3_save_dir(), Path("display-save"))
-        ctx.backup_vanilla_saves_before_ap_install()
 
         service.display_kh3_save_dir.assert_called_once_with()
-        service.backup_vanilla_saves_before_ap_install.assert_called_once_with()
 
     def test_installed_runtime_summary_formats_raw_status_headlessly(self) -> None:
         summary = build_installed_runtime_summary(

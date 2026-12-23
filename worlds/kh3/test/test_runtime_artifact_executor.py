@@ -43,7 +43,6 @@ def execution(monkeypatch):
         invalidate_goa=Mock(),
         restore_vanilla=Mock(),
         disconnect_after_restore=Mock(),
-        backup_vanilla=Mock(),
         ensure_goa=Mock(),
         configure_probe=Mock(),
     )
@@ -122,11 +121,10 @@ def test_probe_inspection_is_invalidated_after_a_successful_config_write(executi
 def test_install_plan_uses_current_paths_after_prior_effects(execution):
     executor, callbacks, _, install, _, _, _ = execution
     events = []
-    callbacks.backup_vanilla.side_effect = lambda: (
-        events.append("backup"),
+    callbacks.ensure_goa.side_effect = lambda: (
+        events.append("goa"),
         setattr(callbacks.root, "return_value", Path("new-egs")),
     )
-    callbacks.ensure_goa.side_effect = lambda: events.append("goa")
     install.side_effect = lambda *args: events.append("install") or {"status": "ok"}
     callbacks.invalidate_runtime.side_effect = lambda: events.append("invalidate")
     callbacks.configure_probe.side_effect = lambda: events.append("probe")
@@ -134,11 +132,11 @@ def test_install_plan_uses_current_paths_after_prior_effects(execution):
         RuntimeArtifactPlan(
             tuple(
                 RuntimeArtifactAction(kind)
-                for kind in (Kind.BACKUP_VANILLA_SAVES, Kind.ENSURE_GOA_MOD, Kind.INSTALL_RUNTIME_FILES)
+                for kind in (Kind.ENSURE_GOA_MOD, Kind.INSTALL_RUNTIME_FILES)
             )
         )
     )
-    assert events == ["backup", "goa", "install", "invalidate", "probe"]
+    assert events == ["goa", "install", "invalidate", "probe"]
     install.assert_called_once_with(Path("new-egs"), Path("bridge"))
 
 
@@ -174,7 +172,6 @@ def executor(tmp_path):
         invalidate_goa=Mock(),
         restore_vanilla=Mock(),
         disconnect_after_restore=Mock(),
-        backup_vanilla=Mock(),
         ensure_goa=Mock(),
         configure_probe=Mock(),
     )

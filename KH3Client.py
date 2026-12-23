@@ -16,7 +16,6 @@ try:
 
     ModuleUpdate.update()
 
-    import Utils
     from worlds.kh3.Client import launch
 finally:
     if _previous_world_load_paths is None:
@@ -25,5 +24,4 @@ finally:
         os.environ[_WORLD_LOAD_PATHS_ENV] = _previous_world_load_paths
 
 if __name__ == "__main__":
-    Utils.init_logging("KH3Client", exception_logger="Client")
     launch(*sys.argv[1:])

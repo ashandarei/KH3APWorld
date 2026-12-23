@@ -466,7 +466,7 @@ class KH3RunManagerTest(unittest.TestCase):
             self.assertEqual(restarted.bridge_dir_name, "78815585780120999120_SaveMgrTest")
             self.assertEqual(normalized_manifest["bridge_dir_name"], restarted.bridge_dir_name)
 
-    def test_identical_seed_pak_profiles_keep_separate_save_snapshots(self) -> None:
+    def test_identical_seed_pak_profiles_keep_live_saves_in_place(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             service = self._service(root)
@@ -497,26 +497,18 @@ class KH3RunManagerTest(unittest.TestCase):
                 active_save_run_id=archipelago.run_id,
             )
 
-            self.assertFalse(live_save.exists())
-            self.assertEqual(
-                (archipelago.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot1.bin").read_bytes(),
-                b"archipelago-progress",
-            )
-            live_save.parent.mkdir(parents=True, exist_ok=True)
+            self.assertEqual(live_save.read_bytes(), b"archipelago-progress")
+            self.assertTrue(service.get_run(local.run_id).active)
             live_save.write_bytes(b"local-progress")
-
             restored = service.activate(
                 archipelago.run_id,
                 active_save_seed_id=local.seed_id,
                 active_save_run_id=local.run_id,
             )
-
-            self.assertEqual(live_save.read_bytes(), b"archipelago-progress")
-            self.assertEqual(
-                (local.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot1.bin").read_bytes(),
-                b"local-progress",
-            )
-            self.assertEqual(restored.previous_run_id, local.run_id)
+            self.assertEqual(live_save.read_bytes(), b"local-progress")
+            self.assertFalse(restored.switched)
+            self.assertFalse(service.get_run(archipelago.run_id).has_save)
+            self.assertFalse(service.get_run(local.run_id).has_save)
             self.assertTrue(service.get_run(archipelago.run_id).active)
             self.assertFalse(service.get_run(local.run_id).active)
 
@@ -630,11 +622,8 @@ class KH3RunManagerTest(unittest.TestCase):
             self.assertFalse(stale_installed.exists())
             self.assertTrue((service.mods_dir / target.pak_name).is_file())
             self.assertEqual(live_save.read_bytes(), b"target-live-progress")
-            self.assertEqual(
-                (target.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot1.bin").read_bytes(),
-                b"target-live-progress",
-            )
-            self.assertTrue(any("matching run" in warning for warning in result.warnings))
+            self.assertFalse(service.get_run(target.run_id).has_save)
+            self.assertEqual(result.saved_current_files, 0)
 
     def test_activate_installed_target_preserves_previous_seed_saves(self) -> None:
         for resume_target in (False, True):
@@ -880,7 +869,7 @@ class KH3RunManagerTest(unittest.TestCase):
             self.assertFalse((service.mods_dir / target.pak_name).exists())
             self.assertEqual([path.name for path in service.mods_dir.glob("*.pak")], [current_pak.name])
 
-    def test_switch_without_active_ap_pak_refuses_unidentified_gameplay_saves(self) -> None:
+    def test_switch_without_active_ap_pak_keeps_unidentified_gameplay_saves(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             service = self._service(root)
@@ -903,12 +892,11 @@ class KH3RunManagerTest(unittest.TestCase):
             vanilla_backup.parent.mkdir(parents=True)
             vanilla_backup.write_bytes(b"protected-vanilla")
 
-            with self.assertRaisesRegex(KH3RunManagerError, "Restore Vanilla KH3 before"):
-                service.activate(target.run_id)
+            service.activate(target.run_id)
 
             self.assertEqual(live_save.read_bytes(), b"possibly-vanilla")
             self.assertEqual(vanilla_backup.read_bytes(), b"protected-vanilla")
-            self.assertFalse((service.mods_dir / target.pak_name).exists())
+            self.assertTrue((service.mods_dir / target.pak_name).exists())
 
     def test_switch_refuses_installed_pak_that_disagrees_with_save_association(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

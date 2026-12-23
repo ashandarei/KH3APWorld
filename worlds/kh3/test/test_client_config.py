@@ -594,35 +594,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             self.assertEqual((save_dir.parent / "ModLoaderSaves.sav").read_bytes(), b"settings")
             self.assertFalse((backup_dir / "ModLoaderSaves.sav").exists())
 
-    def test_unidentified_saves_preserve_vanilla_then_use_separate_archive(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            save_dir.mkdir()
-            first_save = save_dir / "KHIII_slot0.bin"
-            first_save.write_bytes(b"first unidentified save")
-            service = SaveManagementService(object(), process_running=lambda: False)
-
-            vanilla_result = service.preserve_unidentified_saves_before_ap_install(save_dir)
-
-            self.assertEqual(vanilla_result["status"], "ok")
-            self.assertEqual(vanilla_result["mode"], "vanilla_backup")
-            self.assertEqual(vanilla_result["preserved_files"], 1)
-            self.assertEqual((vanilla_save_backup_dir(save_dir) / "KHIII_slot0.bin").read_bytes(), b"first unidentified save")
-
-            second_save = save_dir / "KHIII_slot0.bin"
-            second_save.write_bytes(b"later unidentified save")
-            archive_result = service.preserve_unidentified_saves_before_ap_install(save_dir)
-
-            self.assertEqual(archive_result["status"], "ok")
-            self.assertEqual(archive_result["mode"], "unmanaged_archive")
-            self.assertEqual(archive_result["preserved_files"], 1)
-            self.assertFalse(second_save.exists())
-            self.assertEqual(
-                (Path(archive_result["preserved_dir"]) / "KHIII_slot0.bin").read_bytes(),
-                b"later unidentified save",
-            )
-            self.assertEqual((vanilla_save_backup_dir(save_dir) / "KHIII_slot0.bin").read_bytes(), b"first unidentified save")
-
     def test_restore_vanilla_save_files_archives_ap_saves_and_restores_backup(self) -> None:
         with TemporaryDirectory() as temp_dir:
             save_dir = Path(temp_dir) / "SaveGames"
@@ -678,7 +649,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             self.assertGreaterEqual(result["removed_dirs"], 2)
             self.assertFalse(backup_dir.exists())
 
-    def test_install_update_ap_backs_up_vanilla_saves_before_first_install(self) -> None:
+    def test_install_update_ap_leaves_unverified_saves_in_place_before_first_install(self) -> None:
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             save_dir = root / "SaveGames"
@@ -705,14 +676,14 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                 ctx.install_kh3_runtime_files()
 
             backup_dir = vanilla_save_backup_dir(save_dir)
-            self.assertFalse((save_dir / "KHIII_slot0.bin").exists())
-            self.assertEqual((backup_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "vanilla")
+            self.assertFalse(backup_dir.exists())
+            self.assertEqual((save_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "vanilla")
             mocked_download_goa.assert_called_once_with(
                 mods_dir,
                 cache_path=self.goa_status_cache_path,
             )
 
-    def test_install_update_ap_backs_up_vanilla_saves(self) -> None:
+    def test_install_update_ap_leaves_unverified_saves_in_place(self) -> None:
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             save_dir = root / "SaveGames"
@@ -741,8 +712,8 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                 ctx.install_kh3_runtime_files()
 
             backup_dir = vanilla_save_backup_dir(save_dir)
-            self.assertFalse((save_dir / "KHIII_slot0.bin").exists())
-            self.assertEqual((backup_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "vanilla")
+            self.assertFalse(backup_dir.exists())
+            self.assertEqual((save_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "vanilla")
             mocked_download_goa.assert_called_once_with(
                 mods_dir,
                 cache_path=self.goa_status_cache_path,

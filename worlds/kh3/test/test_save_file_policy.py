@@ -170,7 +170,7 @@ def test_restore_rechecks_both_roots_before_archiving_current_save(tmp_path, dir
     assert (active if redirect == "backup" else original).exists()
 
 
-@pytest.mark.parametrize("action", ["targets", "preserve", "backup", "restore"])
+@pytest.mark.parametrize("action", ["targets", "candidates", "backup", "restore"])
 def test_client_service_does_not_resolve_away_redirected_roots(tmp_path, directory_link, action):
     root = tmp_path / "SaveGames"
     external = write(tmp_path / "outside", "KHIII_slot0.bin", b"outside")
@@ -178,8 +178,8 @@ def test_client_service_does_not_resolve_away_redirected_roots(tmp_path, directo
     service = SaveManagementService(SimpleNamespace(bridge_save_dir=root), process_running=lambda: False)
     operations = {
         "targets": service.save_cleanup_targets,
-        "preserve": lambda: service.preserve_unidentified_saves_before_ap_install(root),
-        "backup": service.backup_vanilla_save_files,
+        "candidates": service.vanilla_backup_candidates,
+        "backup": lambda: service.backup_vanilla_save_files(confirmed_files=(external,)),
         "restore": service.restore_vanilla_save_files,
     }
     with pytest.raises(SaveFileError, match="linked|redirected"):

@@ -45,7 +45,7 @@ def test_local_save_switch_round_trip(steam, tmp_path):
         steam.set_kh3_save_dir(original)
     sidecar = expected / "RandomizerEvents.sav"
     sidecar.write_bytes(b"local")
-    steam.backup_vanilla_saves_before_ap_install()
+    assert steam.vanilla_backup_candidates() == (untouched,)
     assert untouched.read_bytes() == b"custom"
     assert manager._iter_gameplay_save_files(manager.save_dir) == [sidecar]
     snapshot = tmp_path / "run-backup"

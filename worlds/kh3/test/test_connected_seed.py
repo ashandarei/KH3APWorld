@@ -12,7 +12,7 @@ from ..client_support.connected_seed import ConnectedSeedRequest, ConnectedSeedS
 from ..client_support.platform_seed_download import KH3PlatformSeedDownloadError
 from ..client_support.run_actions import ActiveRunSaves
 from ..client_support.run_manager import KH3RunManagerError
-from ..client_support.seed_import_service import KH3SeedImportError
+from ..client_support.seed_import_service import KH3SaveConflictError, KH3SeedImportError
 
 
 @pytest.fixture
@@ -99,12 +99,22 @@ def test_unexpected_hosted_errors_are_not_hidden_by_inline_generation(selection)
     importer.prepare_server_slot_data.assert_not_called()
 
 
-def test_save_profile_resolution_failure_does_not_fabricate_a_save_owner(selection):
-    _, importer, _, _, saves, _, _ = selection
+def test_save_profile_resolution_failure_stops_before_seed_install(selection):
+    _, importer, downloader, _, saves, _, _ = selection
     saves.side_effect = OSError("unavailable")
-    prepare(selection)
-    options = importer.prepare_player_artifact.call_args.kwargs
-    assert not {"save_dir_override", "active_save_seed_id", "active_save_run_id"} & options.keys()
+    with pytest.raises(KH3SaveConflictError, match="unavailable"):
+        prepare(selection)
+    downloader.download_player_artifact.assert_not_called()
+    importer.prepare_player_artifact.assert_not_called()
+    importer.prepare_server_slot_data.assert_not_called()
+
+
+def test_save_conflict_is_not_retried_with_inline_seed(selection):
+    _, importer, _, _, _, _, _ = selection
+    importer.prepare_player_artifact.side_effect = KH3SaveConflictError("unverified saves")
+    with pytest.raises(KH3SaveConflictError, match="unverified saves"):
+        prepare(selection)
+    importer.prepare_server_slot_data.assert_not_called()
 
 
 def test_disconnect_cancels_pending_scout():

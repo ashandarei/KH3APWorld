@@ -3,7 +3,7 @@
 import asyncio
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
@@ -12,8 +12,9 @@ import Utils
 from ..Client import KH3Context
 from ..client_support.run_manager import KH3RunManagerService
 from ..client_support.save_management import vanilla_save_backup_dir
-from ..client_support.save_service import SaveManagementService
-from ..client_support.seed_import_service import KH3SeedImportError, KH3SeedImportService, KH3SeedPreparationResult
+from ..client_support.seed_import_service import (
+    KH3SeedImportError, KH3SeedImportService, KH3SeedPreparationResult,
+)
 from ..client_support.seed_policy_service import KH3_MINIMUM_SEED_PAK_SIZE_BYTES
 
 OLD = "11111111111111111111"
@@ -78,10 +79,9 @@ def test_reconnecting_keeps_live_slot_after_preferences_lose_owner(returning_run
     if has_snapshot:
         snapshot.parent.mkdir(parents=True)
         snapshot.write_bytes(b"older progress")
-    preserve = Mock(side_effect=AssertionError("reconnect tried to archive the live save"))
     service = KH3SeedImportService(
         run_manager=manager, mods_dir=manager.mods_dir, generated_root=tmp_path / "generated",
-        process_running=lambda: False, unidentified_save_preparer=preserve,
+        process_running=lambda: False,
     )
     result = service.activate_installed_run_for_connection(
         run.installed_pak_path, expected_seed_id=OLD, expected_slot=1, server_address="localhost:38282",
@@ -90,7 +90,6 @@ def test_reconnecting_keeps_live_slot_after_preferences_lose_owner(returning_run
     )
     assert result.installed_run.run_id == run.run_id
     assert slot.read_bytes() == b"live progress"
-    preserve.assert_not_called()
     if has_snapshot:
         assert snapshot.read_bytes() == b"older progress"
     else:
@@ -120,55 +119,133 @@ def test_connected_guard_repairs_ownership_with_game_already_running(returning_r
 
 
 @pytest.mark.parametrize("different", ["no_marker", "hostname", "login"])
-def test_reconnect_without_matching_activation_preserves_unidentified_saves(
-    returning_run, reconnecting_client, different, tmp_path,
+@pytest.mark.parametrize("existing_backup", [False, True])
+def test_reconnect_without_matching_activation_leaves_live_saves_in_place(
+    returning_run, reconnecting_client, different, existing_backup, tmp_path,
 ):
     manager, run, slot = returning_run
     ctx = reconnecting_client
+    system = slot.with_name("KHIII_system.bin")
+    system.write_bytes(b"language settings")
+    autosave = slot.with_name("KHIII_slot0.bin")
+    autosave.write_bytes(b"current autosave")
+    backup = vanilla_save_backup_dir(manager.save_dir)
+    if existing_backup:
+        backup.mkdir()
+        (backup / slot.name).write_bytes(b"vanilla")
+        stored = run.save_snapshot_dir / slot.relative_to(manager.save_dir)
+        stored.parent.mkdir(parents=True)
+        stored.write_bytes(b"older progress")
     if different == "no_marker":
         manager._active_run_path.unlink()
     elif different == "hostname":
         ctx.server_address = "other.example:38282"
     else:
         ctx.auth = "AnotherLogin"
-    assert not ctx.refresh_save_seed_guard(reconnecting=True)
-    saves = SaveManagementService(ctx, process_running=lambda: False)
+    marker = manager._read_active_run_id()
+    ctx.kh3_mods_dir = manager.mods_dir
+    ctx.kh3_dir = tmp_path / "game"
+    ctx.kh3_run_action_running = False
+    ctx.ui = SimpleNamespace(show_seed_guard_recovery=Mock())
+    ctx._schedule_connected_kh3_activation = Mock()
+    ctx.disconnect_for_seed_guard = Mock()
+    ctx._ensure_modloader_pak_priority = Mock(return_value=True)
+    ctx._reconcile_olympus_coliseum_reward_companion = Mock()
+    ctx._apply_client_facade_plan = Mock()
+    for method in ("initialize_bridge", "_initialize_connected_kh3_deathlink", "log_location_check_transport_event",
+                   "write_bridge_files", "configure_probe_for_current_bridge", "warn_if_installed_pak_mismatch",
+                   "request_auto_enroll_connected_kh3_run", "start_integrated_bridge"):
+        setattr(ctx, method, Mock())
+    ctx.is_installed_pak_compatible = Mock(return_value=True)
+    ctx._finish_connected_kh3_setup({})
+    assert ctx.kh3_check_reporting_enabled
+    assert not ctx.save_seed_mismatch_active
+    ctx._schedule_connected_kh3_activation.assert_not_called()
+    ctx.disconnect_for_seed_guard.assert_not_called()
+    ctx.start_integrated_bridge.assert_called_once()
+    with patch("worlds.kh3.client_support.launch_preparation.prepare_launch_files", return_value=True):
+        asyncio.run(ctx._prepare_and_launch_kh3_game())
+    ctx._apply_client_facade_plan.assert_called_once()
+    ctx.ui.show_seed_guard_recovery.assert_not_called()
+    assert slot.read_bytes() == b"live progress"
+    assert system.read_bytes() == b"language settings"
+    assert autosave.read_bytes() == b"current autosave"
+    assert manager._read_active_run_id() == marker
+    assert ctx.save_run_association_for_dir(manager.save_dir) is None
+    assert not list(manager.save_dir.parent.glob("SaveGames-Unmanaged-*"))
+    if existing_backup:
+        assert (backup / slot.name).read_bytes() == b"vanilla"
+        assert stored.read_bytes() == b"older progress"
+    else:
+        assert not backup.exists()
+    if different == "no_marker":
+        # Explicit activation of the installed profile adopts the live saves.
+        assert not manager.activate(run.run_id).switched
+        assert slot.read_bytes() == b"live progress"
+
+
+def test_previously_activated_pak_reinstall_does_not_clear_unassociated_saves(returning_run, tmp_path):
+    manager, run, slot = returning_run
+    run.installed_pak_path.unlink()
     service = KH3SeedImportService(
         run_manager=manager, mods_dir=manager.mods_dir, generated_root=tmp_path / "generated",
         process_running=lambda: False,
-        unidentified_save_preparer=saves.preserve_unidentified_saves_before_ap_install,
     )
-    service.activate_installed_run_for_connection(
-        run.installed_pak_path, expected_seed_id=OLD, expected_slot=1, server_address=ctx.server_address,
-        connection_slot_name=ctx.auth, room_url=None, save_dir_override=manager.save_dir,
-        active_save_seed_id=None, active_save_run_id=None,
-    )
-    assert not slot.exists()
-    archived_slot = vanilla_save_backup_dir(manager.save_dir) / slot.relative_to(manager.save_dir)
-    assert archived_slot.read_bytes() == b"live progress"
+    with patch.object(manager, "_move_gameplay_save_files", side_effect=AssertionError("unexpected save move")):
+        service.prepare_player_artifact(
+            run.managed_pak_path, expected_seed_name=OLD, expected_slot=1, expected_slot_name="Sora",
+            server_address="localhost:38282",
+        )
+    assert slot.read_bytes() == b"live progress"
+    assert run.installed_pak_path.exists()
 
 
 @pytest.mark.parametrize("owner_seed", [OLD, NEW])
-def test_reconnect_respects_another_recorded_owner(returning_run, reconnecting_client, tmp_path, owner_seed):
+def test_reconnect_does_not_swap_live_files_for_a_stale_owner(returning_run, reconnecting_client, tmp_path, owner_seed):
     manager, target, slot = returning_run
     ctx = reconnecting_client
     owner = manager.import_pak(write_pak(tmp_path / "downloads", owner_seed),
                                server_address="other.example:38281", connection_slot_name="Sora")
     ctx.store_save_seed_associations_for_targets([manager.save_dir], owner_seed, run_id=owner.run_id)
-    assert not ctx.refresh_save_seed_guard(reconnecting=True)
-    assert ctx.save_run_association_for_dir(manager.save_dir) == owner.run_id
+    assert ctx.refresh_save_seed_guard(reconnecting=True)
+    assert ctx.refresh_save_seed_guard()
+    assert ctx.save_run_association_for_dir(manager.save_dir) == (owner.run_id if owner_seed == OLD else target.run_id)
     service = KH3SeedImportService(
         run_manager=manager, mods_dir=manager.mods_dir, generated_root=tmp_path / "generated",
         process_running=lambda: False,
     )
-    result = service.activate_installed_run_for_connection(
-        target.installed_pak_path, expected_seed_id=OLD, expected_slot=1, server_address=ctx.server_address,
+    options = dict(
+        expected_seed_id=OLD, expected_slot=1, server_address=ctx.server_address,
         connection_slot_name=ctx.auth, room_url=None, save_dir_override=manager.save_dir,
-        active_save_seed_id=owner_seed, active_save_run_id=None,
+        active_save_seed_id=OLD, active_save_run_id=None,
     )
-    assert result.installed_run.run_id == target.run_id
-    assert not slot.exists()
-    assert (owner.save_snapshot_dir / slot.relative_to(manager.save_dir)).read_bytes() == b"live progress"
+    with patch.object(manager, "_move_gameplay_save_files", side_effect=AssertionError("unexpected save move")):
+        service.activate_installed_run_for_connection(target.installed_pak_path, **options)
+        # Even a direct activation using stale metadata must keep the live folder intact.
+        manager.activate(target.run_id, active_save_seed_id=owner_seed, active_save_run_id=owner.run_id)
+    assert slot.read_bytes() == b"live progress"
+    assert not owner.save_snapshot_dir.exists()
+
+
+def test_obsolete_association_cannot_trigger_a_save_swap(returning_run, reconnecting_client, tmp_path, monkeypatch):
+    manager, run, slot = returning_run
+    ctx = reconnecting_client
+    manager._active_run_path.unlink()
+    stale = {ctx.save_seed_scope_key(manager.save_dir): {"seed_id": NEW, "guard_version": 1, "run_id": "old"}}
+    monkeypatch.setattr(Utils, "persistent_load", lambda: {"kh3_client": {"save_seed_associations": stale}})
+    assert ctx.refresh_save_seed_guard(reconnecting=True)
+    saves = ctx._verified_run_saves(manager.save_dir)
+    assert saves.seed_id is None and saves.run_id is None
+    service = KH3SeedImportService(
+        run_manager=manager, mods_dir=manager.mods_dir, generated_root=tmp_path / "generated",
+        process_running=lambda: False,
+    )
+    service.activate_installed_run_for_connection(
+        run.installed_pak_path, expected_seed_id=OLD, expected_slot=1, server_address=ctx.server_address,
+        connection_slot_name=ctx.auth, room_url=None, save_dir_override=manager.save_dir,
+        active_save_seed_id=NEW, active_save_run_id="old",
+    )
+    assert slot.read_bytes() == b"live progress"
 
 
 @pytest.mark.parametrize("known_owner", [False, True])
@@ -193,17 +270,9 @@ def test_copied_pak_automatically_preserves_previous_run_and_activates_target(tm
         stored = target.save_snapshot_dir / relative
         stored.parent.mkdir(parents=True)
         stored.write_bytes(b"target-progress")
-    archive = tmp_path / "protected-old-save.bin"
-
-    def preserve(save_dir):
-        assert save_dir == manager.save_dir
-        live.replace(archive)
-        return {"preserved_files": 1, "preserved_dir": str(archive.parent), "mode": "unmanaged_archive"}
-
-    backup = Mock(side_effect=preserve)
     service = KH3SeedImportService(
         run_manager=manager, mods_dir=manager.mods_dir, generated_root=tmp_path / "generated",
-        process_running=running, unidentified_save_preparer=backup,
+        process_running=running,
     )
     result = service.activate_installed_run_for_connection(
         pak, expected_seed_id=NEW, expected_slot=1, server_address="localhost:38281",
@@ -212,25 +281,26 @@ def test_copied_pak_automatically_preserves_previous_run_and_activates_target(tm
     )
     assert result.installed_run.run_id == target.run_id
     assert result.activated_save_dir == manager.save_dir
-    assert (old.save_snapshot_dir / relative if old else archive).read_bytes() == b"old-progress"
+    if old:
+        saved = old.save_snapshot_dir
+    else:
+        [saved] = tmp_path.glob(f"saves-Recovered-{OLD}-*")
+    assert (saved / relative).read_bytes() == b"old-progress"
     if resume:
         assert live.read_bytes() == b"target-progress"
     else:
         assert not live.exists()
-    assert backup.call_count == (0 if known_owner else 1)
 
 
-@pytest.mark.parametrize("failure", ["running", "wrong_player", "backup"])
+@pytest.mark.parametrize("failure", ["running", "wrong_player"])
 def test_auto_activation_stops_before_switch_on_failure(tmp_path, failure):
     manager = Mock()
     manager.pak_identity.return_value = SimpleNamespace(seed_id=NEW, player=2 if failure == "wrong_player" else 1)
     manager.installed_pak_count.return_value = 1
     manager.last_activated_run_for_connection.return_value = None
-    manager.list_runs.return_value = []
-    backup = Mock(return_value={"errors": ["backup failed"]})
     service = KH3SeedImportService(
         run_manager=manager, mods_dir=tmp_path, generated_root=tmp_path / "generated",
-        process_running=lambda: failure == "running", unidentified_save_preparer=backup,
+        process_running=lambda: failure == "running",
     )
     with pytest.raises(KH3SeedImportError):
         service.activate_installed_run_for_connection(
@@ -239,8 +309,6 @@ def test_auto_activation_stops_before_switch_on_failure(tmp_path, failure):
             save_dir_override=tmp_path / "saves", active_save_seed_id=OLD, active_save_run_id=None,
         )
     manager.activate.assert_not_called()
-    if failure != "backup":
-        backup.assert_not_called()
 
 
 @pytest.mark.parametrize("outcome", ["success", "failure", "disconnect_before", "disconnect_during"])
