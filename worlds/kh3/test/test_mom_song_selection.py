@@ -28,11 +28,16 @@ class TestSongSelection(TestCase):
             self.assertLessEqual(set(group["song_ids"]), set(MOM_SONG_BY_ID))
             self.assertNotIn(group["label"], {"Halloween", "Christmas", "Holidays & Seasonal"})
         self.assertEqual({8, 9, 40, 41}, MOM_SELECTOR_IDS["World: The Nightmare Before Christmas"])
-        self.assertEqual(10, sum(g["kind"] == "theme" for g in MOM_SONG_GROUPS))
+        self.assertEqual(11, sum(g["kind"] == "theme" for g in MOM_SONG_GROUPS))
         self.assertEqual(29, sum(g["kind"] == "world" for g in MOM_SONG_GROUPS))
         self.assertEqual(12, sum(g["kind"] == "source" for g in MOM_SONG_GROUPS))
         for song_id in MOM_SONG_BY_ID:
             self.assertEqual(1, sum(song_id in g["song_ids"] for g in MOM_SONG_GROUPS if g["kind"] == "source"))
+
+    def test_copyright_combines_both_themes(self):
+        combined = MOM_SELECTOR_IDS["Theme: Openings & Story Themes"] | MOM_SELECTOR_IDS["Theme: Disney Film Songs"]
+        self.assertEqual(combined, MOM_SELECTOR_IDS["Theme: Copyright"])
+        self.assertEqual(set(MOM_SONG_BY_ID) - combined, set(eligible_song_ids(blacklist=["Theme: Copyright"])))
 
     def test_whitelist_exclusive_and_wins_in_both_directions(self):
         world = "World: Traverse Town"
