@@ -81,6 +81,7 @@ from .Data import (
     filter_locations_for_options,
     goal_required_item_counts,
     goal_required_item_names,
+    ingredient_world_junk_setting,
     is_always_on_location,
     load_extracted_data,
     local_seeded_reward_requires_bridge_delivery,
@@ -1507,6 +1508,18 @@ class KH3World(World):
         slot_data["music_chest_bonus_checks"] = 1
         # Keep the native/client wire key compatible with the installed probe.
         slot_data["ingredient_checks"] = int(self.options.ingredients.value == 1)
+        if slot_data["ingredient_checks"]:
+            from .Ingredients import INGREDIENT_SPOTS
+            # The native field-prize event can identify a world even when the
+            # individual pickup actor is unavailable.
+            slot_data["ingredient_junk_worlds"] = sorted({
+                spot["id"].split("_", 1)[0] for spot in INGREDIENT_SPOTS
+                if ingredient_world_junk_setting(spot, self.options)
+            })
+            slot_data["ingredient_junk_types"] = [
+                row["source_id"] for row in bridge_data["locations"]
+                if row["source_table"] == "Ingredient" and "local_junk" in row
+            ]
         slot_data["adversary_checks"] = int(self.options.adversary_checks.value)
         if self.options.portal_unlocks.value == PortalUnlocks.option_mixed:
             slot_data["mixed_portal_unlocks"] = self.portal_unlock_items.copy()

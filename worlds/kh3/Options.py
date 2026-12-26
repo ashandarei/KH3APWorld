@@ -394,8 +394,7 @@ class KH3LocationPoolMode(Choice):
     Controls how a KH3 randomizer item pool participates in item placement.
 
     `randomize` uses these checks normally. `junk` removes them from the AP
-    check total and gives local consumables such as Potions. Leave enough
-    randomized checks for your other rewards.
+    check total and gives local consumables such as Potions.
     """
 
     option_randomize = 2
@@ -765,10 +764,12 @@ class AdversaryChecks(Toggle):
 
 
 class Ingredients(Choice):
-    """Off adds no ingredient checks. Ingredientsanity adds 51 checks for the
-    first field acquisition of each ingredient. Ingredientsanity+ instead adds
-    checks for individual pickup spots, excluding one-time tutorial pickups.
-    Known chance % spots contain junk only. Defaults to Off.
+    """Off adds no ingredient checks. Ingredientsanity adds up to 51 checks,
+    one per ingredient. Pickups in junk worlds don't count toward randomized
+    checks. If all reliable sources are in junk worlds, the ingredient gives
+    only local junk. Ingredientsanity+ checks individual pickup spots, excluding
+    one-time tutorial pickups. Chance spots and spots in junk worlds give only
+    local junk. Defaults to Off.
     """
     display_name = "Ingredients"
     option_off = 0

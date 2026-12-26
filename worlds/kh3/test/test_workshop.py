@@ -206,6 +206,8 @@ class WorkshopWorldTests(KH3TestBase):
         self.options = {option: 'junk' for option in WORLD_LOCATION_POOL_OPTIONS.values()}
         # Keep enough independent checks to generate with every world junked.
         self.options.update(photo_missions_pool='randomize', level_up_limit=99,
+                            lucky_emblems_pool='randomize', lucky_emblems_per_check=1, lucky_emblem_limit=90,
+                            synthesis_pool='randomize', moogle_synthesis_limit=67,
                             ingredients='ingredientsanity_plus', adversary_checks=1)
         self.world_setup(seed=917)
         self.assertFalse(any(r['type'] == 'photo_mission' for r in self.world.active_locations))
