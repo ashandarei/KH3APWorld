@@ -328,11 +328,20 @@ def attach_seed_rewards(slot_data: dict[str, Any], rewards: dict[int, dict]) -> 
     bridge = slot_data["bridge"]
     locations = bridge["locations"]
     fields = set(ASSIGNMENT_FIELDS)
-    if rewards.keys() != {row["ap_location_id"] for row in locations} or any(
+    if rewards.keys() != {row["ap_location_id"] for row in locations if not row.get("local_junk")} or any(
         reward.keys() != fields for reward in rewards.values()
     ):
         raise BridgeProtocolError("KH3 rewards do not cover the complete seed location catalog.")
-    rows = [{**row, **rewards[row["ap_location_id"]]} for row in locations]
+    from .Items import item_name_to_id
+    rows = []
+    for row in locations:
+        if name := row.get("local_junk"):
+            seed = slot_data["kh3_seed"]
+            assignment = seed_reward_assignment(item_name_to_id[name], seed["slot"], 0, seed["slot"],
+                                                seed["slot_name"], "Kingdom Hearts III", name)
+        else:
+            assignment = rewards[row["ap_location_id"]]
+        rows.append({**row, **assignment})
     fingerprint = slot_data.get("kh3_seed", {}).get("reward_sha256")
     if fingerprint and seed_reward_fingerprint(rows) != fingerprint:
         raise BridgeProtocolError("The KH3 rewards differ from this room's placements. Use its matching seed pak.")

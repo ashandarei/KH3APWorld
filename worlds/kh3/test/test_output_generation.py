@@ -137,7 +137,8 @@ class TestOutputGeneration(TestCase):
 
     def test_connected_rewards_and_archive_match_player_file(self):
         world = self.world
-        last = world.build_runtime_slot_data()["bridge"]["locations"][-1]
+        last = next(row for row in reversed(world.build_runtime_slot_data()["bridge"]["locations"])
+                    if not row.get("local_junk"))
         self.mw.get_location(last["ap_location_name"], 1).item = self.peer.create_item("Potion")
         server = world.fill_slot_data()
         patch_payload = world.build_seed_container_data()
@@ -146,8 +147,10 @@ class TestOutputGeneration(TestCase):
             row["ap_location_id"]: (
                 row["assigned_item_id"], row["assigned_item_player"], row["assigned_item_classification"],
             )
-            for row in expected["bridge"]["locations"]
+            for row in expected["bridge"]["locations"] if not row.get("local_junk")
         }
+        self.assertLess(len(rewards), len(expected["bridge"]["locations"]))
+        self.assertSetEqual(set(rewards), {loc.address for loc in self.mw.get_locations(1) if loc.address is not None})
         slot_info = self.slot_info
         self.assertTrue(needs_seed_rewards(self.decode_server(server)))
         archive = {"slot_info": slot_info, "slot_data": {1: server}, "locations": {1: rewards},
@@ -244,7 +247,7 @@ class TestOutputGeneration(TestCase):
                 seed = safe_file_fragment(runtime["kh3_seed"]["pak_seed"])
                 candidates = [
                     dict(row, item_name=row["assigned_item_name"], location_player_slot=1)
-                    for row in runtime["bridge"]["locations"] if row["assigned_item_player"] == 1
+                    for row in runtime["bridge"]["locations"] if not row.get("local_junk") and row["assigned_item_player"] == 1
                 ] + [
                     {"ap_location_id": location, "location_description": name, "location_game": game,
                      "location_player_slot": player, "location_player_name": self.mw.get_player_name(player),

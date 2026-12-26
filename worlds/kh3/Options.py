@@ -364,16 +364,14 @@ class RoxasChestsanity(Toggle):
 
 
 class JunkSanFransokyoChests(Toggle):
-    """Allow only filler or traps in San Fransokyo (bx) chests, independently
-    of its other rewards.
+    """Remove San Fransokyo chests from AP and give local consumables instead.
     """
 
     display_name = "Junk San Fransokyo Chests"
 
 
 class JunkTheCaribbeanChests(Toggle):
-    """Allow only filler or traps in Caribbean (ca) chests, independently
-    of its other rewards.
+    """Remove Caribbean chests from AP and give local consumables instead.
     """
 
     display_name = "Junk The Caribbean Chests"
@@ -395,9 +393,9 @@ class KH3LocationPoolMode(Choice):
     """
     Controls how a KH3 randomizer item pool participates in item placement.
 
-    `randomize` uses these checks normally. `junk` allows only filler or traps.
-    Generation can fail if the room has too few checks for its useful and
-    progression items.
+    `randomize` uses these checks normally. `junk` removes them from the AP
+    check total and gives local consumables such as Potions. Leave enough
+    randomized checks for your other rewards.
     """
 
     option_randomize = 2
@@ -406,7 +404,7 @@ class KH3LocationPoolMode(Choice):
     default = option_randomize
     choice_descriptions = {
         "randomize": "Shuffle this pool's rewards into the randomized KH3/AP item placement.",
-        "junk": "Allow only filler or traps. Keep enough normal checks for the room's other rewards.",
+        "junk": "Remove these AP checks and give local consumables instead.",
     }
 
 
@@ -602,7 +600,7 @@ class LuckyEmblemsPool(KH3LocationPoolMode):
     default = KH3LocationPoolMode.option_junk
     choice_descriptions = {
         "randomize": KH3LocationPoolMode.choice_descriptions["randomize"],
-        "junk": "Only filler or traps; never progression or useful items.",
+        "junk": KH3LocationPoolMode.choice_descriptions["junk"],
     }
 
 
@@ -668,7 +666,7 @@ class FlashTracerCourseBPool(KH3LocationPoolMode):
 
 class FestivalDanceMaxRank(Choice):
     """Highest Festival Dance rank eligible for normal AP rewards.
-    Ranks above this are restricted to filler or traps, including the A-rank
+    Ranks above this give local consumables outside AP, including the A-rank
     ability and first-A bonus. Ranks at or
     below the limit still follow Festival Dance Pool. Higher scores also clear all
     lower tiers.
@@ -689,7 +687,7 @@ class FestivalDanceMaxRank(Choice):
 
 class VerumRexMaxRank(FestivalDanceMaxRank):
     """Highest Verum Rex rank eligible for normal AP rewards.
-    Ranks above this are restricted to filler or traps, including the A-rank
+    Ranks above this give local consumables outside AP, including the A-rank
     ability and first-A bonus. Ranks at
     or below the limit still follow Verum Rex Pool. Higher scores also clear
     all lower tiers.
@@ -700,7 +698,7 @@ class VerumRexMaxRank(FestivalDanceMaxRank):
 
 class FrozenSliderMaxRank(FestivalDanceMaxRank):
     """Highest Frozen Slider rank eligible for normal AP rewards.
-    Higher ranks are restricted to filler or traps, including the A-rank
+    Higher ranks give local consumables outside AP, including the A-rank
     ability and first-A bonus. Ranks at or
     below the limit follow Frozen Slider Pool. Higher scores clear all lower tiers.
     Treasure collection rewards are unaffected.
@@ -711,7 +709,7 @@ class FrozenSliderMaxRank(FestivalDanceMaxRank):
 
 class FlashTracerCourseAMaxRank(FestivalDanceMaxRank):
     """Highest Flash Tracer Course A rank eligible for normal AP rewards.
-    Higher ranks are restricted to filler or traps, including the A-rank
+    Higher ranks give local consumables outside AP, including the A-rank
     ability and first-A bonus. Ranks at or
     below the limit follow Flash Tracer Course A Pool. Higher scores clear all lower tiers.
     Course B is configured separately.
@@ -722,7 +720,7 @@ class FlashTracerCourseAMaxRank(FestivalDanceMaxRank):
 
 class FlashTracerCourseBMaxRank(FestivalDanceMaxRank):
     """Highest Flash Tracer Course B rank eligible for normal AP rewards.
-    Higher ranks are restricted to filler or traps, including the A-rank
+    Higher ranks give local consumables outside AP, including the A-rank
     ability and first-A bonus. Ranks at or
     below the limit follow Flash Tracer Course B Pool. Higher scores clear all lower tiers.
     Course A is configured separately.
@@ -810,7 +808,7 @@ class OlympusColiseumPool(KH3LocationPoolMode):
     Controls Archipelago integration for the third-party Olympus Coliseum mod.
     Off disables this integration: the mod is optional. If installed, it keeps its native cup rewards.
     Randomize and Junk require the supported Coliseum mod. 
-    These modes replace each cup's native reward with one AP check.
+    Randomize gives one AP check per cup. Junk gives a local consumable per cup.
     Set the mod's Settings > Unlock Features to Series.
     """
 
@@ -828,7 +826,7 @@ class OlympusColiseumPool(KH3LocationPoolMode):
             "do not match your AP route."
         ),
         "junk": (
-            "Replace each cup's native bundle with one AP check. Allow only filler or traps."
+            "Replace each cup's native bundle with a local consumable outside AP."
         ),
     }
 
@@ -1034,7 +1032,7 @@ class StartWithLinks(Toggle):
 
 
 class JunkClassicKingdomReward(DefaultOnToggle):
-    """Allow only filler or traps in the reward for completing all Classic Kingdom games.
+    """Give a local consumable instead of an AP check for completing all Classic Kingdom games.
     Game unlocks count as progression for the all-games check. When high-score
     checks are off, these unlocks are deprioritized for priority locations and
     skipped by progression balancing.
@@ -1044,7 +1042,7 @@ class JunkClassicKingdomReward(DefaultOnToggle):
 
 
 class JunkGoldenHercRewards(DefaultOnToggle):
-    """Allow only filler or traps in Golden Herc pickups and the turn-in reward."""
+    """Give local consumables instead of AP checks for Golden Herc pickups and the turn-in."""
 
     display_name = "Junk Golden Herc Rewards"
 
@@ -1147,9 +1145,8 @@ class LevelLock(DefaultOnToggle):
 
 class LevelUpLimit(Range):
     """
-    Highest Sora level eligible for non-junk AP items. Levels above this limit contain
-    only filler or traps, never progression or useful items. Set to 1 for junk
-    at every level.
+    Highest Sora level with an AP check. Higher levels give local consumables.
+    Set to 1 to remove all level-up checks from AP.
     """
 
     display_name = "Level Up Limit"
@@ -1181,7 +1178,7 @@ class LuckyEmblemLimit(KH3NumericChoice):
 class MoogleSynthesisLimit(Range):
     """
     Number of ordinary recipes, in native recipe order, eligible for normal
-    AP rewards. Later recipes only receive filler or traps.
+    AP rewards. Later recipes give local consumables outside AP.
     """
 
     display_name = "Moogle Synthesis Limit"

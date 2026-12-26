@@ -20,14 +20,17 @@ def test_preview_presets(name):
     assert estimate.progression and estimate.useful and estimate.filler
 
 
-def test_checks_include_fixed_rewards_and_junk():
+def test_checks_include_fixed_rewards_and_omit_local_junk():
     values = PlayerOptions().values
     base = estimate_pool(values)
     assert base.checks > base.shuffled
-    assert estimate_pool(values | {"olympus_pool": "junk"}).checks == base.checks
+    junk = estimate_pool(values | {"olympus_pool": "junk"})
+    assert junk.checks < base.checks
+    assert base.checks - junk.checks == base.shuffled - junk.shuffled == base.filler - junk.filler
     assert estimate_pool(values | {"moogle_shop_checks": 5}).checks == base.checks + 5
     music = values | {"music_chest_count": 2, "music_chest_vanilla_conversion": 3}
     assert estimate_pool(music).checks == base.checks + 7
+    assert estimate_pool(music | {"olympus_pool": "junk"}).sampled
     assert estimate_pool(values | {"ingredients": "ingredientsanity"}).checks == base.checks + 51
     chapter = values | {"kh02_enabled": True, "kh02_challenges": False}
     challenges = estimate_pool(chapter | {"kh02_challenges": True})

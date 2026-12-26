@@ -39,7 +39,10 @@ class TestExtendedLevelUpLimit(KH3TestBase):
                         "twilight_town_pool": "junk", "toy_box_pool": "junk",
                         "kingdom_of_corona_pool": "junk", "monstropolis_pool": "junk",
                         "arendelle_pool": "junk", "san_fransokyo_pool": "junk",
-                        "the_caribbean_pool": "junk", "olympus_coliseum_pool": 1}
+                        "the_caribbean_pool": "junk", "olympus_coliseum_pool": 1,
+                        # Leave enough checks outside the XP worlds for the AP pool.
+                        "ingredients": "ingredientsanity", "battlegates_pool": "randomize",
+                        "flantastic_flans_pool": "randomize"}
         self.world_setup(seed=14009904)
         regions = {region.name for region in self.multiworld.get_regions(self.player)}
         self.assertTrue(set(LEVEL_UP_XP_SOURCE_REGION_NAMES).issubset(regions))

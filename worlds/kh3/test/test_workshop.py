@@ -204,7 +204,9 @@ class WorkshopWorldTests(KH3TestBase):
     def test_all_junk_worlds_omit_every_photo_check(self):
         from ..Data import WORLD_LOCATION_POOL_OPTIONS
         self.options = {option: 'junk' for option in WORLD_LOCATION_POOL_OPTIONS.values()}
-        self.options['photo_missions_pool'] = 'randomize'
+        # Keep enough independent checks to generate with every world junked.
+        self.options.update(photo_missions_pool='randomize', level_up_limit=99,
+                            ingredients='ingredientsanity_plus', adversary_checks=1)
         self.world_setup(seed=917)
         self.assertFalse(any(r['type'] == 'photo_mission' for r in self.world.active_locations))
         self.assertFalse(any(r['type'] == 'photo_mission'

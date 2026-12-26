@@ -30,6 +30,44 @@ def snapshot(session, **overrides):
     return result
 
 
+@pytest.mark.parametrize("race", [False, True])
+def test_completed_junk_has_stable_local_receipts_without_network_checks(tmp_path, race):
+    from ..Items import item_name_to_id
+
+    session, _ = native_session(tmp_path)
+    metadata = dict(session.slot_data, race_mode=race)
+    metadata["kh3_seed"]["slot_name"] = "Sora"
+    normal = metadata["bridge"]["locations"][0]
+    levels = [row for row in _catalog()[0].values() if row["type"] == "level_up"][:2]
+    local = [dict(row, local_junk=name) for row, name in zip(levels, ("Potion", "Ether"))]
+    metadata["bridge"] = dict(metadata["bridge"], locations=[normal, *local])
+    atomic_write_json(tmp_path / "slot_data.json", metadata)
+    session = KH3BridgeSession(tmp_path)
+
+    def observe(session, *rows):
+        keys = [row["bridge_key"] for row in rows]
+        atomic_write_json(tmp_path / "runtime_check_state.json", snapshot(session, checked_locations=keys))
+        SaveFilesBackend._sync_native_checks(session)
+        session.sync_native_receipt_catalog()
+        assert session.load_game_state()["checked_locations"] == [normal["bridge_key"]]
+        catalog = session.store.read_optional_json("runtime_receipt_catalog.json")
+        assert len(catalog["items"]) == len(rows) - 1 + 4
+        assert [row["index"] for row in catalog["items"][:4]] == list(range(4))
+        return {row["location_id"]: row for row in catalog["items"][4:]}
+
+    assert not observe(session, normal)
+    first = observe(session, normal, local[1])
+    both = observe(session, *local, normal)
+    assert first == {local[1]["ap_location_id"]: both[local[1]["ap_location_id"]]}
+    assert observe(KH3BridgeSession(tmp_path), normal, *reversed(local)) == both
+    assert len({row["index"] for row in both.values()}) == 2
+    for row in local:
+        receipt = both[row["ap_location_id"]]
+        assert receipt["from_player"] == 1
+        assert receipt["item_id"] == item_name_to_id[row["local_junk"]]
+        assert 4 <= receipt["index"] <= 1_000_000
+
+
 def test_checks_and_goal_are_persisted_from_native_snapshot(tmp_path):
     session, _ = native_session(tmp_path)
     payload = snapshot(session)

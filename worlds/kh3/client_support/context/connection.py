@@ -238,7 +238,7 @@ class ClientConnectionMixin:
         rows = installed[0]["slot_data"]["bridge"]["locations"]
         return attach_seed_rewards(slot_data, {
             row["ap_location_id"]: {key: row[key] for key in ASSIGNMENT_FIELDS if key in row}
-            for row in rows
+            for row in rows if not row.get("local_junk")
         })
 
     def _reset_connected_kh3_state(self, args: dict[str, Any]) -> None:
@@ -425,7 +425,7 @@ class ClientConnectionMixin:
     async def _scout_seed_rewards(self, server, slot_data: dict[str, Any]) -> dict[str, Any]:
         if self.server is not server or not self._is_ap_connected() or slot_data is not self.slot_data:
             raise KH3SeedImportError("The room connection changed before KH3 could request its rewards.")
-        locations = [row["ap_location_id"] for row in slot_data["bridge"]["locations"]]
+        locations = [row["ap_location_id"] for row in slot_data["bridge"]["locations"] if not row.get("local_junk")]
         if not set(locations) <= self.server_locations:
             raise KH3SeedImportError("The server is missing locations from the KH3 seed catalog.")
         reply = asyncio.get_running_loop().create_future()

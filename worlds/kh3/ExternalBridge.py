@@ -410,8 +410,10 @@ class SaveFilesBackend:
                     consume("runtime_loot_event.json", self._apply_runtime_loot_event_if_present, binding)
                     consume("runtime_notification_event.json", self._apply_native_notification_if_present, binding)
                     consume("runtime_check_state.json", self._sync_native_checks, binding)
-                    consume("runtime_reconciliation_state.json", lambda s: s.sync_native_receipt_catalog(), binding,
-                            AP_ITEMS_FILE, "ap_status.json")
+                    # Bind to the checks we actually processed. A newer snapshot
+                    # can arrive between the check and receipt handlers.
+                    consume("runtime_reconciliation_state.json", lambda s: s.sync_native_receipt_catalog(),
+                            (binding, session.local_junk_receipts), AP_ITEMS_FILE, "ap_status.json")
                 except Exception as exc:
                     self._report_poll_cycle_exception(status_writer, exc)
                 finally:
@@ -426,7 +428,9 @@ class SaveFilesBackend:
         from .bridge_support.native_check_state import read
         snapshot = read(session)
         if snapshot is not None:
-            session.reconcile_snapshot(snapshot["checked_locations"], snapshot["goal_complete"])
+            from .bridge_support.native_reconciliation import split_local_junk
+            checks = split_local_junk(session, snapshot)
+            session.reconcile_snapshot(checks, snapshot["goal_complete"])
 
     def _report_poll_cycle_exception(self, status_writer, exc):
         message = f"ExternalBridge native-state loop error: {type(exc).__name__}: {exc}"

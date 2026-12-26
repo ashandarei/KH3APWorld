@@ -2407,7 +2407,7 @@ class TestKH3SevenHeartPiecesGoal(KH3TestBase):
     def test_junk_world_pools_retain_required_heart_pieces(self) -> None:
         self.options = {**self.options, "olympus_pool": 3, "twilight_town_pool": 3,
                         "toy_box_pool": 3, "kingdom_of_corona_pool": 3,
-                        "monstropolis_pool": 3, "arendelle_pool": 3}
+                        "monstropolis_pool": 3, "arendelle_pool": 3, "level_up_limit": 99}
         self.world_setup(seed=14009901)
         items = self.multiworld.itempool + self.multiworld.precollected_items[self.player]
         self.assertGreaterEqual(sum(item.name == HEART_PIECE_ITEM_NAME for item in items), 7)

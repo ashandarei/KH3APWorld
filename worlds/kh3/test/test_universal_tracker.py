@@ -6,6 +6,8 @@ from argparse import Namespace
 from typing import ClassVar
 
 from BaseClasses import CollectionState, LocationProgressType, MultiWorld
+from Options import OptionError
+from test.general import setup_multiworld
 from worlds.AutoWorld import call_all
 from worlds.generic.Rules import exclusion_rules
 
@@ -90,8 +92,7 @@ class TestKH3UniversalTracker(KH3TestBase):
     def test_ingredient_display_aliases_preserve_tracker_pickup_names_and_ids(self) -> None:
         from ..Ingredients import INGREDIENT_SPOT_DISPLAY_NAMES, INGREDIENT_SPOTS_BY_ID
 
-        slot_data = self.world.build_runtime_slot_data()
-        slot_data[KH3_UNIVERSAL_TRACKER_SLOT_DATA_KEY]["options"]["ingredients"] = 2
+        slot_data = setup_multiworld(KH3World, seed=42, options={"ingredients": 2}).worlds[1].build_runtime_slot_data()
         tracker_world = build_yamlless_tracker_multiworld(slot_data).worlds[1]
         tracker_data = tracker_world.build_runtime_slot_data()
         wire = encode_slot_data(tracker_data)
@@ -130,13 +131,12 @@ class TestKH3UniversalTracker(KH3TestBase):
         json.dumps(tracker_data)
 
     def test_generate_early_restores_slot_options_before_location_filtering(self) -> None:
-        slot_data = self.world.build_runtime_slot_data()
         excluded_location_name = next(
             location["name"]
             for location in self.world.active_locations
             if location["world"] == "Toy Box"
         )
-        slot_data[KH3_UNIVERSAL_TRACKER_SLOT_DATA_KEY]["options"].update({
+        source = setup_multiworld(KH3World, seed=42, options={
             "heart_piece_count": 7,
             "olympus_pool": KH3LocationPoolMode.option_junk,
             "lucky_emblems_per_check": 5,
@@ -148,6 +148,7 @@ class TestKH3UniversalTracker(KH3TestBase):
             "important_hint_checks": ["Magic: Cure", "Magic: Fire"],
         })
 
+        slot_data = source.worlds[1].build_runtime_slot_data()
         tracker_multiworld = build_yamlless_tracker_multiworld(slot_data)
         tracker_world = tracker_multiworld.worlds[1]
 
@@ -202,6 +203,24 @@ class TestKH3UniversalTracker(KH3TestBase):
         }
         with self.assertRaisesRegex(ValueError, "Invalid KH3 Universal Tracker value.*music_chest_count"):
             restore_universal_tracker_options(self.world.options, slot_data)
+
+    def test_tracker_reuses_local_rewards_when_shop_filler_rolls_differ(self):
+        # This seed fits exactly. The tracker rolls two more funding pouches.
+        options = {
+            "moogle_shop_checks": 18, "moogle_shop_price": 7166, "olympus_pool": "junk",
+            "arendelle_pool": "junk", "the_caribbean_pool": "junk", "level_up_limit": 50,
+        }
+        with self.assertRaisesRegex(OptionError, r"398 checks remain for 399 rewards.*Free up at least 1 check by"):
+            setup_multiworld(KH3World, seed=63, options={**options, "level_up_limit": 49})
+        source = setup_multiworld(KH3World, seed=63, options=options)
+        slot_data = source.worlds[1].build_runtime_slot_data()
+        tracker = build_yamlless_tracker_multiworld(slot_data)
+        self.assertEqual(len(tracker.itempool), len(tracker.get_unfilled_locations()))
+        for loc in source.get_locations(1):
+            restored = tracker.get_location(loc.name, 1)
+            self.assertEqual(loc.address, restored.address)
+            if loc.filler_only:
+                self.assertEqual(loc.item.name, restored.item.name)
 
     def test_retired_vanilla_reward_mode_is_rejected(self) -> None:
         slot_data = self.world.build_runtime_slot_data()
