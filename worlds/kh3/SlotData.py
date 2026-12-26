@@ -27,10 +27,10 @@ SERVER_WIRE_VERSION = 2
 WIRE_KEY = "location_catalog"
 SERVER_SEED_FORMAT_VERSION = 3
 SECRET_REPORT_NUMBERS = range(1, 14)
-# Server wire order, least significant bit first. Data Battles follows Radiant Garden.
+# Server wire order, least significant bit first. Only item-gated world doors have bits.
 MIXED_PORTAL_BIT_ORDER = (
     "Re Mind", "Keyblade Graveyard", "Olympus", "The Caribbean", "Arendelle", "Kingdom of Corona",
-    "Dark World", "Radiant Garden", "San Fransokyo", "Monstropolis", "Toy Box", "Twilight Town",
+    "Dark World", "San Fransokyo", "Monstropolis", "Toy Box", "Twilight Town",
 )
 ASSIGNMENT_FIELDS = (
     "assigned_item_id", "assigned_item_name", "assigned_item_player",
@@ -79,7 +79,6 @@ def _decode_portal_mask(mask: object) -> dict[str, str]:
     for bit, region in enumerate(MIXED_PORTAL_BIT_ORDER):
         party_member, = PORTAL_PARTY_REGION_LOCKS[region]
         unlocks[region] = party_member if mask & (1 << bit) else PORTAL_KEYBLADE_REGION_LOCKS[region]
-    unlocks["Data Battles"] = unlocks["Radiant Garden"]
     return unlocks
 
 

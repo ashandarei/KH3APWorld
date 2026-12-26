@@ -88,8 +88,6 @@ PORTAL_KEYBLADE_REGION_LOCKS = {
     "Arendelle": "Crystal Snow",
     "Kingdom of Corona": "Ever After",
     "Dark World": "Oblivion",
-    "Radiant Garden": "Oathkeeper",
-    "Data Battles": "Oathkeeper",
     "San Fransokyo": "Nano Gear",
     "Monstropolis": "Happy Gear",
     "Toy Box": "Favorite Deputy",
@@ -204,7 +202,8 @@ GATE_OPENER_RUNTIME_TOKEN = "KEY_ITEM20"
 ULTIMA_WEAPON_SHARD_RUNTIME_TOKEN = "KH3AP_ULTIMA_WEAPON_SHARD"
 ULTIMA_WEAPON_SHARD_RUNTIME_TOKEN_PREFIX = f"{ULTIMA_WEAPON_SHARD_RUNTIME_TOKEN}::"
 
-PORTAL_KEYBLADE_ITEM_NAMES = frozenset(PORTAL_KEYBLADE_REGION_LOCKS.values())
+XION_KEYBLADES = ("Oathkeeper", "Oblivion")
+PORTAL_KEYBLADE_ITEM_NAMES = frozenset(PORTAL_KEYBLADE_REGION_LOCKS.values()).union(XION_KEYBLADES)
 
 # Receiving the designated member opens the world; party composition is irrelevant.
 PORTAL_PARTY_REGION_LOCKS = {
@@ -219,8 +218,6 @@ PORTAL_PARTY_REGION_LOCKS = {
     "Dark World": ("Party Member: Aqua",),
     "Keyblade Graveyard": ("Party Member: Ventus",),
     "Re Mind": ("Party Member: Kairi",),
-    "Radiant Garden": ("Party Member: Riku",),
-    "Data Battles": ("Party Member: Riku",),
 }
 PORTAL_PARTY_ITEM_NAMES = frozenset(
     name for names in PORTAL_PARTY_REGION_LOCKS.values() for name in names
@@ -268,9 +265,6 @@ TIER_ONE_PORTAL_KEYBLADE_ITEM_NAMES = frozenset(
     for region_name in WORLD_DIFFICULTY_TIERS[1]
     if region_name in PORTAL_KEYBLADE_REGION_LOCKS
 )
-
-# Avoid advancing through small late-game tiers after finding only one portal keyblade.
-HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT = 3
 
 TWILIGHT_TOWN_PORTAL_LOGIC_REQUIREMENTS = parse_requirement_summary(
     "Block OR Air Slide OR Dodge Roll"

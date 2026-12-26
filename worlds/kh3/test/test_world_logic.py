@@ -18,7 +18,6 @@ from ..Data import (
     EVENT_LOGIC_REQUIREMENTS,
     HEART_PIECE_GOAL_COUNT,
     HEART_PIECE_ITEM_NAME,
-    HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT,
     KEYBLADE_STYLE_ITEM_NAMES,
     LARGE_MUNNY_POUCH_ITEM_NAME,
     LARGE_MUNNY_POUCH_RUNTIME_TOKEN,
@@ -71,10 +70,6 @@ from ..Options import KH3LocationPoolMode
 from ..Regions import HUB_REGION_NAME, KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME
 from . import KH3TestBase
 from .test_helpers import KH3WorldIntegrityMixin
-
-HIGHER_TIER_REGIONS = frozenset(
-    region for tier, regions in WORLD_DIFFICULTY_TIERS.items() if tier > 1 for region in regions
-)
 
 
 class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
@@ -737,11 +732,6 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
 
                 self.assertFalse(region.can_reach(state))
                 state.collect(self.world.create_item(keyblade_name))
-                if region_name in HIGHER_TIER_REGIONS:
-                    for tier_one_keyblade in sorted(TIER_ONE_PORTAL_KEYBLADE_ITEM_NAMES)[
-                        :HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT
-                    ]:
-                        state.collect(self.world.create_item(tier_one_keyblade))
                 if region_name == "Twilight Town":
                     state.collect(self.world.create_item("Ability: Block"))
                     state.collect(self.world.create_item("Ability: Air Slide"))
@@ -766,49 +756,93 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
             },
         )
 
-    def test_data_battles_require_three_distinct_tier_one_keyblades(self) -> None:
+    def test_data_battles_follow_each_world_including_junk_story_rewards(self):
+        self.options = {"remind_pool": "junk", "keyblade_graveyard_pool": "junk"}
         self.world_setup()
-
-        cases = [
-            ("Data Battles", "Oathkeeper"),
-        ]
-        existing_region_names = {
-            region.name
-            for region in self.multiworld.get_regions(self.player)
+        expected = {
+            "Re Mind": 1, "Dark World": 2, "Twilight Town": 3, "Olympus": 4,
+            "The Caribbean": 5, "Arendelle": 6, "Kingdom of Corona": 7,
+            "Keyblade Graveyard": 9, "San Fransokyo": 10, "Monstropolis": 11, "Toy Box": 12,
         }
+        fights = {n: self.get_location_by_source("Event", f"EVENT_DATAB_{n:03d}") for n in range(1, 14)}
+        base = self.multiworld.get_all_state()
+        for name in self.world.portal_unlock_items.values():
+            while base.has(name, self.player):
+                base.remove(self.world.create_item(name))
+        self.reset_reachability(base)
+        self.assertTrue(base.can_reach_region("Data Battles", self.player))
+        self.assertFalse(any(fight.can_reach(base) for fight in fights.values()))
+        for world, number in expected.items():
+            with self.subTest(world=world):
+                state = base.copy()
+                state.collect(self.world.create_item(self.world.portal_unlock_items[world]))
+                self.assertTrue(state.can_reach_region("Data Battles", self.player))
+                self.assertEqual({number}, {n for n in expected.values() if fights[n].can_reach(state)})
+                self.assertFalse(fights[8].can_reach(state))
 
-        tier_one_keyblades = sorted(TIER_ONE_PORTAL_KEYBLADE_ITEM_NAMES)
-        self.assertEqual(HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT, 3)
+        for name in ("Kingdom Key", "Starlight"):
+            base.collect(self.world.create_item(name))
+        self.assertFalse(fights[8].can_reach(base))
+        base.collect(self.world.create_item("Ever After"))
+        self.assertTrue(fights[8].can_reach(base))
 
-        for region_name, own_keyblade in cases:
-            with self.subTest(region=region_name):
-                if region_name not in existing_region_names:
-                    continue
+    def test_data_portals_require_the_story_clear_even_when_every_world_is_open(self):
+        self.options = {"portal_unlocks": "party_members", "ally_characters": 0}
+        self.world_setup()
+        room = self.multiworld.get_region("Data Battles", self.player)
+        self.assertEqual(len(room.exits), 13)
+        self.assertFalse(room.locations)
+        # Independently block each final encounter, keeping its world and combat kit available.
+        milestones = {
+            1: ("VBonus", "VBonus_DLC_015"), 2: ("VBonus", "Vbonus_067"),
+            3: ("Event", "EVENT_KEYBLADE_002"), 4: ("VBonus", "Vbonus_013"),
+            5: ("VBonus", "Vbonus_066"), 6: ("VBonus", "Vbonus_050"),
+            7: ("VBonus", "Vbonus_030"), 9: ("VBonus", "Vbonus_075"),
+            10: ("VBonus", "Vbonus_057"), 11: ("VBonus", "Vbonus_040"),
+            12: ("VBonus", "Vbonus_023"),
+        }
+        fights = {n: self.get_location_by_source("Event", f"EVENT_DATAB_{n:03d}") for n in range(1, 14)}
+        self.assertEqual({entrance.connected_region for entrance in room.exits},
+                         {fight.parent_region for fight in fights.values()})
+        for number, key in milestones.items():
+            clear = self.get_location_by_source(*key)
+            with self.subTest(missing=key), patch.object(clear, "access_rule", lambda state: False):
+                state = self.multiworld.get_all_state()
+                self.assertTrue(clear.parent_region.can_reach(state))
+                self.assertEqual({number}, {n for n, fight in fights.items() if not fight.parent_region.can_reach(state)})
+                self.assertEqual({number}, {n for n, fight in fights.items() if not fight.can_reach(state)})
 
-                region = self.multiworld.get_region(region_name, self.player)
-                self.assertIn(region_name, HIGHER_TIER_REGIONS)
+    def test_xion_needs_both_keyblades_in_party_mode(self):
+        self.options = {"portal_unlocks": "party_members"}
+        self.world_setup()
+        xion = self.get_location_by_source("Event", "EVENT_DATAB_013")
+        state = self.multiworld.get_all_state()
+        self.assertTrue(xion.can_reach(state))
+        # With no world access, both Keyblades still suffice for Xion.
+        no_worlds = state.copy()
+        for name in self.world.portal_unlock_items.values():
+            while no_worlds.has(name, self.player):
+                no_worlds.remove(self.world.create_item(name))
+        self.reset_reachability(no_worlds)
+        self.assertTrue(xion.parent_region.can_reach(no_worlds))
+        self.assertTrue(xion.can_reach(no_worlds))
+        self.assertFalse(self.get_location_by_source("Event", "EVENT_DATAB_008").can_reach(no_worlds))
+        for blade in ("Oathkeeper", "Oblivion"):
+            with self.subTest(missing=blade):
+                partial = state.copy()
+                partial.remove(self.world.create_item(blade))
+                self.assertTrue(partial.can_reach_region("Data Battles", self.player))
+                self.assertFalse(xion.parent_region.can_reach(partial))
+                self.assertFalse(xion.can_reach(partial))
+                self.assertFalse(self.multiworld.get_location("Data Battles - Unlock Riku", self.player).can_reach(partial))
 
-                own_only = self._state_without_precollected_items()
-                own_only.collect(self.world.create_item(own_keyblade))
-                self.assertFalse(region.can_reach(own_only))
-
-                two_tier_one = self._state_without_precollected_items()
-                two_tier_one.collect(self.world.create_item(own_keyblade))
-                for tier_one_keyblade in tier_one_keyblades[:2]:
-                    two_tier_one.collect(self.world.create_item(tier_one_keyblade))
-                self.assertFalse(region.can_reach(two_tier_one))
-
-                full_access = self._state_without_precollected_items()
-                full_access.collect(self.world.create_item(own_keyblade))
-                for tier_one_keyblade in tier_one_keyblades[:HIGHER_TIER_TIER_ONE_KEYBLADE_COUNT]:
-                    full_access.collect(self.world.create_item(tier_one_keyblade))
-                self.assertTrue(region.can_reach(full_access))
-
-                duplicate_tier_one = self._state_without_precollected_items()
-                duplicate_tier_one.collect(self.world.create_item(own_keyblade))
-                for _ in range(3):
-                    duplicate_tier_one.collect(self.world.create_item(tier_one_keyblades[0]))
-                self.assertFalse(region.can_reach(duplicate_tier_one))
+    def test_data_garden_entrance_is_open_from_the_start(self) -> None:
+        self.world_setup()
+        state = self._state_without_precollected_items()
+        self.assertTrue(state.can_reach_region("Data Battles", self.player))
+        room = self.multiworld.get_region("Data Battles", self.player)
+        self.assertEqual(len(room.exits), 13)
+        self.assertFalse(any(exit.connected_region.can_reach(state) for exit in room.exits))
 
     def test_dark_world_and_remind_require_only_own_portal_keyblade(self) -> None:
         self.world_setup()
@@ -1320,7 +1354,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
         level_ups = self.multiworld.get_region("Level Ups", self.player)
         self.assertFalse(level_ups.can_reach(self._state_without_precollected_items()))
 
-        for region_name in ("Twilight Town", "Data Battles", "Keyblade Graveyard"):
+        for region_name in ("Twilight Town", "Re Mind", "Keyblade Graveyard"):
             with self.subTest(region=region_name):
                 state = self._state_without_precollected_items()
                 state.collect(self.world.create_item(self.world.portal_unlock_items[region_name]))
@@ -1378,7 +1412,7 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
             assert_reachable_through(highest)
 
         state.collect(self.world.create_item("Unlock: Attraction Flow"))
-        for region in ("Keyblade Graveyard", "Re Mind", "Data Battles", "Dark World"):
+        for region in ("Keyblade Graveyard", "Re Mind", "Dark World"):
             state.collect(self.world.create_item(self.world.portal_unlock_items[region]))
             self.assertTrue(self.multiworld.get_region(region, self.player).can_reach(state))
             assert_reachable_through(36)
@@ -2331,9 +2365,9 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
 
         location = source_key_to_location[source_key]
         state = self._state_without_precollected_items()
-        self._collect_higher_tier_gate(state)
         for item_name in (
-            "Oathkeeper",
+            "Ever After",
+            "Unlock: Wall Run",
             "Ultima Weapon",
             "Ability: Block",
             "Ability: Air Slide",
@@ -2371,9 +2405,9 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
 
         location = source_key_to_location[source_key]
         state = self._state_without_precollected_items()
-        self._collect_higher_tier_gate(state)
         for item_name in (
-            "Oathkeeper",
+            "Kingdom Key",
+            "Unlock: Wall Run",
             "Ultima Weapon",
             "Ability: Block",
             "Ability: Air Slide",
@@ -2453,9 +2487,11 @@ class TestKH3WorldIntegrity(KH3WorldIntegrityMixin, KH3TestBase):
 
         location = source_key_to_location[source_key]
         state = self._state_without_precollected_items()
-        self._collect_higher_tier_gate(state)
         for item_name in (
-            "Oathkeeper",
+            "Favorite Deputy",
+            "Shooting Star",
+            "Oblivion",
+            "Unlock: Wall Run",
             "Ultima Weapon",
             "Ability: Block",
             "Ability: Air Slide",

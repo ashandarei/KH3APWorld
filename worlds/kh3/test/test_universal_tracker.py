@@ -65,6 +65,39 @@ class TestKH3UniversalTracker(KH3TestBase):
         "remind_pool": KH3LocationPoolMode.option_junk,
     }
 
+    def test_mixed_data_portals_count_clearable_worlds_separately_from_combat(self):
+        multiworld = setup_multiworld(KH3World, seed=462, options={
+            "portal_unlocks": "mixed", "wall_run_mode": "split",
+            "remind_pool": "junk", "keyblade_graveyard_pool": "junk",
+        })
+        unlocks = multiworld.worlds[1].portal_unlock_items
+        tracker = build_yamlless_tracker_multiworld(multiworld.worlds[1].build_runtime_slot_data())
+        for mw in (multiworld, tracker):
+            with self.subTest(tracker=mw is tracker):
+                self.assertEqual(mw.worlds[1].portal_unlock_items, unlocks)
+                state = mw.get_all_state()
+                for item in (*unlocks.values(), "Wall Run: Kingdom of Corona", "Magic: Fire", "Magic: Blizzard"):
+                    while state.has(item, 1):
+                        state.remove(mw.worlds[1].create_item(item))
+                for name in ("Re Mind", "Keyblade Graveyard", "Kingdom of Corona"):
+                    state.collect(mw.worlds[1].create_item(unlocks[name]))
+                    self.assertTrue(state.can_reach_region(name, 1))
+                self.assertTrue(state.can_reach_region("Data Master Xehanort", 1))
+                self.assertTrue(state.can_reach_region("Data Terra-Xehanort", 1))
+                self.assertFalse(state.can_reach_region("Data Marluxia", 1))
+                self.assertFalse(state.can_reach_region("Data Saïx", 1))
+                state.collect(mw.worlds[1].create_item("Wall Run: Kingdom of Corona"))
+                for boss, spell in (("Data Marluxia", "Magic: Fire"), ("Data Saïx", "Magic: Blizzard")):
+                    region = mw.get_region(boss, 1)
+                    self.assertTrue(region.can_reach(state))
+                    fight, = region.locations
+                    self.assertFalse(fight.can_reach(state))
+                    state.collect(mw.worlds[1].create_item(spell))
+                    self.assertTrue(fight.can_reach(state))
+                state.remove(mw.worlds[1].create_item("Wall Run: Kingdom of Corona"))
+                self.assertFalse(state.can_reach_region("Data Marluxia", 1))
+                self.assertFalse(state.can_reach_region("Data Saïx", 1))
+
     def test_legacy_minigame_pool_expands_without_overriding_individual_modes(self):
         from ..Minigames import MINIGAME_POOL_OPTION_NAMES
         from ..universal_tracker import universal_tracker_options_from_slot_data

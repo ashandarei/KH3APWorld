@@ -25,6 +25,7 @@ from .Data import (
     PORTAL_PARTY_ITEM_NAMES,
     PORTAL_PARTY_REGION_LOCKS,
     VANILLA_LOCATION_POOL_VALUE,
+    XION_KEYBLADES,
     goal_key_item_counts,
 )
 
@@ -1740,7 +1741,7 @@ class IncludeSpaceSuperbosses(Toggle):
 
 class GateOpenerCount(Range):
     """Adds Gate Openers to the pool. Spend one from the Gummiphone to permanently
-    open one locked Garden of Assemblage world door. Never opens the final portal.
+    open one locked Garden of Assemblage world door. Excludes the final portal and Data Battles.
     This deliberately bypasses access logic; generation never relies on these items.
     """
     display_name = "Gate Opener Count"
@@ -1762,12 +1763,10 @@ class PortalUnlocks(Choice):
 
 
 def roll_mixed_portal_unlocks(rng) -> dict[str, str]:
-    unlocks = {
+    return {
         region: rng.choice((blade, *PORTAL_PARTY_REGION_LOCKS[region]))
-        for region, blade in PORTAL_KEYBLADE_REGION_LOCKS.items() if region != "Data Battles"
+        for region, blade in PORTAL_KEYBLADE_REGION_LOCKS.items()
     }
-    unlocks["Data Battles"] = unlocks["Radiant Garden"]
-    return unlocks
 
 
 def resolve_portal_unlocks(mode: int, mixed_unlocks: dict | None = None) -> dict[str, str]:
@@ -1778,8 +1777,7 @@ def resolve_portal_unlocks(mode: int, mixed_unlocks: dict | None = None) -> dict
     if (mode != PortalUnlocks.option_mixed or not isinstance(mixed_unlocks, dict)
             or mixed_unlocks.keys() != PORTAL_KEYBLADE_REGION_LOCKS.keys()
             or any(mixed_unlocks[region] not in (blade, *PORTAL_PARTY_REGION_LOCKS[region])
-                   for region, blade in PORTAL_KEYBLADE_REGION_LOCKS.items())
-            or mixed_unlocks["Data Battles"] != mixed_unlocks["Radiant Garden"]):
+                   for region, blade in PORTAL_KEYBLADE_REGION_LOCKS.items())):
         raise ValueError("Invalid KH3 mixed portal unlock assignments.")
     return mixed_unlocks.copy()
 
@@ -1992,7 +1990,8 @@ def build_randomizer_hint_config(options: KH3Options, mixed_unlocks: dict | None
     checks = set(options.important_hint_checks.value)
     checks.difference_update(GOAL_MANAGED_HINT_CHECKS)
     selected = resolve_portal_unlocks(options.portal_unlocks.value, mixed_unlocks)
-    checks.difference_update((PORTAL_KEYBLADE_ITEM_NAMES | PORTAL_PARTY_ITEM_NAMES).difference(selected.values()))
+    portal_items = PORTAL_KEYBLADE_ITEM_NAMES | PORTAL_PARTY_ITEM_NAMES
+    checks.difference_update(portal_items.difference(selected.values(), XION_KEYBLADES))
     checks.update(goal_key_item_counts(int(options.heart_piece_count.value)))
     return {
         "type": HintSelectionType.get_option_name(int(options.hint_selection_type.value)),
