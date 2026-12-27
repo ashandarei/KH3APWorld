@@ -65,7 +65,7 @@ class SeedSwitchRecoveryTest(unittest.IsolatedAsyncioTestCase):
                 root = Path(temp)
                 service = KH3RunManagerService(
                     run_root=root / "runs", bridge_root=root / "bridge",
-                    mods_dir=root / "mods", save_dir=root / "SaveGames",
+                    mods_dir=root / "mods", seed_save_root=lambda: root / "Saves",
                     process_running=lambda: False,
                 )
                 current = service.import_pak(_write_seed_pak(
@@ -77,24 +77,24 @@ class SeedSwitchRecoveryTest(unittest.IsolatedAsyncioTestCase):
                 service._write_active_run_id(current.run_id)
                 relative = Path("kh3sv2/data/KHIII_slot1.bin")
                 target_relative = relative if same_slot else Path("kh3sv2/data/KHIII_slot2.bin")
-                live = service.save_dir / relative
+                live = current.seed_save_dir / relative
                 live.parent.mkdir(parents=True)
                 live.write_bytes(b"current progress")
-                snapshot = target.save_snapshot_dir / target_relative
+                snapshot = target.seed_save_dir / target_relative
                 snapshot.parent.mkdir(parents=True)
                 snapshot.write_bytes(b"target progress")
 
                 with patch.object(service, "_write_active_run_id", side_effect=OSError("injected marker failure")):
                     with self.assertRaisesRegex(KH3RunManagerError, "was rolled back"):
-                        service.activate(target.run_id, active_save_run_id=current.run_id)
+                        service.activate(target.run_id)
 
                 self.assertEqual(live.read_bytes(), b"current progress")
-                self.assertEqual(service._iter_gameplay_save_files(service.save_dir), [live])
+                self.assertEqual(service._iter_gameplay_save_files(current.seed_save_dir), [live])
                 self.assertEqual(service._read_active_run_id(), current.run_id)
                 self.assertEqual([p.name for p in service.mods_dir.glob("*.pak")], [current.pak_name])
                 self.assertEqual(snapshot.read_bytes(), b"target progress")
 
-                result = service.activate(target.run_id, active_save_run_id=current.run_id)
+                result = service.activate(target.run_id)
                 self.assertTrue(result.switched)
-                self.assertEqual((service.save_dir / target_relative).read_bytes(), b"target progress")
-                self.assertEqual((current.save_snapshot_dir / relative).read_bytes(), b"current progress")
+                self.assertEqual((result.run.seed_save_dir / target_relative).read_bytes(), b"target progress")
+                self.assertEqual((current.seed_save_dir / relative).read_bytes(), b"current progress")

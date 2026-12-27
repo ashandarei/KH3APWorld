@@ -81,7 +81,7 @@ def test_normalized_receipts_carry_owner_even_when_empty(items):
     for receipts in ([], [SimpleNamespace(item=1, location=10, player=1, flags=0)]):
         source = ItemSyncInput(
             received_items=receipts, game="Kingdom Hearts III", player_names={1: "Sora"},
-            location_id_to_bridge_key={}, slot_data={"kh3_seed": SEED}, bridge_save_dir=None,
+            location_id_to_bridge_key={}, slot_data={"kh3_seed": SEED},
             lookup_item_name=lambda *_: "Potion", lookup_location_name=lambda *_: "Chest",
         )
         for method in (items.build_items_payload, items.cached_items_payload):
@@ -132,15 +132,32 @@ def test_new_room_cannot_publish_into_previous_bridge(stage):
     ctx.build_items_payload.assert_not_called()
 
 
-@pytest.mark.parametrize("seed,slot,expected", [
-    (SEED["seed_name"], 1, "managed-run"),
-    (OLD_SEED["seed_name"], 1, ""),
-    (SEED["seed_name"], 2, ""),
+@pytest.mark.parametrize("seed,slot", [
+    (SEED["seed_name"], 1),
+    (OLD_SEED["seed_name"], 1),
+    (SEED["seed_name"], 2),
 ])
-def test_stale_selected_profile_cannot_select_previous_bridge(seed, slot, expected):
+def test_stale_selected_profile_cannot_select_previous_bridge(tmp_path, seed, slot):
     ctx = KH3Context.__new__(KH3Context)
     ctx.kh3_active_connection_profile_run_id = "run-id"
-    ctx.seed_name, ctx.slot = seed, slot
-    run = SimpleNamespace(seed_id=SEED["seed_name"], player=1, bridge_dir_name="managed-run")
-    ctx._get_run_manager_service = Mock(return_value=SimpleNamespace(get_run=lambda _: run))
-    assert ctx._active_kh3_bridge_dir_name() == expected
+    ctx.kh3_dir = tmp_path / "steamapps" / "game"
+    ctx.bridge_root_override = tmp_path / "bridge"
+    ctx.seed_name, ctx.slot = f"AP_{seed}", slot
+    ctx.auth = "Renamed login"
+    ctx.slot_data = {"bridge": {"locations": []}, "kh3_seed": {"seed_name": seed, "slot": slot}}
+    ctx.bridge_dir = None
+    ctx.checked_locations = set()
+    ctx.locations_checked = set()
+    ctx.finished_game = False
+    ctx._get_run_manager_service = Mock(side_effect=AssertionError("stale profile lookup"))
+    ctx._get_bridge_sync_service = status_tests.TestBridgeSyncService.build_service
+    ctx.initialize_bridge()
+    assert ctx.bridge_dir == tmp_path / "bridge" / "steam" / f"AP_{seed}-{slot}"
+
+@pytest.mark.parametrize("slot,preserve", [(1, True), (2, False), (None, False), (True, False)])
+def test_offline_observations_follow_slot_even_after_login_change(tmp_path, slot, preserve):
+    service = status_tests.build_offline_bridge_service(payloads={
+        "ap_status.json": {"seed_name": SEED["seed_name"], "slot": slot, "player_name": "Old login"},
+    })
+    metadata = {"seed": SEED["seed_name"], "slot": 1, "slot_name": "Renamed login"}
+    assert service.offline_bridge_matches(metadata, tmp_path) is preserve

@@ -13,7 +13,7 @@ def test_default_launch_remains_disconnected_with_the_integrated_bridge():
     assert args.connect is None
     assert args.name is None
     assert args.password is None
-    assert args.save_dir is None
+    assert not hasattr(args, "save_dir")
     assert not args.no_integrated_bridge
     assert args.bridge_poll_interval == 1.0
 
@@ -34,8 +34,6 @@ def test_url_credentials_and_explicit_runtime_paths_reach_the_client_entrypoint(
             "bridge",
             "--kh3-dir",
             "game",
-            "--save-dir",
-            "saves",
             "--ue4ss-log",
             "UE4SS.log",
             "--probe-config",
@@ -54,7 +52,6 @@ def test_url_credentials_and_explicit_runtime_paths_reach_the_client_entrypoint(
         "bridge",
         integrated_bridge=False,
         kh3_dir="game",
-        save_dir="saves",
         ue4ss_log="UE4SS.log",
         probe_config="config.lua",
         kh3_mods_dir="mods",
@@ -62,7 +59,7 @@ def test_url_credentials_and_explicit_runtime_paths_reach_the_client_entrypoint(
     )
 
 
-@pytest.mark.parametrize("args", [("https://invalid.example",), ("--bridge-poll-interval", "invalid")])
+@pytest.mark.parametrize("args", [("--save-dir", "saves"), ("https://invalid.example",), ("--bridge-poll-interval", "invalid")])
 def test_invalid_launch_arguments_are_rejected_before_starting_the_client(args):
     with pytest.raises(SystemExit) as raised:
         parse_launch_arguments(args)

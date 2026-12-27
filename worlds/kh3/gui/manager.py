@@ -94,7 +94,6 @@ class KH3Manager:
         self.tabs.bind("<<NotebookTabChanged>>", self.select_tab)
         self.tabs.select(self.pages["KH3 Config"])
         self.select_tab()
-        self.ctx.warn_about_steam_cloud_if_needed()
 
     def update_title(self, ue4ss_status, goa_version="Checking…"):
         version = ue4ss_status.partition(" | ")[0]
@@ -256,8 +255,7 @@ class KH3Manager:
         result = await self.form(title, text, [("value", hint_text, initial_text)], submit=submit_text)
         return result["value"] if result and result["value"] else None
 
-    async def prompt_steam_cloud_disabled_confirmation(self):
-        return await self.form("Confirm Steam Cloud Is Disabled", self.ctx.KH3_STEAM_CLOUD_CONFIRMATION_TEXT) is not None
+
 
     async def prompt_patch_game_confirmation(self):
         return await self.form("Patch Game", "Install or update the KH3 Archipelago runtime for this directory?",
@@ -282,8 +280,8 @@ class KH3Manager:
         try:
             await self.form(
                 "Automatic Run Activation Paused",
-                f"{status}\n\nClose KH3 and reconnect. The client will automatically preserve "
-                "the previous run's saves and activate this room's run before reporting checks. "
+                f"{status}\n\nClose KH3 and reconnect. The client will automatically select "
+                "this room's seed and player folder before reporting checks. "
                 "If the error persists, see the client log for the activation failure.",
             )
         finally:

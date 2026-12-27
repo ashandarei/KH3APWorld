@@ -28,16 +28,17 @@ channel definitions are in `transport/pipe_transport.py` and the native
 
 ## Bridge identity
 
-The default bridge root is `Utils.user_path("kh3", "bridge")`; the client accepts
-`--bridge-root` for an explicit root. Each initialized run uses a seed/player
-subdirectory. Local development commonly uses the repository's `kh3/bridge`.
-Verify the active directory against `ap_status.json` fields `installed_pak`,
-`seed_name` and `player_name`, and the installed seed pak. Directory recency is
-not evidence that it belongs to the running seed.
+The client and Save Manager use `<store>/AP_<seed>-<slot>` under the bridge
+root. The store is `steam` or `egs`. The seed and slot are numeric. Changing a
+login or server profile keeps the same bridge for that store, seed and slot.
 
-The client and runtime must share the seed, player, bridge root and normal
-SaveGames directory. [Environment and paths](docs/development.md)
-documents discovery and override precedence.
+- Windows uses `Utils.user_path("kh3", "bridge")`.
+- Linux uses `<game>/Archipelago/bridge` so the game and the client can both reach it.
+- `--bridge-root` replaces the base directory while keeping the store and slot subdirectories.
+
+Verify `installed_pak`, `seed_name` and `slot` in `ap_status.json` against the
+installed seed pak. The probe configuration must point to this bridge and
+`bridge_runtime_status.json` must report the matching per-seed save directory.
 
 ## Seed data
 

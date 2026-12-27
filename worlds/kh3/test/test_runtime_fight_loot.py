@@ -60,7 +60,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             pak_path = mods_dir / "pakchunk9-PlayerKH-randomizer-AP_85269139745991038903-1_99_P.pak"
             mods_dir.mkdir()
             pak_path.write_bytes(b"pak")
-            preexisting_bridge_dir = bridge_root / "85269139745991038903_PlayerKH"
+            preexisting_bridge_dir = bridge_root / "egs" / "AP_85269139745991038903-1"
             preexisting_bridge_dir.mkdir(parents=True)
             slot_data = {
                 "protocol_name": BRIDGE_PROTOCOL_NAME,
@@ -123,7 +123,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ctx.integrated_bridge_enabled = False
             ctx.server_address = None
             ctx.team = None
-            ctx.bridge_save_dir = root / "synthetic-saves"
+            ctx.seed_save_dir = root / "synthetic-saves"
             ctx.kh3_dir = root / "KINGDOM HEARTS III"
             ctx.probe_config_path = ctx.kh3_dir / "Binaries" / "Win64" / "Mods" / "KH3APProbeCpp" / "config.lua"
             ctx.location_key_to_id = {}

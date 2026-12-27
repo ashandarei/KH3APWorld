@@ -16,7 +16,7 @@ class TestExternalBridgeCli(unittest.TestCase):
     def test_parser_preserves_arguments_choices_and_defaults(self) -> None:
         synthetic_save_dir = Path(tempfile.gettempdir()) / "kh3-cli-synthetic-saves"
         with patch.object(
-            external_bridge_cli._bridge_backend, "default_save_directory", return_value=synthetic_save_dir
+            external_bridge_cli, "default_save_directory", return_value=synthetic_save_dir
         ):
             parser = external_bridge_cli.build_parser()
 
@@ -33,6 +33,13 @@ class TestExternalBridgeCli(unittest.TestCase):
             backend_action.choices,
             ("manual", "command-file", "observed-state", "save-files", "runtime-savepoint", "runtime-loot-events"),
         )
+
+    def test_file_backends_require_a_save_path_before_initializing_the_bridge(self):
+        with patch.object(external_bridge_cli, "default_save_directory", return_value=None):
+            for backend in ("save-files", "runtime-loot-events", "runtime-savepoint"):
+                with self.subTest(backend=backend), self.assertRaises(SystemExit) as error:
+                    external_bridge_cli.main(["synthetic-bridge", "--backend", backend])
+                self.assertEqual(error.exception.code, 2)
 
     def test_create_backend_preserves_dispatch_and_constructor_values(self) -> None:
         reporter = external_bridge_cli.ConsoleReporter()
@@ -65,7 +72,7 @@ class TestExternalBridgeCli(unittest.TestCase):
             backend = Mock()
             backend.run.return_value = 17
             with (
-                patch.object(external_bridge_cli._bridge_backend, "default_save_directory", return_value=save_dir),
+                patch.object(external_bridge_cli, "default_save_directory", return_value=save_dir),
                 patch.object(
                     external_bridge_cli._bridge_backend, "KH3BridgeSession", return_value=session
                 ) as session_type,
@@ -104,7 +111,7 @@ class TestExternalBridgeCli(unittest.TestCase):
         synthetic_save_dir = Path(tempfile.gettempdir()) / "kh3-cli-synthetic-saves"
         with (
             patch.object(
-                external_bridge_cli._bridge_backend,
+                external_bridge_cli,
                 "default_save_directory",
                 return_value=synthetic_save_dir,
             ),

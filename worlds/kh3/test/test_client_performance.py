@@ -214,7 +214,6 @@ class TestIncrementalItems(unittest.TestCase):
             player_names={1: "Sora"},
             location_id_to_bridge_key={},
             slot_data={"bridge": {"locations": []}},
-            bridge_save_dir=None,
             lookup_item_name=Mock(side_effect=lambda item, _game: "Ultima Weapon Shard" if item == 2 else "Raw Potion"),
             lookup_location_name=Mock(side_effect=lambda location, _game: str(location)),
         )
@@ -484,7 +483,7 @@ class TestOrderedPublication(unittest.TestCase):
     def test_reconnect_compares_the_stored_slot_projection_and_keeps_observation_sequence(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            bridge = root / "seed_Sora"
+            bridge = root / "AP_12345678-1"
             slot = {"bridge": {"locations": [{"bridge_key": "chest", "ap_location_id": 10}]},
                     "kh3_seed": {"slot": 1, "seed_name": "seed", "all_players": ["Sora"],
                                  "secret_reports": {"text": ["hint"]}}}
@@ -496,7 +495,7 @@ class TestOrderedPublication(unittest.TestCase):
             fixtures.atomic_write_json(bridge / "game_state.json", state)
             writes = Mock(wraps=fixtures.atomic_write_json)
             service = fixtures.TestBridgeSyncService.build_service(atomic_write_json=writes)
-            source = BridgeInitializationInput(slot, root, "seed", "Sora", bridge, {10}, {10}, False)
+            source = BridgeInitializationInput(slot, root, "12345678", 1, bridge, {10}, {10}, False)
             with patch.object(service, "load_optional_json", wraps=service.load_optional_json) as read:
                 service.initialize(source)
                 self.assertEqual([call.args[0].name for call in read.call_args_list],
@@ -514,10 +513,10 @@ class TestOrderedPublication(unittest.TestCase):
 
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            bridge = root / "seed_Sora"
+            bridge = root / "AP_12345678-1"
             bridge.mkdir()
             slot = {"bridge": {"locations": []}, "kh3_seed": {"slot": 1}}
-            source = BridgeInitializationInput(slot, root, "seed", "Sora", bridge, set(), set(), False)
+            source = BridgeInitializationInput(slot, root, "12345678", 1, bridge, set(), set(), False)
             pipe = register(bridge)
             try:
                 ctx = client.KH3Context.__new__(client.KH3Context)

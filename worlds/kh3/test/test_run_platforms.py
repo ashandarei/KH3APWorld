@@ -10,14 +10,14 @@ import pytest
 
 from ..Client import KH3Context
 from ..client_support.run_manager import KH3RunManagerError, KH3RunManagerService
-from ..client_support.seed_guard import SeedGuardService
 from .test_auto_activation import NEW, write_pak
 
 
 def manager(root, platform, **kwargs):
+    kwargs.setdefault("seed_save_root", lambda: root / "Saves" / platform)
     return KH3RunManagerService(
         run_root=root / "runs", bridge_root=root / "bridge",
-        mods_dir=root / platform / "mods", save_dir=root / platform / "saves",
+        mods_dir=root / platform / "mods",
         process_running=lambda: False, platform=platform, **kwargs,
     )
 
@@ -29,22 +29,21 @@ def enroll(service, port=38281):
     ).run
 
 
-def test_same_seed_has_independent_platform_records_snapshots_and_active_markers(tmp_path):
+def test_same_seed_has_independent_platform_records_saves_and_active_markers(tmp_path):
     steam, egs = manager(tmp_path, "steam"), manager(tmp_path, "egs")
     steam_run, egs_run = enroll(steam), enroll(egs)
     assert steam_run.run_id != egs_run.run_id
-    assert steam_run.save_snapshot_dir != egs_run.save_snapshot_dir
+    assert steam_run.seed_save_dir != egs_run.seed_save_dir
     relative = Path("kh3sv2/data/KHIII_slot1.bin")
     for service, run, contents in ((steam, steam_run, b"steam"), (egs, egs_run, b"egs")):
-        live = service.save_dir / relative
+        live = run.seed_save_dir / relative
         live.parent.mkdir(parents=True)
         live.write_bytes(contents)
-        service._snapshot_current_save(run, service.save_dir)
-        service.activate(run.run_id, active_save_seed_id=NEW, active_save_run_id=run.run_id)
+        service.activate(run.run_id)
         payload = json.loads((run.run_dir / "run.json").read_text())
         assert payload["platform"] == service.platform
-    assert (steam_run.save_snapshot_dir / relative).read_bytes() == b"steam"
-    assert (egs_run.save_snapshot_dir / relative).read_bytes() == b"egs"
+    assert (steam_run.seed_save_dir / relative).read_bytes() == b"steam"
+    assert (egs_run.seed_save_dir / relative).read_bytes() == b"egs"
     assert steam._active_run_path != egs._active_run_path
     assert manager(tmp_path, "steam").active_connection_profile().run_id == steam_run.run_id
     assert manager(tmp_path, "egs").active_connection_profile().run_id == egs_run.run_id
@@ -56,7 +55,28 @@ def test_same_seed_has_independent_platform_records_snapshots_and_active_markers
         steam.activate(egs_run.run_id)
     with pytest.raises(KH3RunManagerError, match="another platform"):
         steam.delete_inactive_run(egs_run.run_id, expected_active_run_id=steam_run.run_id)
-    assert (egs_run.save_snapshot_dir / relative).read_bytes() == b"egs"
+    assert (egs_run.seed_save_dir / relative).read_bytes() == b"egs"
+
+
+def test_bridge_inventory_and_deletion_stay_with_the_selected_store(tmp_path):
+    steam, egs = manager(tmp_path, "steam"), manager(tmp_path, "egs")
+    steam_run, egs_run = enroll(steam), enroll(egs)
+    legacy = tmp_path / "bridge" / f"{NEW}_Sora"
+    legacy.mkdir(parents=True)
+    (legacy / "kh3_ap_seed_metadata.json").write_text(json.dumps({"seed": NEW, "slot": 1, "slot_name": "Sora"}))
+    for service, run in ((steam, steam_run), (egs, egs_run)):
+        bridge = tmp_path / "bridge" / service.platform / f"AP_{NEW}-1"
+        assert service.bridge_root / run.bridge_dir_name == bridge
+        bridge.mkdir(parents=True)
+        (bridge / "state.json").write_text(service.platform)
+        assert service.get_run(run.run_id).bridge_dirs == (bridge,)
+    assert not steam.get_run(egs_run.run_id).bridge_dirs
+    assert not egs.get_run(steam_run.run_id).bridge_dirs
+    result = steam.delete_run(steam_run.run_id, allow_active=True)
+    assert result.removed_bridge_dirs == 1
+    assert not (steam.bridge_root / steam_run.bridge_dir_name).exists()
+    assert (egs.bridge_root / egs_run.bridge_dir_name / "state.json").read_text() == "egs"
+    assert (legacy / "kh3_ap_seed_metadata.json").exists()
 
 
 def test_runtime_platform_change_invalidates_inventory_and_connection_profile(tmp_path):
@@ -66,7 +86,6 @@ def test_runtime_platform_change_invalidates_inventory_and_connection_profile(tm
     service = KH3RunManagerService(
         run_root=tmp_path / "runs", bridge_root=tmp_path / "bridge",
         mods_dir=lambda: tmp_path / selected[0] / "mods",
-        save_dir=lambda: tmp_path / selected[0] / "saves",
         process_running=lambda: False, platform=lambda: selected[0],
     )
     assert service.active_connection_profile().run_id == steam_run.run_id
@@ -91,8 +110,8 @@ def test_connected_manual_deletion_crosses_platforms_but_automatic_cleanup_does_
     bridge = service.bridge_root / active.bridge_dir_name
     bridge.mkdir(parents=True)
     (bridge / "state.json").write_text("{}")
-    target.save_snapshot_dir.mkdir(parents=True)
-    (target.save_snapshot_dir / "KHIII_slot1.bin").write_bytes(b"stored AP save")
+    target.seed_save_dir.mkdir(parents=True)
+    (target.seed_save_dir / "KHIII_slot1.bin").write_bytes(b"stored AP save")
     service.process_running = lambda: True
     ctx = KH3Context.__new__(KH3Context)
     ctx.bridge_dir = bridge
@@ -123,29 +142,10 @@ def test_connected_manual_deletion_crosses_platforms_but_automatic_cleanup_does_
     assert ctx.kh3_run_action_running is (action == "automatic")
 
 
-def test_legacy_record_is_reused_only_for_proven_platform(tmp_path):
-    legacy = manager(tmp_path, "")
-    old = enroll(legacy)
-    # Only randomizer-owned metadata supplies this association; no save-file inference.
-    def infer():
-        return {old.run_id: 'egs'}
-    egs = manager(tmp_path, "egs", legacy_platforms=infer)
-    steam = manager(tmp_path, "steam", legacy_platforms=infer)
-    assert enroll(egs).run_id == old.run_id
-    assert enroll(steam).run_id != old.run_id
-    payload = json.loads((old.run_dir / "run.json").read_text())
-    assert payload["platform"] == "egs"
-
-
-def test_legacy_platform_inference_rejects_shared_or_unknown_scope():
-    def record(run):
-        return {"seed_id": NEW, "guard_version": 2, "run_id": run}
-    assert SeedGuardService.legacy_run_platforms({"save_seed_associations": {
-        "C:/saves/Steam/123/SaveGames": record("shared"),
-        "C:/saves/Epic Games Store/abc/SaveGames": record("shared"),
-        "C:/saves/Steam/456/SaveGames": record("steam-only"),
-        "C:/unknown": record("unknown"),
-    }}) == {"steam-only": "steam"}
+def test_unscoped_run_is_not_reused_for_either_store(tmp_path):
+    old = enroll(manager(tmp_path, ""))
+    assert enroll(manager(tmp_path, "egs")).run_id != old.run_id
+    assert enroll(manager(tmp_path, "steam")).run_id != old.run_id
 
 
 def test_platform_hover_uses_existing_columns_and_changes_with_row():
@@ -188,16 +188,3 @@ def test_connection_profile_edit_keeps_platform_identity(tmp_path):
     assert updated.platform == "steam"
     assert "--steam--" in updated.run_id
     assert updated.run_id != run.run_id
-
-
-def test_proven_legacy_active_marker_survives_multiple_server_profiles(tmp_path):
-    legacy = manager(tmp_path, "")
-    first = enroll(legacy)
-    second = legacy.ensure_pak_managed(
-        legacy.mods_dir / first.pak_name, expected_seed_id=NEW,
-        server_address="other.example:38281", connection_slot_name="Sora",
-    ).run
-    legacy._write_active_run_id(second.run_id)
-    egs = manager(tmp_path, "egs", legacy_platforms=lambda: {first.run_id: "egs", second.run_id: "egs"})
-    write_pak(egs.mods_dir, NEW)
-    assert egs.active_connection_profile().run_id == second.run_id

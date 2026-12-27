@@ -143,7 +143,7 @@ def test_patch_action_installs_configuration_for_selected_account(save_dir):
     ctx = KH3Context.__new__(KH3Context)
     ctx.kh3_dir = save_dir.parents[3]
     ctx.bridge_dir = None
-    ctx.bridge_save_dir = save_dir
+    ctx.config_save_dir = save_dir
     ctx.probe_config_path = None
     ctx._get_client_status_presenter = lambda: SimpleNamespace(invalidate_runtime_status_cache=Mock())
     with patch(

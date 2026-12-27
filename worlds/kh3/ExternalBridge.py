@@ -34,7 +34,7 @@ from .bridge_support.runtime_snapshots import native_process_pid
 from .bridge_support.time import parse_utc_datetime
 from .BridgeSession import KH3BridgeSession
 from .platform_support import process_status as _process_status
-from .platform_support.save_paths import default_save_directory, normalize_save_directory
+from .platform_support.save_paths import normalize_save_directory
 from .RuntimeProfiler import configure_python_profiler, record_python_profile_sample
 from .transport.pipe_transport import transport_for
 
@@ -581,16 +581,6 @@ class RuntimeSavepointBackend:
         except KeyboardInterrupt:
             self.reporter.write()
             return 0
-
-
-class RuntimeLootEventsBackend:
-    def __init__(self, poll_interval: float = 0.5, reporter: BridgeReporter | None = None):
-        self.poll_interval = poll_interval
-        self.reporter = reporter or _default_reporter()
-
-
-    def run(self, session: KH3BridgeSession, status_writer: BridgeRuntimeStatusWriter | None = None) -> int:
-        return SaveFilesBackend(default_save_directory(), self.poll_interval, reporter=self.reporter).run(session, status_writer)
 
 
 def _load_external_bridge_cli():

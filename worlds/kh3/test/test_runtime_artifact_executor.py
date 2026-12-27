@@ -41,15 +41,11 @@ def execution(monkeypatch):
         saves=Mock(return_value=Path("selected-saves")),
         invalidate_runtime=Mock(),
         invalidate_goa=Mock(),
-        restore_vanilla=Mock(),
-        disconnect_after_restore=Mock(),
+        disconnect_after_uninstall=Mock(),
         ensure_goa=Mock(),
         configure_probe=Mock(),
     )
     planner = Mock()
-    planner.plan_restore_report.return_value = RuntimeArtifactPlan(
-        (RuntimeArtifactAction(Kind.DISCONNECT_AFTER_RESTORE),)
-    )
     planner.plan_uninstall_report.return_value = RuntimeArtifactPlan()
     monkeypatch.setattr(executor_module, "provision_host", Mock())
     install = Mock(return_value={"status": "ok"})
@@ -150,15 +146,6 @@ def test_uninstall_report_runs_after_both_inspection_caches_are_invalidated(exec
     assert events == ["runtime", "goa", "report"]
 
 
-def test_restore_report_can_disconnect_only_after_restore_returns(execution):
-    executor, callbacks, _, _, _, _, _ = execution
-    events = []
-    callbacks.restore_vanilla.side_effect = lambda: events.append("restore") or {}
-    callbacks.disconnect_after_restore.side_effect = lambda: events.append("disconnect")
-    executor.apply(RuntimeArtifactAction(Kind.RESTORE_VANILLA_SAVES))
-    assert events == ["restore", "disconnect"]
-
-
 @pytest.fixture
 def executor(tmp_path):
     bridge = tmp_path / "bridge"
@@ -170,8 +157,7 @@ def executor(tmp_path):
         saves=lambda: tmp_path / "saves",
         invalidate_runtime=Mock(),
         invalidate_goa=Mock(),
-        restore_vanilla=Mock(),
-        disconnect_after_restore=Mock(),
+        disconnect_after_uninstall=Mock(),
         ensure_goa=Mock(),
         configure_probe=Mock(),
     )

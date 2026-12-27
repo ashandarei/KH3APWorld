@@ -36,18 +36,6 @@ def _write_seed_pak(root: Path, *, seed: str, player: int, slot: str) -> Path:
     return path
 
 
-class _FailTargetSaveInstallService(KH3RunManagerService):
-    def __init__(self, **kwargs) -> None:
-        super().__init__(**kwargs)
-        self.move_calls = 0
-
-    def _move_gameplay_save_files(self, source: Path, destination: Path) -> int:
-        self.move_calls += 1
-        if self.move_calls == 2:
-            raise OSError("synthetic target save install failure")
-        return super()._move_gameplay_save_files(source, destination)
-
-
 class KH3RunManagerTest(unittest.TestCase):
     def test_inventory_ignores_incompatible_optional_bridge_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -57,7 +45,7 @@ class KH3RunManagerTest(unittest.TestCase):
             imported = service.import_pak(source)
             invalid = empty_wire_slot_data()
             invalid["location_catalog"]["sha256"] = "0" * 64
-            bridge = service.bridge_root / "11111111111111111111_Sora"
+            bridge = service.bridge_root / "AP_11111111111111111111-1"
             bridge.mkdir(parents=True)
             (bridge / "slot_data.json").write_text(json.dumps(invalid))
             unrelated = service.bridge_root / "unrelated"
@@ -79,7 +67,7 @@ class KH3RunManagerTest(unittest.TestCase):
             run_root=root / "user" / "kh3" / "runs",
             bridge_root=root / "user" / "kh3" / "bridge",
             mods_dir=root / "game" / "Content" / "Paks" / "~mods",
-            save_dir=root / "saves" / "SaveGames",
+            seed_save_root=lambda: root / "Saves" / "egs",
             process_running=(running if callable(running) else lambda: bool(running)),
             now_utc=lambda: "2026-08-08T12:00:00Z",
         )
@@ -215,7 +203,7 @@ class KH3RunManagerTest(unittest.TestCase):
 
             with patch.object(
                 service,
-                "_has_gameplay_save_files",
+                "_iter_gameplay_save_files",
                 side_effect=AssertionError("cached inventory recursively scanned saves"),
             ):
                 self.assertEqual(len(service.list_runs()), 1)
@@ -429,12 +417,12 @@ class KH3RunManagerTest(unittest.TestCase):
             self.assertEqual(moved_port.server_address, "wss://archipelago.gg:50005")
             self.assertEqual(moved_port.room_url, "https://archipelago.gg/room/example")
             self.assertEqual(local.connection_host, "127.0.0.1")
-            self.assertEqual(archipelago.bridge_dir_name, "78815585780120999120_SaveMgrTest")
+            self.assertEqual(archipelago.bridge_dir_name, "AP_78815585780120999120-1")
             self.assertEqual(local.bridge_dir_name, archipelago.bridge_dir_name)
             self.assertEqual(len(service.list_runs()), 2)
             copy_file.assert_not_called()
 
-    def test_restart_ignores_legacy_connection_suffix_in_bridge_manifest(self) -> None:
+    def test_bridge_name_is_derived_without_storing_it_in_the_run_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             service = self._service(root)
@@ -450,21 +438,21 @@ class KH3RunManagerTest(unittest.TestCase):
                 connection_slot_name="SaveMgrTest",
             )
             manifest_path = profile.run_dir / "run.json"
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            manifest["bridge_dir_name"] = "78815585780120999120_SaveMgrTest--a912aaf4eab5"
-            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-
+            self.assertNotIn("bridge_dir_name", json.loads(manifest_path.read_text(encoding="utf-8")))
             restarted_service = self._service(root)
-            restarted = restarted_service.get_run(profile.run_id)
-            restarted_service.ensure_pak_managed(
+            restarted = restarted_service.ensure_pak_managed(
                 source,
                 server_address="127.0.0.1:38283",
                 connection_slot_name="SaveMgrTest",
+            ).run
+            self.assertEqual(restarted.bridge_dir_name, "AP_78815585780120999120-1")
+            edited = restarted_service.update_connection_profile(
+                restarted.run_id, slot_name="NewLogin", server="localhost", port="38284", room_url="",
             )
-            normalized_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-
-            self.assertEqual(restarted.bridge_dir_name, "78815585780120999120_SaveMgrTest")
-            self.assertEqual(normalized_manifest["bridge_dir_name"], restarted.bridge_dir_name)
+            activated = restarted_service.activate(edited.run_id).run
+            self.assertEqual(activated.bridge_dir_name, restarted.bridge_dir_name)
+            payload = json.loads((activated.run_dir / "run.json").read_text(encoding="utf-8"))
+            self.assertNotIn("bridge_dir_name", payload)
 
     def test_identical_seed_pak_profiles_keep_live_saves_in_place(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -482,7 +470,7 @@ class KH3RunManagerTest(unittest.TestCase):
                 connection_slot_name="SaveMgrTest",
             ).run
             archipelago = service.activate(archipelago.run_id, require_no_installed_pak=True).run
-            live_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
+            live_save = (root / "saves" / "SaveGames") / "kh3sv2" / "data" / "KHIII_slot1.bin"
             live_save.parent.mkdir(parents=True, exist_ok=True)
             live_save.write_bytes(b"archipelago-progress")
 
@@ -493,8 +481,6 @@ class KH3RunManagerTest(unittest.TestCase):
             ).run
             service.activate(
                 local.run_id,
-                active_save_seed_id=archipelago.seed_id,
-                active_save_run_id=archipelago.run_id,
             )
 
             self.assertEqual(live_save.read_bytes(), b"archipelago-progress")
@@ -502,248 +488,27 @@ class KH3RunManagerTest(unittest.TestCase):
             live_save.write_bytes(b"local-progress")
             restored = service.activate(
                 archipelago.run_id,
-                active_save_seed_id=local.seed_id,
-                active_save_run_id=local.run_id,
             )
             self.assertEqual(live_save.read_bytes(), b"local-progress")
             self.assertFalse(restored.switched)
-            self.assertFalse(service.get_run(archipelago.run_id).has_save)
-            self.assertFalse(service.get_run(local.run_id).has_save)
             self.assertTrue(service.get_run(archipelago.run_id).active)
             self.assertFalse(service.get_run(local.run_id).active)
 
-    def test_suspend_installed_run_preserves_pak_and_current_save_before_removing_live_pak(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            service = self._service(root)
-            installed = _write_seed_pak(
-                service.mods_dir,
-                seed="11111111111111111111",
-                player=1,
-                slot="Current",
-            )
-            current_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            current_save.parent.mkdir(parents=True)
-            current_save.write_bytes(b"current-run")
-
-            result = service.suspend_installed_run(active_save_seed_id="11111111111111111111")
-
-            self.assertFalse(installed.exists())
-            self.assertFalse(result.run.active)
-            self.assertFalse(result.run.installed)
-            self.assertEqual(result.saved_current_files, 1)
-            self.assertTrue(result.run.managed_pak_path.is_file())
-            self.assertEqual(result.run.managed_pak_path.read_bytes(), b"P" * KH3_MINIMUM_SEED_PAK_SIZE_BYTES)
-            self.assertEqual(
-                (result.run.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot1.bin").read_bytes(),
-                b"current-run",
-            )
-            self.assertEqual(current_save.read_bytes(), b"current-run")
-            self.assertEqual(result.save_run.run_id, result.run.run_id)
-
-    def test_suspend_routes_mismatched_live_saves_to_their_managed_run(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            service = self._service(root)
-            installed = _write_seed_pak(
-                service.mods_dir,
-                seed="20724977911793543445",
-                player=1,
-                slot="Installed",
-            )
-            matching = service.import_pak(_write_seed_pak(
-                root / "downloads",
-                seed="78815585780120999120",
-                player=1,
-                slot="Matching",
-            ))
-            live_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            live_save.parent.mkdir(parents=True)
-            live_save.write_bytes(b"matching-run-progress")
-
-            result = service.suspend_installed_run(active_save_seed_id=matching.seed_id)
-
-            self.assertFalse(installed.exists())
-            self.assertEqual(result.run.seed_id, "20724977911793543445")
-            self.assertEqual(result.save_run.run_id, matching.run_id)
-            self.assertEqual(result.saved_current_files, 1)
-            self.assertEqual(
-                (matching.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot1.bin").read_bytes(),
-                b"matching-run-progress",
-            )
-            self.assertFalse(
-                (result.run.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot1.bin").exists()
-            )
-            self.assertTrue(any("matching run" in warning for warning in result.warnings))
-
-    def test_suspend_keeps_live_pak_when_mismatched_save_run_is_not_managed(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            service = self._service(root)
-            installed = _write_seed_pak(
-                service.mods_dir,
-                seed="20724977911793543445",
-                player=1,
-                slot="Installed",
-            )
-            live_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            live_save.parent.mkdir(parents=True)
-            live_save.write_bytes(b"unmatched-progress")
-
-            with self.assertRaisesRegex(KH3RunManagerError, "no matching managed run"):
-                service.suspend_installed_run(active_save_seed_id="78815585780120999120")
-
-            self.assertTrue(installed.is_file())
-            self.assertEqual(live_save.read_bytes(), b"unmatched-progress")
-
-    def test_activate_recovers_when_live_saves_match_target_but_installed_pak_is_stale(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            service = self._service(root)
-            stale_installed = _write_seed_pak(
-                service.mods_dir,
-                seed="20724977911793543445",
-                player=1,
-                slot="Stale",
-            )
-            target = service.import_pak(_write_seed_pak(
-                root / "downloads",
-                seed="78815585780120999120",
-                player=1,
-                slot="Target",
-            ))
-            live_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            live_save.parent.mkdir(parents=True)
-            live_save.write_bytes(b"target-live-progress")
-
-            result = service.activate(target.run_id, active_save_seed_id=target.seed_id)
-
-            self.assertTrue(result.switched)
-            self.assertFalse(stale_installed.exists())
-            self.assertTrue((service.mods_dir / target.pak_name).is_file())
-            self.assertEqual(live_save.read_bytes(), b"target-live-progress")
-            self.assertFalse(service.get_run(target.run_id).has_save)
-            self.assertEqual(result.saved_current_files, 0)
-
-    def test_activate_installed_target_preserves_previous_seed_saves(self) -> None:
-        for resume_target in (False, True):
-            with self.subTest(resume_target=resume_target), tempfile.TemporaryDirectory() as temp_dir:
-                root = Path(temp_dir)
-                service = self._service(root)
-                old = service.import_pak(_write_seed_pak(
-                    root / "downloads", seed="11111111111111111111", player=1, slot="Old",
-                ))
-                target = service.import_pak(_write_seed_pak(
-                    service.mods_dir, seed="22222222222222222222", player=1, slot="New",
-                ))
-                self.assertTrue(service.get_run(target.run_id).active)
-                relative_save = Path("kh3sv2/data/KHIII_slot1.bin")
-                live_save = service.save_dir / relative_save
-                live_save.parent.mkdir(parents=True)
-                live_save.write_bytes(b"old-seed-progress")
-                if resume_target:
-                    stored = target.save_snapshot_dir / relative_save
-                    stored.parent.mkdir(parents=True)
-                    stored.write_bytes(b"new-seed-progress")
-
-                result = service.activate(
-                    target.run_id, active_save_seed_id=old.seed_id, active_save_run_id=old.run_id,
-                )
-
-                self.assertTrue(result.switched)
-                self.assertEqual((old.save_snapshot_dir / relative_save).read_bytes(), b"old-seed-progress")
-                self.assertEqual(result.restored_target_files, int(resume_target))
-                if resume_target:
-                    self.assertEqual(live_save.read_bytes(), b"new-seed-progress")
-                else:
-                    self.assertFalse(live_save.exists())
-                self.assertTrue(service.get_run(target.run_id).active)
-
-    def test_activate_restores_same_installed_run_snapshot_into_empty_live_folder(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            service = self._service(root)
-            target = service.import_pak(_write_seed_pak(
-                root / "downloads",
-                seed="78815585780120999120",
-                player=1,
-                slot="Target",
-            ))
-            stored_save = target.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            stored_save.parent.mkdir(parents=True)
-            stored_save.write_bytes(b"stored-target-progress")
-            _write_seed_pak(
-                service.mods_dir,
-                seed=target.seed_id,
-                player=target.player,
-                slot=target.slot_name,
-            )
-
-            result = service.activate(
-                target.run_id,
-                active_save_seed_id=target.seed_id,
-                active_save_run_id=target.run_id,
-            )
-
-            live_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            self.assertTrue(result.switched)
-            self.assertEqual(result.saved_current_files, 0)
-            self.assertEqual(result.restored_target_files, 1)
-            self.assertEqual(live_save.read_bytes(), b"stored-target-progress")
-            self.assertEqual(stored_save.read_bytes(), b"stored-target-progress")
-
-    def test_switch_snapshots_current_run_and_restores_each_run_independently(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            service = self._service(root)
-            current_pak = _write_seed_pak(
-                service.mods_dir,
-                seed="11111111111111111111",
-                player=1,
-                slot="Current",
-            )
-            target_source = _write_seed_pak(
-                root / "downloads",
-                seed="22222222222222222222",
-                player=2,
-                slot="Target",
-            )
-            target = service.import_pak(target_source)
-            current_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            current_save.parent.mkdir(parents=True)
-            current_save.write_bytes(b"current-run")
-            safe_file = service.save_dir / "steam_autocloud.vdf"
-            safe_file.write_text("safe", encoding="utf-8")
-
-            first = service.activate(target.run_id)
-
-            self.assertTrue(first.switched)
-            self.assertEqual(first.saved_current_files, 1)
-            self.assertEqual(first.restored_target_files, 0)
-            self.assertFalse(current_pak.exists())
-            self.assertTrue((service.mods_dir / target.pak_name).is_file())
-            self.assertFalse(current_save.exists())
-            self.assertEqual(safe_file.read_text(encoding="utf-8"), "safe")
-
-            current_run = next(run for run in service.list_runs() if run.slot_name == "Current")
-            self.assertTrue((current_run.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot1.bin").is_file())
-            target_live_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot2.bin"
-            target_live_save.parent.mkdir(parents=True, exist_ok=True)
-            target_live_save.write_bytes(b"target-run")
-
-            second = service.activate(current_run.run_id)
-
-            self.assertEqual(second.saved_current_files, 1)
-            self.assertEqual(second.restored_target_files, 1)
-            self.assertEqual(current_save.read_bytes(), b"current-run")
-            self.assertFalse(target_live_save.exists())
-            stored_target = service.get_run(target.run_id)
-            self.assertEqual(
-                (stored_target.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot2.bin").read_bytes(),
-                b"target-run",
-            )
-            installed = list(service.mods_dir.glob("*.pak"))
-            self.assertEqual([path.name for path in installed], [current_run.pak_name])
+    def test_suspend_preserves_pak_and_leaves_saves_in_place(self):
+        with tempfile.TemporaryDirectory() as temp:
+            service = self._service(Path(temp))
+            pak = _write_seed_pak(service.mods_dir, seed="11111111111111111111", player=1, slot="Sora")
+            run = service.import_pak(pak)
+            result = service.activate(run.run_id)
+            save = result.run.seed_save_dir / "RandomizerLevelUp.sav"
+            save.write_bytes(b"current")
+            suspended = service.suspend_installed_run()
+            self.assertFalse(pak.exists())
+            self.assertTrue(suspended.run.managed_pak_path.is_file())
+            self.assertIsNone(service._read_active_run_id())
+            self.assertEqual(save.read_bytes(), b"current")
+            self.assertFalse((run.run_dir / "save").exists())
+            self.assertEqual(service.activate(run.run_id).run.seed_save_dir, save.parent)
 
     def test_switch_refuses_to_touch_files_while_kh3_is_running(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -761,7 +526,7 @@ class KH3RunManagerTest(unittest.TestCase):
                 player=2,
                 slot="Target",
             ))
-            current_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
+            current_save = (root / "saves" / "SaveGames") / "kh3sv2" / "data" / "KHIII_slot1.bin"
             current_save.parent.mkdir(parents=True)
             current_save.write_bytes(b"current")
 
@@ -775,7 +540,7 @@ class KH3RunManagerTest(unittest.TestCase):
     def test_switch_aborts_staged_work_if_kh3_starts_before_commit(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            process_states = iter((False, False, True))
+            process_states = iter((False, True))
             service = self._service(root, running=lambda: next(process_states))
             current_pak = _write_seed_pak(
                 service.mods_dir,
@@ -789,7 +554,7 @@ class KH3RunManagerTest(unittest.TestCase):
                 player=2,
                 slot="Target",
             ))
-            current_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
+            current_save = (root / "saves" / "SaveGames") / "kh3sv2" / "data" / "KHIII_slot1.bin"
             current_save.parent.mkdir(parents=True)
             current_save.write_bytes(b"current")
 
@@ -800,74 +565,10 @@ class KH3RunManagerTest(unittest.TestCase):
             self.assertEqual(current_save.read_bytes(), b"current")
             self.assertFalse((service.mods_dir / target.pak_name).exists())
             temporary_save_dirs = [
-                path for path in service.save_dir.parent.iterdir()
-                if path.name.startswith(f".{service.save_dir.name}-kh3-run-")
+                path for path in (root / "saves").iterdir()
+                if path.name.startswith(".SaveGames-kh3-run-")
             ]
             self.assertEqual(temporary_save_dirs, [])
-
-    def test_switch_retains_previous_snapshot_if_kh3_starts_during_save_copy(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            process_states = iter((False, True))
-            service = self._service(root, running=lambda: next(process_states))
-            current_pak = _write_seed_pak(
-                service.mods_dir,
-                seed="11111111111111111111",
-                player=1,
-                slot="Current",
-            )
-            current = service.import_pak(current_pak)
-            previous_snapshot = current.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            previous_snapshot.parent.mkdir(parents=True)
-            previous_snapshot.write_bytes(b"previous-snapshot")
-            target = service.import_pak(_write_seed_pak(
-                root / "downloads",
-                seed="22222222222222222222",
-                player=2,
-                slot="Target",
-            ))
-            current_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            current_save.parent.mkdir(parents=True)
-            current_save.write_bytes(b"current-live-save")
-
-            with self.assertRaisesRegex(KH3RunManagerError, "started while the current run was being saved"):
-                service.activate(target.run_id)
-
-            self.assertTrue(current_pak.is_file())
-            self.assertEqual(current_save.read_bytes(), b"current-live-save")
-            self.assertEqual(previous_snapshot.read_bytes(), b"previous-snapshot")
-            self.assertFalse((service.mods_dir / target.pak_name).exists())
-
-    def test_switch_rolls_back_current_pak_and_save_when_target_restore_fails(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            service = self._service(root, service_type=_FailTargetSaveInstallService)
-            current_pak = _write_seed_pak(
-                service.mods_dir,
-                seed="11111111111111111111",
-                player=1,
-                slot="Current",
-            )
-            target = service.import_pak(_write_seed_pak(
-                root / "downloads",
-                seed="22222222222222222222",
-                player=2,
-                slot="Target",
-            ))
-            target_snapshot = target.save_snapshot_dir / "kh3sv2" / "data" / "KHIII_slot2.bin"
-            target_snapshot.parent.mkdir(parents=True)
-            target_snapshot.write_bytes(b"target")
-            current_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            current_save.parent.mkdir(parents=True)
-            current_save.write_bytes(b"current")
-
-            with self.assertRaisesRegex(KH3RunManagerError, "synthetic target save install failure"):
-                service.activate(target.run_id)
-
-            self.assertTrue(current_pak.is_file())
-            self.assertEqual(current_save.read_bytes(), b"current")
-            self.assertFalse((service.mods_dir / target.pak_name).exists())
-            self.assertEqual([path.name for path in service.mods_dir.glob("*.pak")], [current_pak.name])
 
     def test_switch_without_active_ap_pak_keeps_unidentified_gameplay_saves(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -879,11 +580,11 @@ class KH3RunManagerTest(unittest.TestCase):
                 player=2,
                 slot="Target",
             ))
-            live_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
+            live_save = (root / "saves" / "SaveGames") / "kh3sv2" / "data" / "KHIII_slot1.bin"
             live_save.parent.mkdir(parents=True)
             live_save.write_bytes(b"possibly-vanilla")
             vanilla_backup = (
-                service.save_dir.parent
+                (root / "saves")
                 / "SaveGames-vanilla-backup"
                 / "kh3sv2"
                 / "data"
@@ -897,36 +598,6 @@ class KH3RunManagerTest(unittest.TestCase):
             self.assertEqual(live_save.read_bytes(), b"possibly-vanilla")
             self.assertEqual(vanilla_backup.read_bytes(), b"protected-vanilla")
             self.assertTrue((service.mods_dir / target.pak_name).exists())
-
-    def test_switch_refuses_installed_pak_that_disagrees_with_save_association(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            service = self._service(root)
-            current_pak = _write_seed_pak(
-                service.mods_dir,
-                seed="11111111111111111111",
-                player=1,
-                slot="Current",
-            )
-            target = service.import_pak(_write_seed_pak(
-                root / "downloads",
-                seed="22222222222222222222",
-                player=2,
-                slot="Target",
-            ))
-            current_save = service.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            current_save.parent.mkdir(parents=True)
-            current_save.write_bytes(b"current")
-
-            with self.assertRaisesRegex(KH3RunManagerError, "active saves are associated with seed"):
-                service.activate(
-                    target.run_id,
-                    active_save_seed_id="33333333333333333333",
-                )
-
-            self.assertTrue(current_pak.is_file())
-            self.assertEqual(current_save.read_bytes(), b"current")
-            self.assertFalse((service.mods_dir / target.pak_name).exists())
 
     def test_delete_inactive_run_removes_managed_storage_and_matching_bridge_only(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -945,10 +616,10 @@ class KH3RunManagerTest(unittest.TestCase):
                 slot="ActiveRun",
             )
             active = service.import_pak(active_pak)
-            bridge_dir = service.bridge_root / "11111111111111111111_OldRun"
+            bridge_dir = service.bridge_root / "AP_11111111111111111111-1"
             bridge_dir.mkdir(parents=True)
             (bridge_dir / "state.json").write_text("{}", encoding="utf-8")
-            vanilla_backup = service.save_dir.parent / "SaveGames-vanilla-backup"
+            vanilla_backup = (root / "saves") / "SaveGames-vanilla-backup"
             vanilla_backup.mkdir(parents=True)
             (vanilla_backup / "KHIII_slot4.bin").write_bytes(b"vanilla")
 
@@ -1069,7 +740,7 @@ class KH3RunManagerTest(unittest.TestCase):
                 player=2,
                 slot="OtherRun",
             )
-            target_bridge = service.bridge_root / "45255042336741484925_KH3EGSTest"
+            target_bridge = service.bridge_root / "AP_45255042336741484925-1"
             target_bridge.mkdir(parents=True)
             (target_bridge / "state.json").write_text("{}", encoding="utf-8")
             target = next(run for run in service.list_runs() if run.seed_id == "45255042336741484925")
@@ -1125,18 +796,15 @@ class KH3RunManagerTest(unittest.TestCase):
             )
             active = service.import_pak(installed_pak)
             service._write_active_run_id(active.run_id)
-            active_save = service.save_dir / "RandomizerEvents.sav"
-            safe_setting = service.save_dir / "steam_autocloud.vdf"
+            active_save = active.seed_save_dir / "RandomizerEvents.sav"
+            safe_setting = active.seed_save_dir / "steam_autocloud.vdf"
             active_save.parent.mkdir(parents=True)
             active_save.write_bytes(b"active-ap-save")
             safe_setting.write_text("safe", encoding="utf-8")
-            snapshot = active.save_snapshot_dir / "RandomizerLevelUp.sav"
-            snapshot.parent.mkdir(parents=True)
-            snapshot.write_bytes(b"stored-ap-save")
             bridge_dir = service.bridge_root / active.bridge_dir_name
             bridge_dir.mkdir(parents=True)
             (bridge_dir / "state.json").write_text("{}", encoding="utf-8")
-            vanilla_backup = service.save_dir.parent / "SaveGames-vanilla-backup"
+            vanilla_backup = (root / "saves") / "SaveGames-vanilla-backup"
             vanilla_backup.mkdir(parents=True)
             (vanilla_backup / "KHIII_slot4.bin").write_bytes(b"vanilla")
 
@@ -1144,9 +812,6 @@ class KH3RunManagerTest(unittest.TestCase):
                 active.run_id,
                 active_bridge_dir=bridge_dir,
                 allow_active=True,
-                save_dir_override=service.save_dir,
-                active_save_seed_id=active.seed_id,
-                active_save_run_id=active.run_id,
             )
 
             self.assertTrue(result.removed_run)
@@ -1162,34 +827,6 @@ class KH3RunManagerTest(unittest.TestCase):
             self.assertEqual((vanilla_backup / "KHIII_slot4.bin").read_bytes(), b"vanilla")
             self.assertFalse((service.run_root / ".active-run.json").exists())
 
-    def test_delete_active_run_refuses_saves_owned_by_another_profile(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            service = self._service(root)
-            installed_pak = _write_seed_pak(
-                service.mods_dir,
-                seed="78815585780120999120",
-                player=1,
-                slot="SaveMgrTest",
-            )
-            active = service.import_pak(installed_pak)
-            active_save = service.save_dir / "RandomizerEvents.sav"
-            active_save.parent.mkdir(parents=True)
-            active_save.write_bytes(b"other-profile")
-
-            with self.assertRaisesRegex(KH3RunManagerError, "active saves belong to managed run"):
-                service.delete_run(
-                    active.run_id,
-                    allow_active=True,
-                    save_dir_override=service.save_dir,
-                    active_save_seed_id=active.seed_id,
-                    active_save_run_id=f"{active.run_id}--another-profile",
-                )
-
-            self.assertTrue(active.run_dir.is_dir())
-            self.assertTrue(installed_pak.is_file())
-            self.assertEqual(active_save.read_bytes(), b"other-profile")
-
     def test_delete_restored_vanilla_profile_clears_marker_without_touching_live_vanilla_save(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -1201,7 +838,7 @@ class KH3RunManagerTest(unittest.TestCase):
                 slot="SaveMgrTest",
             ))
             service._write_active_run_id(stored.run_id)
-            live_vanilla_save = service.save_dir / "KHIII_slot4.bin"
+            live_vanilla_save = (root / "saves" / "SaveGames") / "KHIII_slot4.bin"
             live_vanilla_save.parent.mkdir(parents=True)
             live_vanilla_save.write_bytes(b"restored-vanilla")
 
@@ -1225,7 +862,7 @@ class KH3RunManagerTest(unittest.TestCase):
                 slot="SaveMgrTest",
             )
             active = service.import_pak(installed_pak)
-            active_save = service.save_dir / "RandomizerEvents.sav"
+            active_save = active.seed_save_dir / "RandomizerEvents.sav"
             active_save.parent.mkdir(parents=True)
             active_save.write_bytes(b"restore-me")
             real_replace = os.replace
@@ -1242,9 +879,6 @@ class KH3RunManagerTest(unittest.TestCase):
                 service.delete_run(
                     active.run_id,
                     allow_active=True,
-                    save_dir_override=service.save_dir,
-                    active_save_seed_id=active.seed_id,
-                    active_save_run_id=active.run_id,
                 )
 
             self.assertTrue(active.run_dir.is_dir())
@@ -1262,7 +896,7 @@ class KH3RunManagerTest(unittest.TestCase):
                 player=1,
                 slot="OldRun",
             ))
-            bridge_dir = service.bridge_root / "11111111111111111111_OldRun"
+            bridge_dir = service.bridge_root / "AP_11111111111111111111-1"
             bridge_dir.mkdir(parents=True)
             (bridge_dir / "state.json").write_text("{}", encoding="utf-8")
 
@@ -1301,12 +935,11 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
             active=True,
             installed=True,
             pak_available=True,
-            has_save=True,
             run_dir=root / "run",
             managed_pak_path=root / "run" / "pak" / "seed.pak",
             installed_pak_path=root / "mods" / "seed.pak",
-            save_snapshot_dir=root / "run" / "save",
             bridge_dirs=(root / "bridge" / "target",),
+            seed_save_dir=root / "active" / "SaveGames",
         )
 
     def _context(self, root: Path, result: KH3RunActivationResult) -> tuple[KH3Context, Mock]:
@@ -1314,11 +947,7 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
         ctx.kh3_run_action_running = False
         ctx.kh3_run_action_label = ""
         ctx.bridge_dir = root / "bridge" / "current"
-        ctx.bridge_save_dir = root / "configured" / "SaveGames"
-        presenter = Mock()
-        presenter.active_runtime_save_directory.return_value = (root / "active" / "SaveGames", "runtime")
-        ctx._get_client_status_presenter = Mock(return_value=presenter)
-        ctx.save_seed_association_for_dir = Mock(return_value=("11111111111111111111", 2))
+        ctx.seed_save_dir = root / "configured" / "SaveGames"
         ctx.disconnect = AsyncMock()
         ctx.wait_for_integrated_bridge_shutdown = AsyncMock()
         service = Mock()
@@ -1333,7 +962,7 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             run = self._run(root)
-            result = KH3RunActivationResult(run, "old", True, 3, 4, root / "active" / "SaveGames")
+            result = KH3RunActivationResult(run, "old", True)
             ctx, service = self._context(root, result)
             status_updates: list[str] = []
             ctx._set_kh3_run_action_status = Mock(side_effect=status_updates.append)
@@ -1345,18 +974,13 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
             ctx.wait_for_integrated_bridge_shutdown.assert_awaited_once_with()
             service.activate.assert_called_once_with(
                 run.run_id,
-                save_dir_override=(root / "active" / "SaveGames").resolve(),
-                active_save_seed_id="11111111111111111111",
             )
-            ctx._apply_kh3_run_activation.assert_called_once_with(
-                result,
-                (root / "active" / "SaveGames").resolve(),
-            )
+            ctx._apply_kh3_run_activation.assert_called_once_with(result)
             ctx.try_initialize_offline_bridge_from_installed_pak.assert_called_once_with()
             self.assertEqual(status_updates, [
                 "Switching KH3 run...",
                 "Stopping the current KH3 save watcher...",
-                "Saving the current run and loading the selected saves...",
+                "Installing the selected seed pak...",
                 "Initializing the selected KH3 run...",
             ])
             self.assertTrue(ctx.disconnected_intentionally)
@@ -1366,7 +990,7 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             run = self._run(root)
-            result = KH3RunActivationResult(run, None, True, 0, 0, root / "active" / "SaveGames")
+            result = KH3RunActivationResult(run, None, True)
             ctx, service = self._context(root, result)
             previous_bridge = ctx.bridge_dir
             ctx.wait_for_integrated_bridge_shutdown.side_effect = RuntimeError("The save watcher is still running")
@@ -1382,7 +1006,7 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             run = self._run(root)
-            result = KH3RunActivationResult(run, None, True, 0, 0, root / "active" / "SaveGames")
+            result = KH3RunActivationResult(run, None, True)
             ctx, service = self._context(root, result)
 
             with patch("worlds.kh3.Client.is_process_running", return_value=True):
@@ -1398,23 +1022,18 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
             root = Path(temp_dir)
             run = self._run(root)
             save_dir = (root / "active" / "SaveGames").resolve()
+            run = replace(run, seed_save_dir=save_dir)
             ctx = KH3Context.__new__(KH3Context)
             ctx.kh3_run_action_running = False
             ctx.kh3_run_action_label = ""
             ctx.bridge_dir = run.bridge_dirs[0]
-            ctx.bridge_save_dir = root / "configured" / "SaveGames"
+            ctx.seed_save_dir = root / "configured" / "SaveGames"
             ctx.kh3_active_connection_profile_run_id = run.run_id
             ctx._is_ap_connected = Mock(return_value=False)
             ctx.stop_integrated_bridge = Mock()
             ctx.wait_for_integrated_bridge_shutdown = AsyncMock()
             ctx.start_integrated_bridge = Mock()
-            presenter = Mock()
-            presenter.active_runtime_save_directory.return_value = (save_dir, "runtime")
-            ctx._get_client_status_presenter = Mock(return_value=presenter)
-            ctx.save_seed_association_for_dir = Mock(return_value=(run.seed_id, 2))
-            ctx.save_run_association_for_dir = Mock(return_value=run.run_id)
-            ctx.clear_save_seed_associations_for_targets = Mock()
-            ctx._apply_deleted_active_kh3_run = Mock()
+            ctx._clear_active_kh3_run = Mock()
             service = Mock()
             service.get_run.return_value = run
             service.delete_run.return_value = KH3RunDeleteResult(
@@ -1436,15 +1055,9 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
                 run.run_id,
                 active_bridge_dir=run.bridge_dirs[0],
                 allow_active=True,
-                save_dir_override=save_dir,
-                active_save_seed_id=run.seed_id,
-                active_save_run_id=run.run_id,
             )
-            ctx.clear_save_seed_associations_for_targets.assert_called_once_with(
-                [save_dir],
-                expected_run_id=run.run_id,
-            )
-            ctx._apply_deleted_active_kh3_run.assert_called_once_with()
+            self.assertIsNone(ctx.seed_save_dir)
+            ctx._clear_active_kh3_run.assert_called_once_with()
             ctx.start_integrated_bridge.assert_not_called()
 
     async def test_context_keeps_shared_bridge_running_when_deleting_inactive_profile(self) -> None:
@@ -1455,13 +1068,13 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
             ctx.kh3_run_action_running = False
             ctx.kh3_run_action_label = ""
             ctx.bridge_dir = run.bridge_dirs[0]
-            ctx.bridge_save_dir = root / "configured" / "SaveGames"
+            ctx.seed_save_dir = root / "configured" / "SaveGames"
             ctx.kh3_active_connection_profile_run_id = "another-profile-for-the-same-pak"
             ctx._is_ap_connected = Mock(return_value=False)
             ctx.stop_integrated_bridge = Mock()
             ctx.wait_for_integrated_bridge_shutdown = AsyncMock()
             ctx.start_integrated_bridge = Mock()
-            ctx._apply_deleted_active_kh3_run = Mock()
+            ctx._clear_active_kh3_run = Mock()
             service = Mock()
             service.get_run.return_value = run
             service.delete_run.return_value = KH3RunDeleteResult(
@@ -1483,11 +1096,8 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
                 run.run_id,
                 active_bridge_dir=run.bridge_dirs[0],
                 allow_active=False,
-                save_dir_override=None,
-                active_save_seed_id=None,
-                active_save_run_id=None,
             )
-            ctx._apply_deleted_active_kh3_run.assert_not_called()
+            ctx._clear_active_kh3_run.assert_not_called()
 
     async def test_context_refuses_active_run_deletion_while_connected(self) -> None:
         ctx = KH3Context.__new__(KH3Context)
@@ -1730,18 +1340,6 @@ class KH3RunManagerContextTest(unittest.IsolatedAsyncioTestCase):
 
             self.assertEqual(events, ["disconnect", "prepare", "guard", "client preparation", "server"])
             lifecycle.start_server.assert_called_once_with("localhost:38282", task_name="server loop")
-
-    async def test_context_does_not_start_connection_when_steam_cloud_confirmation_is_dismissed(self) -> None:
-        ctx = KH3Context.__new__(KH3Context)
-        ctx.confirm_steam_cloud_disabled_before_connect = AsyncMock(return_value=False)
-        ctx.disconnect = AsyncMock()
-        ctx._prepare_missing_seed_pak = AsyncMock()
-
-        await ctx.connect("localhost:38282")
-
-        ctx.confirm_steam_cloud_disabled_before_connect.assert_awaited_once_with()
-        ctx.disconnect.assert_not_awaited()
-        ctx._prepare_missing_seed_pak.assert_not_awaited()
 
     async def test_generated_pak_launch_runs_existing_save_guard_before_launch(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

@@ -15,7 +15,7 @@ def test_launch_assets_preserve_order_and_only_required_failures_block_launch(tm
     ctx = KH3Context.__new__(KH3Context)
     ctx.kh3_dir = tmp_path
     ctx.kh3_run_action_running = False
-    ctx.restore_installed_backup_if_empty = Mock(return_value=True)
+    ctx.kh3_mods_dir = tmp_path / "mods"
     events = []
     ctx._ensure_modloader_pak_priority = lambda: events.append("loader") or True
     ctx._reconcile_olympus_coliseum_reward_companion = lambda: events.append("companion")
@@ -50,16 +50,27 @@ def test_launch_assets_preserve_order_and_only_required_failures_block_launch(tm
     assert events == expected
 
 
-def test_pending_restore_blocks_game_launch():
+def test_seed_launch_relies_on_patch_game_and_still_rejects_multiple_paks(tmp_path):
     from ..Client import KH3Context
+    from .test_auto_activation import write_pak, OLD, NEW
 
     ctx = KH3Context.__new__(KH3Context)
+    ctx.kh3_dir = tmp_path
+    ctx.kh3_mods_dir = tmp_path / "mods"
+    write_pak(ctx.kh3_mods_dir, OLD)
     ctx.kh3_run_action_running = False
-    ctx.restore_installed_backup_if_empty = Mock(return_value=False)
-    ctx._ensure_modloader_pak_priority = Mock()
+    ctx._ensure_modloader_pak_priority = Mock(return_value=True)
+    ctx._reconcile_olympus_coliseum_reward_companion = Mock()
+    ctx._get_client_command_service = Mock()
+    ctx._apply_client_facade_plan = Mock()
+    with patch.object(preparation, "prepare_launch_files", return_value=True):
+        ctx._launch_kh3_game_now()
+    assert ctx.seed_save_dir.parent.name == f"AP_{OLD}-1"
+    ctx._apply_client_facade_plan.assert_called_once()
+    write_pak(ctx.kh3_mods_dir, NEW)
     ctx._launch_kh3_game_now()
-    ctx.restore_installed_backup_if_empty.assert_called_once()
-    ctx._ensure_modloader_pak_priority.assert_not_called()
+    assert ctx.seed_save_dir is None
+    ctx._ensure_modloader_pak_priority.assert_called_once()
 
 
 def test_launch_file_preparation_does_not_hide_programming_errors(tmp_path):

@@ -226,7 +226,7 @@ def test_race_received_items_still_resolve_real_rewards_and_local_source(room):
     source = ItemSyncInput(
         received_items=[receipt], game=KH3World.game, player_names={1: "Sora"},
         location_id_to_bridge_key={row["ap_location_id"]: row["bridge_key"]}, slot_data=slot_data,
-        bridge_save_dir=None, lookup_item_name=lambda *_: "Heart Piece",
+        lookup_item_name=lambda *_: "Heart Piece",
         lookup_location_name=lambda *_: row["ap_location_name"],
     )
     service = sync_fixture.build_item_sync_service()

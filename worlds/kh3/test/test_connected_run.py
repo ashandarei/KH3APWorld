@@ -8,7 +8,6 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from ..client_support.connected_run import ConnectedRunCallbacks, ConnectedRunService, SuspensionCallbacks
-from ..client_support.run_actions import ActiveRunSaves
 from ..client_support.run_manager import KH3RunManagerError
 from ..client_support.seed_import_service import KH3SeedImportError, KH3SeedPreparationResult
 
@@ -32,7 +31,6 @@ def actions():
     )
     suspension = SuspensionCallbacks(
         bridge_dir=Mock(return_value=Path("old-bridge")),
-        saves=Mock(return_value=ActiveRunSaves(Path("selected-saves"), "old-seed", "old-run")),
         game_running=Mock(return_value=False),
         stop_bridge=Mock(),
         wait_bridge=AsyncMock(),
@@ -63,9 +61,8 @@ def test_suspension_waits_for_the_watcher_before_mutating_files(actions):
 
     asyncio.run(run_case())
     manager.suspend_installed_run.assert_called_once_with(
-        save_dir_override=Path("selected-saves"), active_save_seed_id="old-seed", active_save_run_id="old-run"
     )
-    suspension.apply.assert_called_once_with(manager.suspend_installed_run.return_value, Path("selected-saves"))
+    suspension.apply.assert_called_once_with(manager.suspend_installed_run.return_value)
     suspension.restore_bridge.assert_not_called()
     callbacks.finish.assert_called_once()
 

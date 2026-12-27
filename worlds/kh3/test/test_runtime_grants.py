@@ -636,7 +636,7 @@ class TestKH3RuntimeItemGrantPayload(KH3RuntimeGrantTestCase):
             bridge_root = root / "bridge"
             seed_name = "AP_85269139745991038903"
             auth = "PlayerKH"
-            bridge_dir = bridge_root / f"{seed_name}_{auth}"
+            bridge_dir = bridge_root / "egs" / f"{seed_name}-1"
             bridge_dir.mkdir(parents=True)
             self._write_json(bridge_dir / "game_state.json", {
                 "protocol_name": BRIDGE_PROTOCOL_NAME,
@@ -653,6 +653,7 @@ class TestKH3RuntimeItemGrantPayload(KH3RuntimeGrantTestCase):
 
             ctx = KH3Context.__new__(KH3Context)
             ctx.bridge_root_override = bridge_root
+            ctx.kh3_dir = root / "game"
             ctx.bridge_dir = bridge_dir
             ctx.slot_data = {
                 "kh3_seed": {"seed_name": "grant-test", "slot": 1},
@@ -857,7 +858,7 @@ class TestKH3RuntimeItemGrantPayload(KH3RuntimeGrantTestCase):
             save_dir = Path(temp_dir)
             ctx = KH3Context.__new__(KH3Context)
             ctx.bridge_dir = Path(".")
-            ctx.bridge_save_dir = save_dir
+            ctx.seed_save_dir = save_dir
             ctx.game = "Kingdom Hearts III"
             ctx.items_received = [
                 type("NetItem", (), {"item": 1, "location": 2001, "player": 1, "flags": 0})(),

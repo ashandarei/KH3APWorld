@@ -17,7 +17,7 @@ def test_invalid_bridge_metadata_and_slot_file_are_backed_up_and_rebuilt(tmp_pat
     metadata = compatible_metadata()
     pak = seed_pak(tmp_path, metadata)
     bridge_root = tmp_path / "bridge"
-    bridge = bridge_root / "12345678_Sora"
+    bridge = bridge_root / "AP_12345678-1"
     bridge.mkdir(parents=True)
     broken_slot = json.loads(json.dumps(metadata["slot_data"]))
     broken_slot["location_catalog"]["sha256"] = "outdated"

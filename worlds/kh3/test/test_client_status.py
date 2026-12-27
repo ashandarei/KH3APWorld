@@ -25,13 +25,10 @@ from ..Bridge import (
 )
 from ..bridge_support.files import atomic_write_json, load_optional_json_file
 from ..Client import (
-    KH3_SAVE_SEED_ASSOCIATIONS_KEY,
-    KH3_SAVE_SEED_GUARD_VERSION,
     KH3CommandProcessor,
     KH3Context,
 )
 from ..client_support import received_items_trace
-from ..client_support.run_actions import ActiveRunSaves
 from ..client_support.bridge_sync_service import (
     BridgeInitializationInput,
     BridgeSyncService,
@@ -76,7 +73,6 @@ from ..client_support.runtime_artifact_service import (
     RuntimeArtifactActionKind,
     RuntimeArtifactService,
 )
-from ..client_support.save_service import SaveManagementService
 from ..client_support.secret_report_hint_service import SecretReportHintService
 from ..client_support.seed_guard import SeedGuardService
 from ..client_support.seed_import_service import KH3SeedPreparationResult
@@ -374,8 +370,7 @@ class TestRuntimeArtifactService(unittest.TestCase):
             [action.kind for action in service.plan_runtime_uninstall().actions],
             [
                 RuntimeArtifactActionKind.UNINSTALL_RUNTIME_ARTIFACTS,
-                RuntimeArtifactActionKind.RESTORE_VANILLA_SAVES,
-                RuntimeArtifactActionKind.DISCONNECT_AFTER_RESTORE,
+                RuntimeArtifactActionKind.DISCONNECT_AFTER_UNINSTALL,
             ],
         )
         uninstall = service.normalize_uninstall_result({
@@ -420,28 +415,22 @@ class TestRuntimeArtifactService(unittest.TestCase):
             service.plan_probe_configuration.assert_called_once()
 
             effects: list[str] = []
-            ctx.disable_steam_cloud_during_patch_game = lambda: effects.append("cloud") or True
             ctx.ensure_goa_mod_installed = lambda: effects.append("goa")
             with patch(
                 "worlds.kh3.client_support.runtime_artifact_executor.install_kh3_runtime_files",
                 side_effect=lambda *_args: effects.append("install") or {"status": "missing_kh3"},
             ):
                 ctx._install_kh3_runtime_files()
-            self.assertEqual(effects, ["cloud", "goa", "install"])
+            self.assertEqual(effects, ["goa", "install"])
 
             effects.clear()
-            ctx.restore_vanilla_save_files = lambda: effects.append("restore") or {
-                "status": "missing",
-                "backup_dir": root / "backup",
-                "errors": [],
-            }
-            ctx.disconnect_from_ap_server_for_vanilla_restore = lambda: effects.append("disconnect")
+            ctx.disconnect_from_ap_server_after_uninstall = lambda: effects.append("disconnect")
             with patch(
                 "worlds.kh3.client_support.runtime_artifact_executor.uninstall_kh3_ap_files",
                 side_effect=lambda *_args: effects.append("uninstall") or {"errors": []},
             ):
                 ctx.uninstall_kh3_ap_files()
-            self.assertEqual(effects, ["uninstall", "restore", "disconnect"])
+            self.assertEqual(effects, ["uninstall", "disconnect"])
             service.plan_runtime_uninstall.assert_called_once_with()
 
 
@@ -583,7 +572,6 @@ def build_offline_bridge_service(**overrides) -> OfflineBridgeService:
         atomic_write_json=overrides.get("atomic_write_json", lambda *_args: None),
         create_directory=overrides.get("create_directory", lambda _path: None),
         delete_file=overrides.get("delete_file", lambda _path: None),
-        safe_name=lambda value: value,
         extract_seed_id=SeedGuardService.extract_seed_id,
         log_info=lambda *_args: None,
     )
@@ -616,7 +604,7 @@ class TestOfflineBridgeService(unittest.TestCase):
 
     def test_initialization_preserves_valid_status_and_cached_items(self) -> None:
         bridge_root = Path("bridge")
-        managed_bridge_name = "12345678901234567890_Player--localprofile"
+        managed_bridge_name = "AP_12345678901234567890-1"
         pak_path = Path("mods") / "seed.pak"
         slot_data = {
             "bridge": {
@@ -659,7 +647,6 @@ class TestOfflineBridgeService(unittest.TestCase):
                 auth=None,
                 server_address=None,
                 team=None,
-                bridge_dir_name=managed_bridge_name,
             )
         )
 
@@ -677,7 +664,6 @@ class TestOfflineBridgeService(unittest.TestCase):
                 auth=None,
                 server_address=None,
                 team=None,
-                bridge_dir_name=managed_bridge_name,
             ),
             metadata=result.metadata,
             pak_path=result.pak_path,
@@ -709,7 +695,7 @@ class TestOfflineBridgeService(unittest.TestCase):
             mods_dir.mkdir()
             pak_path = mods_dir / "pakchunk9-Player_Name-randomizer-AP_12345678901234567890-2_99_P.pak"
             pak_path.write_bytes(b"pak")
-            bridge_dir = bridge_root / "12345678901234567890_Player_Name"
+            bridge_dir = bridge_root / "AP_12345678901234567890-2"
             bridge_dir.mkdir(parents=True)
             slot_data = {
                 "bridge": {
@@ -742,7 +728,6 @@ class TestOfflineBridgeService(unittest.TestCase):
                 auth=None,
                 server_address=None,
                 team=None,
-                bridge_dir_name=bridge_dir.name,
             ))
 
             self.assertIsNotNone(result)
@@ -854,6 +839,7 @@ class TestOfflineBridgeService(unittest.TestCase):
         ctx = KH3Context.__new__(KH3Context)
         ctx.bridge_dir = None
         ctx.bridge_root_override = Path("bridge")
+        ctx.kh3_dir = Path("game")
         ctx.kh3_mods_dir = Path("mods")
         ctx.auth = None
         ctx.server_address = None
@@ -944,13 +930,14 @@ class TestOfflineBridgeService(unittest.TestCase):
         )
         run_manager = Mock()
         run_manager.active_connection_profile.return_value = profile
-        run_manager.restore_installed_backup_if_empty.return_value = 0
         ctx._get_offline_bridge_service = Mock(return_value=service)
         ctx._get_run_manager_service = Mock(return_value=run_manager)
+        ctx.kh3_bridge_root = Mock(return_value=initialization_input.bridge_root)
+        ctx.kh3_mods_dir = initialization_input.mods_dir
         ctx._offline_bridge_initialization_input = Mock(return_value=initialization_input)
         ctx.installed_kh3_ap_seed_paks = Mock(return_value=[{"path": str(pak_path)}])
         ctx._apply_offline_bridge_initialization = Mock(
-            side_effect=lambda result: run_manager.restore_installed_backup_if_empty.call_count == 1
+            return_value=True
         )
         ctx._apply_active_kh3_run_connection_profile = Mock()
 
@@ -983,7 +970,6 @@ class TestBridgeSyncService(unittest.TestCase):
             validate_slot_data=lambda payload, _source: payload,
             protocol_error=BridgeProtocolError,
             atomic_write_json=overrides.get("atomic_write_json", atomic_write_json),
-            safe_name=lambda value: value,
             configure_profiler=overrides.get("configure_profiler", lambda _path: None),
             mark_existing_notifications=overrides.get("mark_existing_notifications", lambda: None),
             installed_pak_compatible=overrides.get("installed_pak_compatible", lambda: True),
@@ -1002,7 +988,7 @@ class TestBridgeSyncService(unittest.TestCase):
     def test_initialization_preserves_observations_and_resets_stale_transport_state(self) -> None:
         with TemporaryDirectory() as temp_dir:
             bridge_root = Path(temp_dir)
-            bridge_dir = bridge_root / "seed_Player--localprofile"
+            bridge_dir = bridge_root / "AP_12345678-1"
             bridge_dir.mkdir()
             (bridge_dir / "game_state.json").write_text(json.dumps({
                 "protocol_name": BRIDGE_PROTOCOL_NAME,
@@ -1019,13 +1005,12 @@ class TestBridgeSyncService(unittest.TestCase):
                     "ap_location_id": 10,
                 }, {"bridge_key": "LevelUp:99", "ap_location_id": 11, "local_junk": "Potion"}]}},
                 bridge_root=bridge_root,
-                seed_name="seed",
-                player_name="Player",
+                seed_name="AP_12345678",
+                slot=1,
                 previous_bridge_dir=bridge_root / "old",
                 checked_locations=set(),
                 locations_checked=set(),
                 finished_game=False,
-                bridge_dir_name=bridge_dir.name,
             ))
 
             reset_payload = json.loads((bridge_dir / "game_state.json").read_text(encoding="utf-8"))
@@ -1038,7 +1023,7 @@ class TestBridgeSyncService(unittest.TestCase):
     def test_initialization_reuses_compatible_same_bridge_reconciliation_state(self) -> None:
         with TemporaryDirectory() as temp_dir:
             bridge_root = Path(temp_dir)
-            bridge_dir = bridge_root / "seed_Player"
+            bridge_dir = bridge_root / "AP_12345678-1"
             bridge_dir.mkdir()
             slot_data = {"bridge": {"locations": [{
                 "bridge_key": "Treasure:001",
@@ -1058,8 +1043,8 @@ class TestBridgeSyncService(unittest.TestCase):
             service.initialize(BridgeInitializationInput(
                 slot_data=slot_data,
                 bridge_root=bridge_root,
-                seed_name="seed",
-                player_name="Player",
+                seed_name="AP_12345678",
+                slot=1,
                 previous_bridge_dir=bridge_dir,
                 checked_locations={10},
                 locations_checked={10},
@@ -1074,7 +1059,7 @@ class TestBridgeSyncService(unittest.TestCase):
     def test_initialization_does_not_seed_server_only_checks_into_local_observations(self) -> None:
         with TemporaryDirectory() as temp_dir:
             bridge_root = Path(temp_dir)
-            bridge_dir = bridge_root / "seed_Player"
+            bridge_dir = bridge_root / "AP_12345678-1"
             bridge_dir.mkdir()
             slot_data = {"bridge": {"locations": [{
                 "bridge_key": "Treasure:001",
@@ -1094,8 +1079,8 @@ class TestBridgeSyncService(unittest.TestCase):
             service.initialize(BridgeInitializationInput(
                 slot_data=slot_data,
                 bridge_root=bridge_root,
-                seed_name="seed",
-                player_name="Player",
+                seed_name="AP_12345678",
+                slot=1,
                 previous_bridge_dir=bridge_dir,
                 checked_locations={10},
                 locations_checked=set(),
@@ -1494,31 +1479,31 @@ class TestBridgeLifecycleService(unittest.TestCase):
             ctx.lifecycle_service = service
             ctx.integrated_bridge_enabled = True
             ctx.bridge_dir = Path("synthetic-bridge")
-            ctx.bridge_save_dir = Path("synthetic-save")
+            ctx.seed_save_dir = Path("synthetic-save")
             stop_event = threading.Event()
             task = Mock(spec=asyncio.Task)
 
             ctx.integrated_bridge_task = task
             ctx.integrated_bridge_stop_event = stop_event
             ctx.integrated_bridge_dir = ctx.bridge_dir
-            ctx.integrated_bridge_save_dir = ctx.bridge_save_dir
+            ctx.integrated_bridge_save_dir = ctx.seed_save_dir
             ctx.start_integrated_bridge()
             ctx.stop_integrated_bridge()
             await ctx.wait_for_integrated_bridge_shutdown()
-            await ctx.run_integrated_bridge(ctx.bridge_dir, ctx.bridge_save_dir, stop_event)
+            await ctx.run_integrated_bridge(ctx.bridge_dir, ctx.seed_save_dir, stop_event)
 
             self.assertIs(ctx.integrated_bridge_task, task)
             self.assertIs(ctx.integrated_bridge_stop_event, stop_event)
             self.assertEqual(ctx.integrated_bridge_dir, ctx.bridge_dir)
-            self.assertEqual(ctx.integrated_bridge_save_dir, ctx.bridge_save_dir)
+            self.assertEqual(ctx.integrated_bridge_save_dir, ctx.seed_save_dir)
             service.start_integrated_bridge.assert_called_once_with(
                 enabled=True,
                 bridge_dir=ctx.bridge_dir,
-                save_dir=ctx.bridge_save_dir,
+                save_dir=ctx.seed_save_dir,
             )
             service.stop_integrated_bridge.assert_called_once_with()
             service.wait_for_integrated_bridge_shutdown.assert_awaited_once_with()
-            service.run_integrated_bridge.assert_awaited_once_with(ctx.bridge_dir, ctx.bridge_save_dir, stop_event)
+            service.run_integrated_bridge.assert_awaited_once_with(ctx.bridge_dir, ctx.seed_save_dir, stop_event)
 
         asyncio.run(run_case())
 
@@ -1698,7 +1683,6 @@ class TestItemSyncService(unittest.TestCase):
                     ]
                 }
             },
-            bridge_save_dir=None,
             lookup_item_name=lambda item_id, game: {1: "Raw Potion", 2: "Cure", 3: "Fire"}[item_id],
             lookup_location_name=lambda location_id, game: f"Location {location_id}",
         )
@@ -1927,7 +1911,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ctx = KH3Context.__new__(KH3Context)
             ctx.bridge_dir = bridge_dir
             ctx.kh3_mods_dir = mods_dir
-            ctx.bridge_save_dir = save_dir
+            ctx.seed_save_dir = save_dir
             ctx.seed_name = "85269139745991038903"
             ctx.location_key_to_id = {"TreasureFZ:FZ_LBOX_001": 1263022969}
             ctx.last_processed_game_state_seq = -1
@@ -1973,7 +1957,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ctx = KH3Context.__new__(KH3Context)
             ctx.bridge_dir = bridge_dir
             ctx.kh3_mods_dir = mods_dir
-            ctx.bridge_save_dir = save_dir
+            ctx.seed_save_dir = save_dir
             ctx.seed_name = "85269139745991038903"
             ctx.location_key_to_id = {"TreasureFZ:FZ_LBOX_001": 1263022969}
             ctx.locations_checked = set()
@@ -1997,243 +1981,31 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             self.assertEqual(write_count, 1)
             self.assertEqual(ctx.last_processed_game_state_seq, 1)
 
-    def test_client_allows_location_checks_when_active_saves_have_no_seed_association(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            bridge_dir = root / "bridge"
-            mods_dir = root / "~mods"
-            save_dir = root / "SaveGames"
-            bridge_dir.mkdir()
-            mods_dir.mkdir()
-            save_dir.mkdir()
-            (mods_dir / "pakchunk9-PlayerKH-randomizer-AP_85269139745991038903-2_99_P.pak").write_bytes(
-                b"\0" * KH3_MINIMUM_SEED_PAK_SIZE_BYTES
-            )
-            (save_dir / "RandomizerEvents.sav").write_bytes(b"old-save")
-            (bridge_dir / "game_state.json").write_text(json.dumps({
-                "protocol_name": BRIDGE_PROTOCOL_NAME,
-                "protocol_version": BRIDGE_PROTOCOL_VERSION,
-                "seq": 1,
-                "checked_locations": ["TreasureFZ:FZ_LBOX_001"],
-            }), encoding="utf-8")
+    def test_no_seed_keeps_bridge_stopped_even_when_a_vanilla_directory_exists(self):
+        ctx = KH3Context.__new__(KH3Context)
+        ctx.config_save_dir = Path("account/SaveGames")
+        ctx.bridge_dir = Path("bridge")
+        ctx.integrated_bridge_enabled = True
+        ctx._get_lifecycle_service = Mock()
+        ctx.start_integrated_bridge()
+        ctx._get_lifecycle_service.assert_not_called()
+        self.assertIsNone(ctx.seed_save_dir)
 
-            sent_messages: list[list[dict]] = []
-
-            async def fake_send_msgs(messages: list[dict]) -> None:
-                sent_messages.append(messages)
-
+    def test_reporting_requires_the_connected_seed_and_player_even_with_stale_preferences(self):
+        with TemporaryDirectory() as temporary:
             ctx = KH3Context.__new__(KH3Context)
-            ctx.locations_checked = set()
-            ctx.bridge_dir = bridge_dir
-            ctx.kh3_mods_dir = mods_dir
-            ctx.bridge_save_dir = save_dir
-            ctx.seed_name = "AP_85269139745991038903"
-            ctx.offline_seed_name = None
-            ctx.location_key_to_id = {"TreasureFZ:FZ_LBOX_001": 1263022969}
-            ctx.last_processed_game_state_seq = -1
-            ctx.last_save_seed_status_warning = ""
-            ctx.kh3_check_reporting_enabled = True
-            ctx.write_bridge_files = lambda: None
-            ctx.send_msgs = fake_send_msgs
-
-            with patch("worlds.kh3.Client.Utils.persistent_load", return_value={}), \
-                    patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
-                asyncio.run(ctx.handle_game_state_file())
-
-            self.assertEqual(sent_messages, [[{"cmd": "LocationChecks", "locations": [1263022969]}]])
-            self.assertFalse(ctx.save_seed_mismatch_active)
-            self.assertEqual(ctx.last_processed_game_state_seq, 1)
-            persistent_store.assert_not_called()
-
-    def test_client_suppresses_location_checks_when_active_saves_have_old_guard_association(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            bridge_dir = root / "bridge"
-            mods_dir = root / "~mods"
-            save_dir = root / "SaveGames"
-            bridge_dir.mkdir()
-            mods_dir.mkdir()
-            save_dir.mkdir()
-            (mods_dir / "pakchunk9-PlayerKH-randomizer-AP_85269139745991038903-2_99_P.pak").write_bytes(
-                b"\0" * KH3_MINIMUM_SEED_PAK_SIZE_BYTES
-            )
-            (save_dir / "RandomizerEvents.sav").write_bytes(b"old-save")
-            (bridge_dir / "game_state.json").write_text(json.dumps({
-                "protocol_name": BRIDGE_PROTOCOL_NAME,
-                "protocol_version": BRIDGE_PROTOCOL_VERSION,
-                "seq": 1,
-                "checked_locations": ["TreasureFZ:FZ_LBOX_001"],
-            }), encoding="utf-8")
-
-            sent_messages: list[list[dict]] = []
-
-            async def fake_send_msgs(messages: list[dict]) -> None:
-                sent_messages.append(messages)
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_dir = bridge_dir
-            ctx.kh3_mods_dir = mods_dir
-            ctx.bridge_save_dir = save_dir
-            ctx.seed_name = "AP_85269139745991038903"
-            ctx.offline_seed_name = None
-            ctx.location_key_to_id = {"TreasureFZ:FZ_LBOX_001": 1263022969}
-            ctx.last_processed_game_state_seq = -1
-            ctx.last_save_seed_status_warning = ""
-            ctx.kh3_check_reporting_enabled = True
-            ctx.write_bridge_files = lambda: None
-            ctx.send_msgs = fake_send_msgs
-            save_key = KH3Context.save_seed_scope_key(save_dir)
-
-            with patch("worlds.kh3.Client.Utils.persistent_load", return_value={
-                "kh3_client": {
-                    KH3_SAVE_SEED_ASSOCIATIONS_KEY: {
-                        save_key: {
-                            "seed_id": "11111111111111111111",
-                            "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                        }
-                    },
-                    "last_save_seed_id": "85269139745991038903",
-                    "last_save_seed_guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                }
-            }), patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
-                asyncio.run(ctx.handle_game_state_file())
-
-            self.assertEqual(sent_messages, [])
-            self.assertTrue(ctx.save_seed_mismatch_active)
-            persistent_store.assert_not_called()
-
-    def test_client_save_seed_guard_ignores_legacy_global_seed_when_scoped_association_matches(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            save_dir = root / "SaveGames"
-            save_dir.mkdir()
-            (save_dir / "RandomizerEvents.sav").write_bytes(b"current-save")
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_save_dir = save_dir
-            ctx.save_dir_override = True
-            ctx.save_dir_dynamic_root_override = False
-            ctx.seed_name = "AP_85269139745991038903"
-            ctx.offline_seed_name = None
-            ctx.kh3_restart_required_seed_id = None
-            save_key = KH3Context.save_seed_scope_key(save_dir)
-
-            with patch("worlds.kh3.Client.Utils.persistent_load", return_value={
-                "kh3_client": {
-                    KH3_SAVE_SEED_ASSOCIATIONS_KEY: {
-                        save_key: {
-                            "seed_id": "85269139745991038903",
-                            "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                        }
-                    },
-                    "last_save_seed_id": "11111111111111111111",
-                    "last_save_seed_guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                }
-            }):
-                status = ctx.build_save_seed_status()
-
-            self.assertEqual(status, "OK 85269139745991038903")
-
-    def test_client_suppresses_location_checks_when_active_saves_match_old_offline_seed(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            bridge_dir = root / "bridge"
-            mods_dir = root / "~mods"
-            save_dir = root / "SaveGames"
-            bridge_dir.mkdir()
-            mods_dir.mkdir()
-            save_dir.mkdir()
-            (mods_dir / "pakchunk9-PlayerKH-randomizer-AP_85269139745991038903-2_99_P.pak").write_bytes(
-                b"\0" * KH3_MINIMUM_SEED_PAK_SIZE_BYTES
-            )
-            (save_dir / "RandomizerEvents.sav").write_bytes(b"old-save")
-            (bridge_dir / "game_state.json").write_text(json.dumps({
-                "protocol_name": BRIDGE_PROTOCOL_NAME,
-                "protocol_version": BRIDGE_PROTOCOL_VERSION,
-                "seq": 1,
-                "checked_locations": ["TreasureFZ:FZ_LBOX_001"],
-            }), encoding="utf-8")
-
-            sent_messages: list[list[dict]] = []
-
-            async def fake_send_msgs(messages: list[dict]) -> None:
-                sent_messages.append(messages)
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_dir = bridge_dir
-            ctx.kh3_mods_dir = mods_dir
-            ctx.bridge_save_dir = save_dir
-            ctx.seed_name = "AP_85269139745991038903"
-            ctx.offline_seed_name = "AP_98512966994186971735"
-            ctx.location_key_to_id = {"TreasureFZ:FZ_LBOX_001": 1263022969}
-            ctx.last_processed_game_state_seq = -1
-            ctx.last_save_seed_status_warning = ""
-            ctx.kh3_check_reporting_enabled = True
-            ctx.write_bridge_files = lambda: None
-            ctx.send_msgs = fake_send_msgs
-
-            asyncio.run(ctx.handle_game_state_file())
-
-            self.assertEqual(sent_messages, [])
-            self.assertTrue(ctx.save_seed_mismatch_active)
-            self.assertEqual(ctx.last_processed_game_state_seq, 1)
-
-    def test_client_keeps_unverified_saves_available_offline(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            bridge_dir = root / "bridge"
-            mods_dir = root / "~mods"
-            save_dir = root / "SaveGames"
-            bridge_dir.mkdir()
-            mods_dir.mkdir()
-            save_dir.mkdir()
-            (mods_dir / "pakchunk9-PlayerKH-randomizer-AP_81428333718587017233-2_99_P.pak").write_bytes(
-                b"\0" * KH3_MINIMUM_SEED_PAK_SIZE_BYTES
-            )
-            (save_dir / "RandomizerEvents.sav").write_bytes(b"old-save")
-            (bridge_dir / "game_state.json").write_text(json.dumps({
-                "protocol_name": BRIDGE_PROTOCOL_NAME,
-                "protocol_version": BRIDGE_PROTOCOL_VERSION,
-                "seq": 1,
-                "checked_locations": ["TreasureFZ:FZ_LBOX_001"],
-            }), encoding="utf-8")
-
-            sent_messages: list[list[dict]] = []
-
-            async def fake_send_msgs(messages: list[dict]) -> None:
-                sent_messages.append(messages)
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_dir = bridge_dir
-            ctx.kh3_mods_dir = mods_dir
-            ctx.bridge_save_dir = save_dir
-            ctx.seed_name = None
-            ctx.offline_seed_name = "AP_81428333718587017233"
-            ctx.location_key_to_id = {"TreasureFZ:FZ_LBOX_001": 1263022969}
-            ctx.checked_locations = set()
-            ctx.locations_checked = set()
-            ctx.server = None
-            ctx.server_address = None
-            ctx.slot = None
-            ctx.team = None
-            ctx.player_names = {}
-            ctx.auth = "PlayerKH"
-            ctx.items_received = []
-            ctx.finished_game = False
-            ctx.last_processed_game_state_seq = -1
-            ctx.last_save_seed_status_warning = ""
-            ctx.kh3_check_reporting_enabled = True
-            ctx.write_bridge_files = lambda: None
-            ctx.send_msgs = fake_send_msgs
-
-            with patch("worlds.kh3.Client.Utils.persistent_load", return_value={}), \
-                    patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
-                asyncio.run(ctx.handle_game_state_file())
-
-            self.assertEqual(sent_messages, [[{"cmd": "LocationChecks", "locations": [1263022969]}]])
-            self.assertFalse(ctx.save_seed_mismatch_active)
-            self.assertEqual(ctx.last_processed_game_state_seq, 1)
-            persistent_store.assert_not_called()
+            ctx.seed_save_root = Path(temporary).resolve()
+            ctx.seed_name, ctx.slot = "AP_85269139745991038903", 2
+            with patch("worlds.kh3.Client.Utils.persistent_store") as store:
+                self.assertFalse(ctx.refresh_save_seed_guard())
+                ctx._select_seed_saves("85269139745991038903", 1)
+                self.assertFalse(ctx.refresh_save_seed_guard())
+                ctx._select_seed_saves("11111111111111111111", 2)
+                self.assertFalse(ctx.refresh_save_seed_guard())
+                ctx._select_seed_saves("85269139745991038903", 2)
+                self.assertTrue(ctx.refresh_save_seed_guard())
+                self.assertFalse(ctx.save_seed_mismatch_active)
+                store.assert_not_called()
 
     def test_client_initializes_offline_bridge_from_installed_pak_metadata(self) -> None:
         with TemporaryDirectory() as temp_dir:
@@ -2243,7 +2015,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             pak_path = mods_dir / "pakchunk9-PlayerKH-randomizer-AP_85269139745991038903-1_99_P.pak"
             mods_dir.mkdir()
             pak_path.write_bytes(b"\0" * KH3_MINIMUM_SEED_PAK_SIZE_BYTES)
-            preexisting_bridge_dir = bridge_root / "85269139745991038903_PlayerKH"
+            preexisting_bridge_dir = bridge_root / "egs" / "AP_85269139745991038903-1"
             preexisting_bridge_dir.mkdir(parents=True)
             (preexisting_bridge_dir / "game_state.json").write_text(json.dumps({
                 "protocol_name": BRIDGE_PROTOCOL_NAME,
@@ -2344,7 +2116,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             pak_path = mods_dir / "pakchunk9-PlayerKH-randomizer-AP_85269139745991038903-1_99_P.pak"
             mods_dir.mkdir()
             pak_path.write_bytes(b"\0" * KH3_MINIMUM_SEED_PAK_SIZE_BYTES)
-            preexisting_bridge_dir = bridge_root / "85269139745991038903_PlayerKH"
+            preexisting_bridge_dir = bridge_root / "egs" / "AP_85269139745991038903-1"
             preexisting_bridge_dir.mkdir(parents=True)
             (preexisting_bridge_dir / "game_state.json").write_text(json.dumps({
                 "protocol_name": BRIDGE_PROTOCOL_NAME,
@@ -2454,6 +2226,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ctx = KH3Context.__new__(KH3Context)
             ctx.bridge_dir = old_bridge
             ctx.bridge_root_override = root / "bridge"
+            ctx.kh3_dir = root / "game"
             ctx.slot_data = slot_data
             ctx.seed_name = "85269139745991038903"
             ctx.auth = "PlayerKH"
@@ -2465,7 +2238,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
 
             ctx.initialize_bridge()
 
-            self.assertEqual(ctx.bridge_dir, root / "bridge" / "85269139745991038903_PlayerKH")
+            self.assertEqual(ctx.bridge_dir, root / "bridge" / "egs" / "AP_85269139745991038903-2")
             self.assertFalse((ctx.bridge_dir / "runtime_context.json").exists())
             self.assertEqual(
                 json.loads((old_bridge / "runtime_context.json").read_text(encoding="utf-8")),
@@ -2522,7 +2295,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                 ctx.slot = 1
                 ctx.team = 0
                 ctx.kh3_mods_dir = mods_dir
-                ctx.bridge_save_dir = save_dir
+                ctx.seed_save_dir = save_dir
                 ctx.kh3_dir = root / "KINGDOM HEARTS III"
                 ctx.probe_config_path = ctx.kh3_dir / "Binaries" / "Win64" / "Mods" / "KH3APProbeCpp" / "config.lua"
                 ctx.server = None
@@ -2654,7 +2427,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
         ctx = asyncio.run(run_case())
 
         ctx._suspend_installed_kh3_run_for_server.assert_awaited_once_with(
-            reason="the selected server hostname uses a separate save profile"
+            reason="the selected server hostname uses a separate connection profile"
         )
         self.assertTrue(ctx.kh3_seed_bootstrap_pending)
 
@@ -2913,7 +2686,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
 
     def test_connected_seed_bootstrap_prefers_hosted_player_artifact(self) -> None:
         ctx = KH3Context.__new__(KH3Context)
-        ctx._active_kh3_run_saves = Mock(return_value=ActiveRunSaves(Path("saves"), None, None))
         ctx.slot_data = {
             "kh3_room": {
                 "format": "kh3_platform_room",
@@ -2950,9 +2722,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
         )
         importer.prepare_player_artifact.assert_called_once_with(
             Path("Sora.pak"),
-            save_dir_override=Path("saves"),
-            active_save_seed_id=None,
-            active_save_run_id=None,
             server_address="ap.aesais.net:38281",
             expected_slot=4,
             expected_slot_name="Sora",
@@ -2963,7 +2732,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
 
     def test_connected_seed_bootstrap_logs_inline_generation_for_local_room(self) -> None:
         ctx = KH3Context.__new__(KH3Context)
-        ctx._active_kh3_run_saves = Mock(return_value=ActiveRunSaves(Path("saves"), None, None))
         ctx.slot_data = {"kh3_seed": {"format": "kh3_server_seed"}}
         ctx.server_address = "127.0.0.1:38281"
         ctx.slot = 4
@@ -2993,7 +2761,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
     def test_connected_seed_bootstrap_builds_coliseum_companion_after_seed_pak(self) -> None:
         async def run_case() -> list[str]:
             events: list[str] = []
-            save_dir = Path("prepared-save-profile")
             run = SimpleNamespace(
                 run_id="run-id",
                 connection_slot_name="b",
@@ -3004,7 +2771,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             prepared = KH3SeedPreparationResult(
                 status="installed",
                 installed_run=run,
-                activated_save_dir=save_dir,
             )
             ctx = KH3Context.__new__(KH3Context)
             ctx.server = object()
@@ -3019,20 +2785,12 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ctx._prepare_connected_kh3_seed = lambda: events.append("seed") or prepared
             ctx._ensure_olympus_coliseum_reward_companion = lambda: events.append("compat")
             ctx._connection_slot_name_for_run = lambda _run: "b"
-            ctx.store_save_seed_associations_for_targets = Mock(
-                side_effect=lambda *_args, **_kwargs: events.append("associate")
-            )
             ctx._finish_kh3_run_action = lambda: events.append("finish_action")
             ctx._finish_connected_kh3_setup = lambda _args: events.append("finish_setup")
             ctx._show_kh3_seed_bootstrap_warning = Mock()
             ctx.disconnect = AsyncMock()
 
             await ctx._bootstrap_connected_kh3_seed_action({"slot_data": empty_wire_slot_data()})
-            ctx.store_save_seed_associations_for_targets.assert_called_once_with(
-                [save_dir],
-                run.seed_id,
-                run_id=run.run_id,
-            )
             self.assertFalse(ctx.save_seed_mismatch_active)
             self.assertEqual(ctx.last_save_seed_status_warning, "")
             self.assertIsNone(ctx.kh3_restart_required_seed_id)
@@ -3040,75 +2798,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
 
         events = asyncio.run(run_case())
 
-        self.assertEqual(events, ["begin", "seed", "compat", "associate", "finish_action", "finish_setup"])
-
-    def test_prepared_seed_ownership_accepts_fresh_saves_created_after_bootstrap(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            save_dir = root / "SaveGames"
-            save_dir.mkdir()
-            new_seed = "38733435369538154540"
-            old_seed = "28160837366242855567"
-            run = SimpleNamespace(
-                run_id=f"{new_seed}-1-d--localprofile",
-                seed_id=new_seed,
-                slot_name="d",
-            )
-            prepared = KH3SeedPreparationResult(
-                status="installed",
-                installed_run=run,
-                activated_save_dir=save_dir,
-            )
-            save_key = KH3Context.save_seed_scope_key(save_dir)
-            persistent = {
-                "kh3_client": {
-                    KH3_SAVE_SEED_ASSOCIATIONS_KEY: {
-                        save_key: {
-                            "seed_id": old_seed,
-                            "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                        }
-                    }
-                }
-            }
-
-            def persistent_store(section: str, key: str, value: object) -> None:
-                persistent.setdefault(section, {})[key] = value
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_save_dir = save_dir
-            ctx.kh3_dir = root
-            ctx.kh3_mods_dir = root / "mods"
-            ctx.save_dir_override = True
-            ctx.save_dir_dynamic_root_override = False
-            ctx.seed_name = f"AP_{new_seed}"
-            ctx.offline_seed_name = f"AP_{new_seed}"
-            ctx.kh3_restart_required_seed_id = None
-            ctx.kh3_active_connection_profile_run_id = run.run_id
-            ctx.auto_remove_saves_on_new_seed = True
-            ctx.ignore_unverified_save_seed_warnings = False
-            ctx.save_seed_mismatch_active = True
-            ctx.last_save_seed_status_warning = "old mismatch"
-
-            with patch("worlds.kh3.Client.Utils.persistent_load", side_effect=lambda: persistent), patch(
-                "worlds.kh3.Client.Utils.persistent_store",
-                side_effect=persistent_store,
-            ), patch("worlds.kh3.Client.is_process_running", return_value=False):
-                ctx._commit_prepared_seed_save_ownership(prepared)
-                fresh_save = save_dir / "RandomizerEvents.sav"
-                fresh_save.write_bytes(b"fresh-new-seed-save")
-
-                self.assertTrue(ctx.refresh_save_seed_guard())
-
-            self.assertTrue(fresh_save.is_file())
-            self.assertEqual(
-                persistent["kh3_client"][KH3_SAVE_SEED_ASSOCIATIONS_KEY][save_key],
-                {
-                    "seed_id": new_seed,
-                    "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                    "run_id": run.run_id,
-                },
-            )
-            self.assertFalse(ctx.save_seed_mismatch_active)
+        self.assertEqual(events, ["begin", "seed", "compat", "finish_action", "finish_setup"])
 
     def test_room_page_url_recovers_docker_internal_platform_metadata(self) -> None:
         ctx = KH3Context.__new__(KH3Context)
@@ -3134,7 +2824,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
 
     def test_connected_seed_bootstrap_falls_back_to_inline_seed_when_hosted_download_fails(self) -> None:
         ctx = KH3Context.__new__(KH3Context)
-        ctx._active_kh3_run_saves = Mock(return_value=ActiveRunSaves(Path("saves"), None, None))
         ctx.slot_data = {
             "kh3_room": {
                 "format": "kh3_platform_room",
@@ -3165,9 +2854,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
         importer.prepare_player_artifact.assert_not_called()
         importer.prepare_server_slot_data.assert_called_once_with(
             ctx.slot_data,
-            save_dir_override=Path("saves"),
-            active_save_seed_id=None,
-            active_save_run_id=None,
             server_address="ap.aesais.net:38281",
             expected_slot=4,
             expected_slot_name="Sora",
@@ -3247,7 +2933,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             save_dir = root / "SaveGames"
             save_dir.mkdir()
             ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_save_dir = save_dir
+            ctx.seed_save_dir = save_dir
             ctx.seed_name = "AP_85269139745991038903"
             ctx.offline_seed_name = None
             ctx.kh3_restart_required_seed_id = "85269139745991038903"
@@ -3256,54 +2942,11 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                     patch("worlds.kh3.Client.Utils.persistent_load", return_value={
                         "kh3_client": {
                             "last_save_seed_id": "85269139745991038903",
-                            "last_save_seed_guard_version": KH3_SAVE_SEED_GUARD_VERSION,
                         }
                     }):
                 status = ctx.build_save_seed_status()
 
             self.assertTrue(status.startswith("Mismatch: KH3 is still running after a seed mismatch"))
-
-    def test_client_preserves_mismatched_saves_despite_legacy_auto_remove_setting(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            bridge_dir = root / "bridge"
-            save_dir = root / "SaveGames"
-            bridge_dir.mkdir()
-            save_dir.mkdir()
-            (save_dir / "RandomizerEvents.sav").write_bytes(b"old-save")
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_dir = bridge_dir
-            ctx.bridge_save_dir = save_dir
-            ctx.seed_name = "AP_85269139745991038903"
-            ctx.offline_seed_name = None
-            ctx.kh3_restart_required_seed_id = None
-            ctx.auto_remove_saves_on_new_seed = True
-            ctx.last_processed_game_state_seq = -1
-            ctx.last_processed_bridge_notification_seq = 0
-            ctx.last_processed_client_command_seq = 0
-            ctx.goal_status_sent = False
-            ctx.write_bridge_files = lambda: None
-            save_key = KH3Context.save_seed_scope_key(save_dir)
-
-            with patch("worlds.kh3.Client.is_process_running", return_value=False), \
-                    patch("worlds.kh3.Client.Utils.persistent_load", return_value={
-                        "kh3_client": {
-                            KH3_SAVE_SEED_ASSOCIATIONS_KEY: {
-                                save_key: {
-                                    "seed_id": "11111111111111111111",
-                                    "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                                }
-                            },
-                            "last_save_seed_id": "11111111111111111111",
-                            "last_save_seed_guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                        }
-                    }), patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
-                self.assertFalse(ctx.refresh_save_seed_guard())
-
-            self.assertTrue((save_dir / "RandomizerEvents.sav").exists())
-            self.assertTrue(ctx.save_seed_mismatch_active)
-            persistent_store.assert_not_called()
 
     def test_client_has_no_automatic_save_cleanup_setting(self) -> None:
         async def run_test() -> None:
@@ -3318,7 +2961,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                         None,
                         integrated_bridge=False,
                         kh3_dir=str(root),
-                        save_dir=str(save_dir),
                         ue4ss_log=str(root / "UE4SS.log"),
                         probe_config=str(root / "probe.json"),
                         kh3_mods_dir=str(root / "mods"),
@@ -3348,7 +2990,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                         None,
                         integrated_bridge=False,
                         kh3_dir=str(root),
-                        save_dir=str(save_dir),
                         ue4ss_log=str(root / "UE4SS.log"),
                         probe_config=str(root / "probe.json"),
                         kh3_mods_dir=str(root / "mods"),
@@ -3488,6 +3129,7 @@ class TestKH3ClientStartup(unittest.TestCase):
             auth=None,
             connect=AsyncMock(),
             kh3_mods_dir=Path("mods"),
+            _refresh_seed_save_storage=Mock(return_value=0),
             lifecycle_service=lifecycle,
             initialize_offline_bridge_after_startup=AsyncMock(return_value=True),
             exit_event=SimpleNamespace(wait=AsyncMock()),
@@ -3522,7 +3164,6 @@ class TestKH3ClientStatus(unittest.TestCase):
         *,
         seed_name: str = "AP_85269139745991038903",
         mods_dir: Path,
-        save_management: SaveManagementService | Mock,
         installed_paks: list[dict[str, object]] | None = None,
         process_running=lambda: False,
         persistent_kh3: dict | None = None,
@@ -3530,157 +3171,12 @@ class TestKH3ClientStatus(unittest.TestCase):
         source = SimpleNamespace(seed_name=seed_name, offline_seed_name=None)
         return SeedPolicyService(
             seed_guard=SeedGuardService(source),
-            save_management=save_management,
             mods_dir=lambda: mods_dir,
             installed_paks=lambda: installed_paks or [],
             process_running=process_running,
-            load_persistent_kh3=lambda: persistent_kh3 or {},
-            resolve_save_dir_input=lambda value: Path(value).expanduser().resolve(),
-            resolve_save_dir_for_root=lambda root: root / "SaveGames",
-            is_dynamic_save_root=lambda value: Path(value).name.casefold() == "steam",
-            is_auto_save_dir=lambda value: Path(value).name.casefold() == "savegames",
             log_info=lambda *_args: None,
             log_warning=lambda *_args: None,
         )
-
-    def test_seed_policy_service_makes_typed_pak_and_save_decisions_headlessly(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            mods_dir = root / "mods"
-            save_dir = root / "SaveGames"
-            mods_dir.mkdir()
-            save_dir.mkdir()
-            save_management = Mock(spec=SaveManagementService)
-            save_management.should_clean_steam_sibling_save_dirs.return_value = False
-            save_management.save_cleanup_targets.return_value = [save_dir]
-            save_management.summarize_save_directory.return_value = {"active_files": 1}
-            scope = SeedGuardService.save_seed_scope_key(save_dir)
-            service = self.build_seed_policy_service(
-                mods_dir=mods_dir,
-                save_management=save_management,
-                installed_paks=[{
-                    "seed": "11111111111111111111",
-                    "name": "old.pak",
-                    "path": str(mods_dir / "old.pak"),
-                }],
-                persistent_kh3={
-                    KH3_SAVE_SEED_ASSOCIATIONS_KEY: {
-                        scope: {
-                            "seed_id": "11111111111111111111",
-                            "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                        }
-                    }
-                },
-            )
-
-            pak_decision = service.installed_pak_decision()
-            save_decision = service.build_save_seed_decision(
-                restart_required_seed=None,
-                offline_seed_name=None,
-            )
-            selected_save = service.select_save_directory(root / "Steam")
-            automatic_save = service.select_save_directory_for_game_root(
-                root / "new-game",
-                current_save_dir=save_dir,
-                save_dir_override=False,
-                dynamic_root_override=False,
-            )
-
-            self.assertIsInstance(pak_decision, InstalledPakDecision)
-            self.assertFalse(pak_decision.compatible)
-            self.assertEqual(
-                pak_decision.status,
-                "Mismatch: installed 11111111111111111111, expected 85269139745991038903",
-            )
-            self.assertIsInstance(save_decision, SaveSeedDecision)
-            self.assertTrue(save_decision.mismatch)
-            self.assertEqual(
-                save_decision.status,
-                "Mismatch: active KH3 saves were last associated with 11111111111111111111, "
-                "expected 85269139745991038903",
-            )
-            self.assertTrue(selected_save.override)
-            self.assertTrue(selected_save.dynamic_root_override)
-            self.assertEqual(selected_save.persisted_value, str((root / "Steam").resolve()))
-            self.assertIsNotNone(automatic_save)
-            assert automatic_save is not None
-            self.assertEqual(automatic_save.save_dir, root / "new-game" / "SaveGames")
-
-    def test_seed_policy_service_ignores_other_steam_accounts(self) -> None:
-        seed = "06949465657404259881"
-        for has_current_save in (False, True):
-            for sibling_seed in (None, seed, "11111111111111111111"):
-                with self.subTest(has_current_save=has_current_save, sibling_seed=sibling_seed), \
-                        TemporaryDirectory() as temp_dir:
-                    root = Path(temp_dir)
-                    steam_root = root / "Steam"
-                    save_dir = steam_root / ("0" * 32) / "SaveGames"
-                    sibling_dir = steam_root / "76561198000000000" / "SaveGames"
-                    save_dir.mkdir(parents=True)
-                    sibling_dir.mkdir(parents=True)
-                    if has_current_save:
-                        (save_dir / "RandomizerEvents.sav").write_bytes(b"current-save")
-                    (sibling_dir / "RandomizerEvents.sav").write_bytes(b"other-account-save")
-                    scope = SeedGuardService.save_seed_scope_key(save_dir)
-                    sibling_scope = SeedGuardService.save_seed_scope_key(sibling_dir)
-                    associations = {
-                        scope: {"seed_id": seed, "guard_version": KH3_SAVE_SEED_GUARD_VERSION},
-                    }
-                    if sibling_seed is not None:
-                        associations[sibling_scope] = {
-                            "seed_id": sibling_seed,
-                            "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                        }
-                    persistent_kh3 = {KH3_SAVE_SEED_ASSOCIATIONS_KEY: associations}
-                    save_management = SaveManagementService(
-                        SimpleNamespace(bridge_save_dir=save_dir, save_dir_override=False,
-                                        save_dir_dynamic_root_override=False),
-                        process_running=lambda: False,
-                    )
-                    service = self.build_seed_policy_service(
-                        seed_name=f"AP_{seed}", mods_dir=root, save_management=save_management,
-                        persistent_kh3=persistent_kh3,
-                    )
-                    with patch("worlds.kh3.Client.Utils.persistent_load",
-                               return_value={"kh3_client": persistent_kh3}), \
-                            patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
-                        result = service.refresh_save_seed_guard(
-                            restart_required_seed=None, offline_seed_name=None,
-                            connected_seed_name=f"AP_{seed}", last_warning="",
-                        )
-
-                    self.assertTrue(result.allowed, result.status)
-                    self.assertFalse(result.mismatch)
-                    stored = persistent_store.call_args_list[0].args[2]
-                    self.assertEqual(stored.get(sibling_scope), associations.get(sibling_scope))
-                    self.assertEqual(stored[scope]["seed_id"], seed)
-
-    def test_seed_policy_service_can_ignore_unverified_redirected_save_folder(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            save_dir = root / "redirected-account" / "SaveGames"
-            save_management = Mock(spec=SaveManagementService)
-            save_management.should_clean_steam_sibling_save_dirs.return_value = False
-            save_management.save_cleanup_targets.return_value = [save_dir]
-            save_management.summarize_save_directory.return_value = {"active_files": 1}
-            service = self.build_seed_policy_service(
-                mods_dir=root,
-                save_management=save_management,
-                persistent_kh3={},
-            )
-
-            result = service.refresh_save_seed_guard(
-                restart_required_seed=None,
-                offline_seed_name=None,
-                connected_seed_name="AP_85269139745991038903",
-                ignore_unverified_warning=True,
-                last_warning="old warning",
-            )
-
-            self.assertTrue(result.allowed)
-            self.assertFalse(result.mismatch)
-            self.assertEqual(result.warning, "")
-            self.assertTrue(result.status.startswith("Ignored by setting: Unverified:"))
 
     def test_seed_policy_service_rejects_duplicate_files_for_the_same_seed(self) -> None:
         with TemporaryDirectory() as temp_dir:
@@ -3700,7 +3196,6 @@ class TestKH3ClientStatus(unittest.TestCase):
             ]
             service = self.build_seed_policy_service(
                 mods_dir=mods_dir,
-                save_management=Mock(spec=SaveManagementService),
                 installed_paks=installed_paks,
             )
 
@@ -3727,7 +3222,6 @@ class TestKH3ClientStatus(unittest.TestCase):
             }]
             service = self.build_seed_policy_service(
                 mods_dir=mods_dir,
-                save_management=Mock(spec=SaveManagementService),
                 installed_paks=installed_paks,
             )
 
@@ -3755,7 +3249,6 @@ class TestKH3ClientStatus(unittest.TestCase):
             }]
             service = self.build_seed_policy_service(
                 mods_dir=mods_dir,
-                save_management=Mock(spec=SaveManagementService),
                 installed_paks=installed_paks,
             )
 
@@ -3769,10 +3262,8 @@ class TestKH3ClientStatus(unittest.TestCase):
 
     def test_seed_policy_service_disconnect_preserves_effect_order_and_result(self) -> None:
         with TemporaryDirectory() as temp_dir:
-            save_management = Mock(spec=SaveManagementService)
             service = self.build_seed_policy_service(
                 mods_dir=Path(temp_dir),
-                save_management=save_management,
                 process_running=lambda: True,
             )
             effects: list[str] = []
@@ -3804,7 +3295,6 @@ class TestKH3ClientStatus(unittest.TestCase):
         ctx.offline_seed_name = "AP_11111111111111111111"
         ctx.seed_name = "AP_85269139745991038903"
         ctx.auto_remove_saves_on_new_seed = True
-        ctx.ignore_unverified_save_seed_warnings = False
         ctx.last_save_seed_status_warning = "old save warning"
         service = Mock(spec=SeedPolicyService)
         service.installed_pak_decision.return_value = InstalledPakDecision(
@@ -3817,7 +3307,6 @@ class TestKH3ClientStatus(unittest.TestCase):
             "OK 85269139745991038903",
             False,
             None,
-            (),
         )
         service.refresh_save_seed_guard.return_value = SaveGuardResult(
             True,
@@ -3838,118 +3327,15 @@ class TestKH3ClientStatus(unittest.TestCase):
         service.warn_if_installed_pak_mismatch.assert_called_once_with("old pak warning")
         service.build_save_seed_decision.assert_called_once_with(
             restart_required_seed=None,
-            offline_seed_name="AP_11111111111111111111",
         )
         service.refresh_save_seed_guard.assert_called_once_with(
             restart_required_seed=None,
             offline_seed_name="AP_11111111111111111111",
             connected_seed_name="AP_85269139745991038903",
-            ignore_unverified_warning=False,
             last_warning="old save warning",
-            reconnect_run_id=None,
         )
         self.assertEqual(ctx.last_pak_status_warning, "new pak warning")
         self.assertEqual(ctx.last_save_seed_status_warning, "new save warning")
-
-    def test_seed_guard_service_preserves_context_compatibility_helpers(self) -> None:
-        ctx = KH3Context.__new__(KH3Context)
-        ctx.seed_name = "Archipelago_85269139745991038903"
-        ctx.offline_seed_name = None
-
-        service = ctx._get_seed_guard_service()
-
-        self.assertIsInstance(service, SeedGuardService)
-        self.assertEqual(service.expected_seed_id(), "85269139745991038903")
-        self.assertEqual(ctx.expected_seed_id(), service.expected_seed_id())
-        self.assertEqual(
-            ctx.load_save_seed_associations({KH3_SAVE_SEED_ASSOCIATIONS_KEY: {"scope": "85269139745991038903"}}),
-            {"scope": {"seed_id": "85269139745991038903", "guard_version": 0}},
-        )
-
-    def test_seed_guard_persists_exact_managed_run_owner_for_same_seed_profiles(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            run_id = "78815585780120999120-1-SaveMgrTest--localprofile"
-            source = SimpleNamespace(kh3_active_connection_profile_run_id=run_id)
-            service = SeedGuardService(source)
-            scope = service.save_seed_scope_key(save_dir)
-
-            with patch("worlds.kh3.client_support.seed_guard.Utils.persistent_load", return_value={}), \
-                    patch("worlds.kh3.client_support.seed_guard.Utils.persistent_store") as persistent_store:
-                service.store_save_seed_associations_for_targets(
-                    [save_dir],
-                    "78815585780120999120",
-                )
-
-            associations = {
-                scope: {
-                    "seed_id": "78815585780120999120",
-                    "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                    "run_id": run_id,
-                }
-            }
-            persistent_store.assert_any_call(
-                "kh3_client",
-                KH3_SAVE_SEED_ASSOCIATIONS_KEY,
-                associations,
-            )
-            self.assertEqual(
-                service.save_run_association_for_dir(
-                    save_dir,
-                    {KH3_SAVE_SEED_ASSOCIATIONS_KEY: associations},
-                ),
-                run_id,
-            )
-
-    def test_seed_guard_clears_only_the_deleted_active_run_scope(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            deleted_save_dir = root / "Deleted" / "SaveGames"
-            retained_save_dir = root / "Retained" / "SaveGames"
-            deleted_run_id = "78815585780120999120-1-SaveMgrTest--localprofile"
-            service = SeedGuardService(SimpleNamespace())
-            retained_record = {
-                "seed_id": "78815585780120999120",
-                "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                "run_id": "78815585780120999120-1-SaveMgrTest--hostedprofile",
-            }
-            persistent = {
-                "kh3_client": {
-                    KH3_SAVE_SEED_ASSOCIATIONS_KEY: {
-                        service.save_seed_scope_key(deleted_save_dir): {
-                            "seed_id": "78815585780120999120",
-                            "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                            "run_id": deleted_run_id,
-                        },
-                        service.save_seed_scope_key(retained_save_dir): retained_record,
-                    }
-                }
-            }
-
-            with patch(
-                "worlds.kh3.client_support.seed_guard.Utils.persistent_load",
-                return_value=persistent,
-            ), patch("worlds.kh3.client_support.seed_guard.Utils.persistent_store") as persistent_store:
-                service.clear_save_seed_associations_for_targets(
-                    [deleted_save_dir],
-                    expected_run_id=deleted_run_id,
-                )
-
-            persistent_store.assert_called_once_with(
-                "kh3_client",
-                KH3_SAVE_SEED_ASSOCIATIONS_KEY,
-                {service.save_seed_scope_key(retained_save_dir): retained_record},
-            )
-
-    def test_save_management_service_preserves_context_compatibility_delegates(self) -> None:
-        ctx = KH3Context.__new__(KH3Context)
-        service = Mock(spec=SaveManagementService)
-        service.display_kh3_save_dir.return_value = Path("display-save")
-        ctx._get_save_management_service = lambda: service
-
-        self.assertEqual(ctx.display_kh3_save_dir(), Path("display-save"))
-
-        service.display_kh3_save_dir.assert_called_once_with()
 
     def test_installed_runtime_summary_formats_raw_status_headlessly(self) -> None:
         summary = build_installed_runtime_summary(
@@ -4017,37 +3403,6 @@ class TestKH3ClientStatus(unittest.TestCase):
         self.assertEqual(source.goa_status_calls, 2)
         self.assertIn("Update Garden of Assemblage pak vtest", first.patch_tooltip)
         self.assertEqual(second.goa_version, "vtest")
-
-    def test_presenter_empty_runtime_save_dir_uses_configured_fallback(self) -> None:
-        configured = Path("configured-save")
-
-        class StatusSource:
-            bridge_save_dir = configured
-
-            @staticmethod
-            def _load_bridge_payload(_name: str) -> dict:
-                return {"status": "running", "save_dir": "", "save_dir_source": "bridge"}
-
-        self.assertEqual(
-            ClientStatusPresenter(StatusSource()).active_runtime_save_directory(),
-            (configured, "configured"),
-        )
-
-    def test_presenter_runtime_save_dir_error_logs_and_uses_configured_fallback(self) -> None:
-        configured = Path("configured-save")
-
-        class StatusSource:
-            bridge_save_dir = configured
-
-            @staticmethod
-            def _load_bridge_payload(_name: str) -> dict:
-                raise OSError("synthetic read failure")
-
-        with self.assertLogs("worlds.kh3.client_support.presentation", level="WARNING") as captured:
-            result = ClientStatusPresenter(StatusSource()).active_runtime_save_directory()
-
-        self.assertEqual(result, (configured, "configured"))
-        self.assertIn("Could not refresh KH3 bridge runtime status: synthetic read failure", captured.output[0])
 
     def test_is_process_running_non_windows_uses_process_status(self) -> None:
         with patch("worlds.kh3.ExternalBridge.os.name", "posix"), \

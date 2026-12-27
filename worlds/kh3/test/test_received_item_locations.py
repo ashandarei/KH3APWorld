@@ -20,7 +20,7 @@ def test_sender_slot_lookup_preserves_remote_names_and_local_descriptions(cached
         slot_data={"kh3_seed": {"seed_name": "lookup-test", "slot": 1}, "bridge": {"locations": [
             {"bridge_key": "TreasureHE:HE_SBOX_001", "location_description": "Local randomized chest"},
         ]}},
-        bridge_save_dir=None, lookup_item_name=lambda *_: "Potion", lookup_location_name=lookup,
+        lookup_item_name=lambda *_: "Potion", lookup_location_name=lookup,
     )
     service = build_item_sync_service()
     payload = (service.cached_items_payload if cached else service.build_items_payload)(source)

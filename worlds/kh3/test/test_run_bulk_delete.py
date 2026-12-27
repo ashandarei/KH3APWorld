@@ -20,18 +20,18 @@ def runs(tmp_path):
     return service, active, inactive
 
 
-def test_deletes_stored_snapshot_and_bridge_without_touching_active_saves(runs):
+def test_deletes_inactive_saves_and_bridge_without_touching_active_saves(runs):
     service, active, inactive = runs
     bridge = service.bridge_root / inactive.bridge_dir_name
     bridge.mkdir(parents=True)
     (bridge / "state.json").write_text("{}")
-    inactive.save_snapshot_dir.mkdir(parents=True)
-    (inactive.save_snapshot_dir / "KHIII_slot1.bin").write_bytes(b"synthetic stored AP save")
-    service.save_dir.mkdir(parents=True)
-    live = service.save_dir / "KHIII_slot1.bin"
+    inactive.seed_save_dir.mkdir(parents=True)
+    (inactive.seed_save_dir / "KHIII_slot1.bin").write_bytes(b"synthetic stored AP save")
+    active.seed_save_dir.mkdir(parents=True)
+    live = active.seed_save_dir / "KHIII_slot1.bin"
     live.write_bytes(b"synthetic active save")
-    with patch.object(service, "_iter_gameplay_save_files", side_effect=AssertionError("live save inspection")):
-        result = service.delete_inactive_run(inactive.run_id, expected_active_run_id=active.run_id)
+    result = service.delete_inactive_run(inactive.run_id, expected_active_run_id=active.run_id)
+    assert not (inactive.seed_save_dir / "KHIII_slot1.bin").exists()
     assert result.removed_run and result.removed_bridge_dirs == 1
     assert not inactive.run_dir.exists() and not bridge.exists()
     assert active.run_dir.exists() and active.installed_pak_path.exists()
@@ -190,7 +190,7 @@ def test_context_stops_after_error_and_releases_busy_state():
 def test_stale_active_marker_does_not_block_stored_run_deletion_or_clear_current_client(tmp_path, connected, bulk):
     service = KH3RunManagerService(
         run_root=tmp_path / "runs", bridge_root=tmp_path / "bridge",
-        mods_dir=tmp_path / "game" / "mods", save_dir=tmp_path / "saves",
+        mods_dir=tmp_path / "game" / "mods",
         process_running=lambda: True, platform="egs",
     )
     active = service.import_pak(fixtures._write_seed_pak(
@@ -207,8 +207,8 @@ def test_stale_active_marker_does_not_block_stored_run_deletion_or_clear_current
     for bridge in (active_bridge, old_bridge):
         bridge.mkdir(parents=True)
         (bridge / "state.json").write_text("{}")
-    service.save_dir.mkdir(parents=True)
-    live_save = service.save_dir / "KHIII_slot1.bin"
+    (tmp_path / "saves").mkdir(parents=True)
+    live_save = (tmp_path / "saves") / "KHIII_slot1.bin"
     live_save.write_bytes(b"synthetic current AP save")
 
     ctx = KH3Context.__new__(KH3Context)
@@ -218,7 +218,7 @@ def test_stale_active_marker_does_not_block_stored_run_deletion_or_clear_current
     ctx._get_run_manager_service = Mock(return_value=service)
     ctx._is_ap_connected = Mock(return_value=connected)
     ctx.stop_integrated_bridge = Mock(side_effect=AssertionError("stopped current watcher"))
-    ctx._apply_deleted_active_kh3_run = Mock(side_effect=AssertionError("cleared current client state"))
+    ctx._clear_active_kh3_run = Mock(side_effect=AssertionError("cleared current client state"))
     with patch("worlds.kh3.Client.is_process_running", return_value=True), patch.object(
         service, "_iter_gameplay_save_files", side_effect=AssertionError("inspected live saves"),
     ):
@@ -237,7 +237,7 @@ def test_stale_active_marker_does_not_block_stored_run_deletion_or_clear_current
     assert ctx.kh3_active_connection_profile_run_id == active.run_id
     assert not ctx.kh3_run_action_running
     ctx.stop_integrated_bridge.assert_not_called()
-    ctx._apply_deleted_active_kh3_run.assert_not_called()
+    ctx._clear_active_kh3_run.assert_not_called()
 
 
 def test_dormant_marker_without_installed_seed_does_not_require_active_deletion_permission(runs):
