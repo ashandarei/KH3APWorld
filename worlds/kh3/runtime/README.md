@@ -10,21 +10,23 @@ release is UE4SS 3.0.5 from ue4ss-goa revision
 `f0ba52019107f6777f45cee0872f0d753ca435c9`. Steam uses its built-in
 GUObjectArray detection; the installer adds a signature override only for EGS.
 
-Patch Game queries `/releases/tags/v3.0.5` and requires both named DLL assets
-with GitHub SHA-256 digests matching the APWorld's pinned hashes, valid sizes,
-and exact download URLs for that tag and filename. Matching installed hashes skip downloads.
-All needed downloads are staged and verified before runtime installation begins;
-download or verification failures leave the runtime untouched. Replacements use
-the existing atomic-write and timestamped-backup mechanism. Status polling never
-queries GitHub or hashes DLLs. Like GoA, the user-scoped
-`kh3/cache/ue4ss-status.json` stores release metadata and verified hashes tied to
-path, size, modification time, and change time. Patch Game refreshes the release
-once per explicit action and reuses cached hashes while those signatures match.
-If the release request fails, it uses the last cached release only if it still
-matches this APWorld's tag and DLL pins. Changing a pin invalidates the cache. An
-uncached first install needs internet; a matching cached installation works offline.
+Patch Game builds direct GitHub release links from the bundled repository,
+tag and filenames. It checks the size and SHA-256 of each DLL against
+`Win64/ue4ss-release.json` without querying the GitHub API. Matching installed
+files skip downloads. The user-scoped `kh3/cache/ue4ss-status.json` stores
+verified hashes tied to file path, size, modification time, change time and
+the current release pins. Status checks never query GitHub or hash DLLs.
+Runtime files are staged and verified before installation, with timestamped
+backups on replacement.
 
-`Win64/ue4ss-release.json` pins the UE4SS release tag, DLL hashes, and the
+## Download recovery
+
+If Python reports a certificate verification error, Patch Game retries once
+with system curl over HTTPS, including HTTPS-only redirects. The retry keeps
+certificate verification enabled and is skipped when explicit certificate
+overrides are set. Both downloads must pass the same size and SHA-256 checks.
+
+`Win64/ue4ss-release.json` pins the UE4SS release tag, DLL sizes and hashes, and the
 size and SHA-256 of its license ZIP. `Mods/KH3APProbeCpp/runtime-release.json`
 pins the KH3Runtime release ZIP and its DLL. Patch Game caches the verified
 archives for offline repairs, installs the probe in each active DLL layout,

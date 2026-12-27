@@ -3655,9 +3655,10 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                 before = installer_status.runtime_install_status(kh3_root)
                 result = installer_installation.install_kh3_runtime(kh3_root)
 
-            self.assertEqual(before["ue4ss_file_state"]["UE4SS.dll"], "installed")
-            self.assertFalse(before["ue4ss_custom_conflict"])
-            self.assertFalse(result["existing_ue4ss_custom_conflict"])
+            # Bundled sizes detect the mismatch even on a first install without a cache.
+            self.assertEqual(before["ue4ss_file_state"]["UE4SS.dll"], "different")
+            self.assertTrue(before["ue4ss_custom_conflict"])
+            self.assertTrue(result["existing_ue4ss_custom_conflict"])
             self.assertTrue(result["replaced_existing_ue4ss"])
             self.assertEqual((win64 / "UE4SS.dll").read_bytes(), b"release")
             self.assertTrue(list(win64.glob("UE4SS.dll.apbak-*")))

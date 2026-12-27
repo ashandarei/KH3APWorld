@@ -28,28 +28,15 @@ def runtime_release_fixture(bundle: Path):
         if loose.is_file():
             loose.unlink()
     config = {"repository": RuntimeDownload.REPOSITORY, "release_tag": "v3.0.4",
+              "dll_sizes": {name: len(data) for name, data in payloads.items()},
               "ue4ss_sha256": hashlib.sha256(payloads["UE4SS.dll"]).hexdigest(),
               "proxy_sha256": {"dwmapi.dll": hashlib.sha256(payloads["dwmapi.dll"]).hexdigest()}}
     notices = loader_notice_zip()
     config.update(notices_size=len(notices), notices_sha256=hashlib.sha256(notices).hexdigest())
     (bundle / RuntimeDownload.RELEASE_CONFIG_NAME).write_text(json.dumps(config), encoding="utf-8")
-    release = {
-        "tag_name": "v3.0.4",
-        "draft": False,
-        "prerelease": False,
-        "assets": [
-            {
-                "name": name,
-                "size": len(data),
-                "digest": "sha256:" + hashlib.sha256(data).hexdigest(),
-                "browser_download_url": f"https://github.com/ashandarei/ue4ss-goa/releases/download/v3.0.4/{name}",
-            }
-            for name, data in payloads.items()
-        ],
-    }
-    responses = {asset["browser_download_url"]: payloads[asset["name"]] for asset in release["assets"]}
+    responses = {f"https://github.com/ashandarei/ue4ss-goa/releases/download/v3.0.4/{name}": data
+                 for name, data in payloads.items()}
     responses["https://github.com/ashandarei/ue4ss-goa/releases/download/v3.0.4/KH3AP-Licenses-v3.0.4.zip"] = notices
-    responses[RuntimeDownload.release_url(config)] = json.dumps(release).encode()
 
     def read_url(url, limit):
         data = responses[url]

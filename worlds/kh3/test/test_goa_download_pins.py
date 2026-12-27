@@ -1,6 +1,7 @@
 """GoA downloads and cached file hashes must obey the bundled compatibility pins."""
 
 import hashlib
+import os
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -95,7 +96,10 @@ class TestGoAPins(TestCase):
 
     def test_changed_installed_file_invalidates_cached_hash(self):
         self.seed_cache()
+        original = self.target.stat()
         self.target.write_bytes(b"X" * len(self.payload))
+        # Two immediate same-size writes can have identical timestamps on Windows.
+        os.utime(self.target, ns=(original.st_atime_ns, original.st_mtime_ns + 1_000_000_000))
         with patch.object(mod.urllib.request, "urlopen", return_value=BytesIO(self.payload)) as download:
             mod.download_goa_mod(self.mods, cache_path=self.cache)
             download.assert_called_once()

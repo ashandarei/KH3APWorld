@@ -38,6 +38,7 @@ class TestRuntimeDownload(unittest.TestCase):
         self.addCleanup(cache_patch.stop)
         self.payloads = {name: b"MZ-test-" + name.encode() for name in RuntimeDownload.DLL_NAMES}
         self.config = {"repository": RuntimeDownload.REPOSITORY, "release_tag": "v3.0.4",
+                       "dll_sizes": {name: len(data) for name, data in self.payloads.items()},
                        "ue4ss_sha256": hashlib.sha256(self.payloads["UE4SS.dll"]).hexdigest(),
                        "proxy_sha256": {
             name: hashlib.sha256(data).hexdigest()
@@ -68,11 +69,11 @@ class TestRuntimeDownload(unittest.TestCase):
             with patch.object(RuntimeDownload, "_read_url", side_effect=self.read_url) as fetch:
                 result = RuntimeDownload.stage_runtime(self.config, win64, stage)
             self.assertEqual(result["downloaded"], ["UE4SS.dll"])
-            self.assertEqual(fetch.call_count, 2)
+            self.assertEqual(fetch.call_count, 1)
             self.assertEqual((stage / "UE4SS.dll").read_bytes(), self.payloads["UE4SS.dll"])
             self.assertFalse((win64 / "UE4SS.dll").exists())
 
-    def test_all_matching_files_only_fetch_release_metadata(self):
+    def test_all_matching_files_need_no_network_or_prior_cache(self):
         with TemporaryDirectory() as temp:
             win64 = Path(temp)
             for name, data in self.payloads.items():
@@ -81,7 +82,7 @@ class TestRuntimeDownload(unittest.TestCase):
                 result = RuntimeDownload.stage_runtime(self.config, win64, win64 / "unused")
             self.assertEqual(result["downloaded"], [])
             self.assertEqual(set(result["skipped"]), set(self.payloads))
-            fetch.assert_called_once_with(RuntimeDownload.release_url(self.config), 1024 * 1024)
+            fetch.assert_not_called()
 
     def test_same_size_wrong_hash_is_downloaded(self):
         with TemporaryDirectory() as temp:
@@ -107,7 +108,7 @@ class TestRuntimeDownload(unittest.TestCase):
                         RuntimeDownload.pinned_release(self.config)
                 asset[field] = original
 
-    def test_offline_patch_and_status_reuse_cached_manifest_and_hashes(self):
+    def test_offline_patch_and_status_reuse_cached_hashes(self):
         with TemporaryDirectory() as temp:
             win64 = Path(temp)
             for name, data in self.payloads.items():
@@ -122,7 +123,7 @@ class TestRuntimeDownload(unittest.TestCase):
                 self.assertEqual(set(states.values()), {"installed"})
                 result = RuntimeDownload.stage_runtime(self.config, win64, win64 / "unused")
                 self.assertEqual(result["downloaded"], [])
-                self.assertEqual(fetch.call_count, 1)
+                fetch.assert_not_called()
 
     def test_bundled_pins_match_frozen_runtime_manifest(self):
         runtime = Path(__file__).resolve().parents[1] / "runtime/Win64"
@@ -134,7 +135,7 @@ class TestRuntimeDownload(unittest.TestCase):
         self.assertEqual(RuntimeDownload.release_url(config),
                          "https://api.github.com/repos/ashandarei/ue4ss-goa/releases/tags/v3.0.5")
 
-    def test_wrong_release_or_asset_metadata_never_stages_files(self):
+    def test_online_build_check_rejects_wrong_release_or_asset_metadata(self):
         cases = []
         for field, value in (("tag_name", "v3.0.5"), ("draft", True), ("prerelease", True)):
             release = copy.deepcopy(self.release)
@@ -152,44 +153,49 @@ class TestRuntimeDownload(unittest.TestCase):
         for assets in (self.release["assets"][1:], self.release["assets"] + [self.release["assets"][0]]):
             cases.append({**self.release, "assets": assets})
         for release in cases:
-            with self.subTest(release=release), TemporaryDirectory() as temp, \
+            with self.subTest(release=release), \
                     patch.object(RuntimeDownload, "_read_url", return_value=json.dumps(release).encode()) as fetch:
                 with self.assertRaises(ValueError):
-                    RuntimeDownload.stage_runtime(self.config, Path(temp) / "absent", Path(temp))
+                    RuntimeDownload.pinned_release(self.config)
                 fetch.assert_called_once_with(RuntimeDownload.release_url(self.config), 1024 * 1024)
-                self.assertEqual(list(Path(temp).iterdir()), [])
 
     def test_missing_pins_fail_closed(self):
-        for field in ("release_tag", "ue4ss_sha256"):
+        for field in ("release_tag", "ue4ss_sha256", "dll_sizes", "proxy_sha256"):
             with self.subTest(field=field):
                 config = {key: value for key, value in self.config.items() if key != field}
                 with patch.object(RuntimeDownload, "_read_url", side_effect=self.read_url):
                     with self.assertRaises(ValueError):
-                        RuntimeDownload.pinned_release(config)
+                        RuntimeDownload.local_release(config)
 
-    def test_offline_cache_cannot_bypass_changed_pins_or_old_cache_format(self):
+    def test_invalid_local_metadata_never_downloads(self):
+        for field, value in (("repository", "other/repo"), ("release_tag", "../other"),
+                             ("ue4ss_sha256", "bad"), ("proxy_sha256", {}),
+                             ("dll_sizes", {}), ("dll_sizes", {"UE4SS.dll": True}),
+                             ("dll_sizes", {"UE4SS.dll": RuntimeDownload.MAX_DLL_SIZE + 1})):
+            with self.subTest(field=field, value=value), TemporaryDirectory() as temp, \
+                    patch.object(RuntimeDownload, "_read_url") as fetch:
+                with self.assertRaises(ValueError):
+                    RuntimeDownload.stage_runtime({**self.config, field: value}, Path(temp), Path(temp))
+                fetch.assert_not_called()
+                self.assertEqual(list(Path(temp).iterdir()), [])
+
+    def test_old_cache_or_changed_pins_trigger_fresh_hashes(self):
         for field, value in (("release_tag", "v3.0.5"), ("ue4ss_sha256", "0" * 64),
-                             ("proxy_sha256", {"dwmapi.dll": "0" * 64}), ("version", 1)):
+                             ("proxy_sha256", {"dwmapi.dll": "0" * 64}), ("version", 2), ("dll_sizes", {})):
             with self.subTest(field=field), TemporaryDirectory() as temp:
                 win64 = Path(temp)
                 for name, data in self.payloads.items():
                     (win64 / name).write_bytes(data)
-                with patch.object(RuntimeDownload, "_read_url", side_effect=self.read_url):
-                    RuntimeDownload.stage_runtime(self.config, win64, win64 / "unused")
+                RuntimeDownload.stage_runtime(self.config, win64, win64 / "unused")
                 cache = json.loads(RuntimeDownload.runtime_cache_path().read_text())
+                self.assertNotIn("manifest", cache)
                 cache[field] = value
                 RuntimeDownload.runtime_cache_path().write_text(json.dumps(cache))
-                with patch.object(RuntimeDownload, "_read_url", side_effect=OSError("offline")):
-                    with self.assertRaises(OSError):
-                        RuntimeDownload.stage_runtime(self.config, win64, win64 / "unused")
-
-    def test_cached_manifest_is_revalidated_even_with_matching_cache_pins(self):
-        for field, value in (("tag_name", "v3.0.5"), ("digest", "sha256:" + "0" * 64)):
-            with self.subTest(field=field):
-                manifest = copy.deepcopy(self.release)
-                target = manifest if field == "tag_name" else manifest["assets"][0]
-                target[field] = value
-                self.assertIsNone(RuntimeDownload._cached_release(self.config, {"manifest": manifest}))
+                with patch.object(RuntimeDownload, "_read_url") as fetch, \
+                        patch.object(RuntimeDownload, "_store_hash", wraps=RuntimeDownload._store_hash) as store:
+                    RuntimeDownload.stage_runtime(self.config, win64, win64 / "unused")
+                    self.assertEqual(store.call_count, 2)
+                    fetch.assert_not_called()
 
     def test_changed_file_invalidates_cached_hash(self):
         with TemporaryDirectory() as temp:
@@ -277,10 +283,10 @@ class TestRuntimeDownload(unittest.TestCase):
                 (win64 / "UE4SS.dll").write_bytes(b"old-runtime")
                 (win64 / "UE4SS-settings.ini").write_bytes(b"old-settings")
 
-                def failing_read(url, limit):
+                def failing_read(url, limit, failure=failure):
                     if isinstance(failure, Exception):
                         raise failure
-                    return self.read_url(url, limit) if url == RuntimeDownload.release_url(self.config) else failure
+                    return failure
 
                 with patch.object(installer_resources, "RUNTIME_WIN64_DIR", bundle), \
                         patch.object(RuntimeDownload, "_read_url", side_effect=failing_read):
@@ -315,8 +321,7 @@ class TestRuntimeDownload(unittest.TestCase):
                 for name, data in licenses.items():
                     self.assertEqual((win64 / name).read_bytes(), data)
                 self.assertEqual({call.args[0] for call in fetch.call_args_list},
-                                 {RuntimeDownload.release_url(self.config),
-                                  "https://github.com/ashandarei/ue4ss-goa/releases/download/v3.0.4/KH3AP-Licenses-v3.0.4.zip",
+                                 {"https://github.com/ashandarei/ue4ss-goa/releases/download/v3.0.4/KH3AP-Licenses-v3.0.4.zip",
                                   *(asset["browser_download_url"] for asset in self.release["assets"])})
                 self.assertEqual((win64 / "Mods/KH3APProbeCpp/licenses/dependency.txt").read_bytes(), b"published dependency")
                 backups = list(win64.glob("UE4SS.dll.apbak-*"))
@@ -326,7 +331,7 @@ class TestRuntimeDownload(unittest.TestCase):
                 second = installer_installation.install_kh3_runtime(game)
                 self.assertEqual(second["status"], "ok", second.get("errors"))
                 self.assertEqual(second["ue4ss_release"]["downloaded"], [])
-                self.assertEqual(fetch.call_count, 1)
+                fetch.assert_not_called()
                 for name, data in licenses.items():
                     self.assertEqual((win64 / name).read_bytes(), data)
                 missing_notice = win64 / "KH3AP-Licenses/THIRD_PARTY_NOTICES.txt"
