@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import os
@@ -12,26 +11,17 @@ from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import AsyncMock, patch
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 from .. import Data, PakGenerator
 from ..Bridge import BRIDGE_PROTOCOL_NAME, BRIDGE_PROTOCOL_VERSION
 from ..Client import (
-    KH3_SAVE_SEED_ASSOCIATIONS_KEY,
-    KH3_SAVE_SEED_GUARD_VERSION,
-    KH3_STEAM_CLOUD_ACKNOWLEDGED_KEY,
     KH3Context,
 )
-from ..client_support import goa_download, runtime_cleanup, save_management, seed_paks
+from ..client_support import goa_download, runtime_cleanup, seed_paks
 from ..client_support.debug_bundle import export_kh3_debug_bundle
 from ..client_support.goa_download import goa_mod_install_status
-from ..client_support.save_management import (
-    backup_vanilla_save_files,
-    restore_vanilla_save_files,
-    vanilla_save_backup_dir,
-)
-from ..client_support.save_service import SaveManagementService
 from ..client_support.settings import KH3ClientSettings, load_kh3_client_settings, resolve_default_kh3_mods_dir
 from ..installer_support import (
     file_ops as installer_file_ops,
@@ -54,7 +44,7 @@ from ..installer_support import (
 from ..installer_support import (
     ue4ss_config as installer_ue4ss_config,
 )
-from ..platform_support import game_discovery, game_launch, path_opening, runtime_install, save_discovery, steam_cloud
+from ..platform_support import game_discovery, game_launch, path_opening, runtime_install, save_discovery
 from ..platform_support.game_discovery import (
     detect_kh3_install_dir,
     is_epic_kh3_root_dir,
@@ -66,21 +56,9 @@ from ..platform_support.game_discovery import (
 from ..platform_support.game_launch import launch_kh3_game as launch_kh3_game_config
 from ..platform_support.runtime_install import install_kh3_runtime_files
 from ..platform_support.save_discovery import (
-    is_kh3_auto_save_dir,
-    is_kh3_save_dir_dynamic_root,
-    resolve_default_kh3_save_dir,
     resolve_kh3_save_dir_for_root,
-    resolve_kh3_save_dir_input,
 )
-from ..platform_support.save_paths import STEAM_SHARED_SAVE_ACCOUNT_ID, default_save_directory, normalize_save_directory
-from ..platform_support.steam_cloud import (
-    SteamCloudDisableResult,
-    SteamCloudDisableStatus,
-    SteamCloudState,
-    detect_kh3_steam_cloud_state,
-    steam_cloud_state_from_sharedconfig,
-    steam_userdata_account_id,
-)
+from ..platform_support.save_paths import default_save_directory, normalize_save_directory
 from .runtime_download_fixture import runtime_release_fixture, probe_release_fixture, probe_release_payload
 
 
@@ -90,17 +68,15 @@ class TestKH3SettingsAndDiscovery(unittest.TestCase):
             root = Path(temp_dir) / "KINGDOM HEARTS III"
             epic_save = root / "Epic Games Store" / "example-account" / "SaveGames"
             steam_save = root / "Steam" / "76561197982685695" / "SaveGames"
-            shared_save = steam_save.parent.parent / STEAM_SHARED_SAVE_ACCOUNT_ID / "SaveGames"
             for supplied, expected in (
                 (epic_save / "kh3sv2", epic_save),
                 (epic_save / "KH3SV2", epic_save),
                 (epic_save, epic_save),
-                (steam_save / "kh3sv2", shared_save),
+                (steam_save / "kh3sv2", steam_save),
                 (root / "custom" / "kh3sv2", root / "custom" / "kh3sv2"),
             ):
                 with self.subTest(supplied=supplied):
                     self.assertEqual(normalize_save_directory(supplied), expected.resolve())
-                    self.assertEqual(resolve_kh3_save_dir_input(supplied), expected.resolve())
 
     def test_steam_save_discovery_uses_platform_specific_roots(self) -> None:
         for platform in ("win32", "linux"):
@@ -123,8 +99,8 @@ class TestKH3SettingsAndDiscovery(unittest.TestCase):
                         patch.object(save_discovery, "is_epic_kh3_root_dir", return_value=False),
                     ):
                         self.assertEqual(
-                            resolve_kh3_save_dir_for_root(game_root, KH3ClientSettings()),
-                            (expected_root / STEAM_SHARED_SAVE_ACCOUNT_ID / "SaveGames").resolve(),
+                            resolve_kh3_save_dir_for_root(game_root, KH3ClientSettings(kh3_steam_account_id="76561197982685695")),
+                            (expected_root / "76561197982685695" / "SaveGames").resolve(),
                         )
 
     def test_client_settings_parse_kh3_environment_in_one_typed_model(self) -> None:
@@ -145,7 +121,7 @@ class TestKH3SettingsAndDiscovery(unittest.TestCase):
         self.assertIsInstance(settings, KH3ClientSettings)
         self.assertEqual(settings.kh3_dir, Path("game-root"))
         self.assertEqual(settings.kh3_win64_dir, Path("win64-root"))
-        self.assertEqual(settings.kh3_save_dir, Path("save-root"))
+        self.assertFalse(hasattr(settings, "kh3_save_dir"))
         self.assertEqual(settings.kh3_mods_dir, Path("mods-root"))
         self.assertEqual(settings.kh3_ue4ss_log, Path("ue4ss.log"))
         self.assertEqual(settings.kh3_ap_probe_config, Path("config.lua"))
@@ -216,7 +192,7 @@ class TestKH3SettingsAndDiscovery(unittest.TestCase):
             ensure_override.assert_called_once_with(game_root)
             uri_launch.assert_called_once_with("steam://run/2552450", description="Steam")
 
-    def test_explicit_settings_drive_steam_install_but_save_uses_shared_account(self) -> None:
+    def test_steam_configuration_uses_active_account(self) -> None:
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             steamapps_dir = root / "Steam" / "steamapps"
@@ -238,20 +214,15 @@ class TestKH3SettingsAndDiscovery(unittest.TestCase):
                 / account_id
                 / "SaveGames"
             )
-            shared_save_dir = account_save_dir.parents[1] / "00000000000000000000000000000000" / "SaveGames"
             account_save_dir.mkdir(parents=True)
-            shared_save_dir.mkdir(parents=True)
             settings = KH3ClientSettings(
                 kh3_steamapps_dir=steamapps_dir,
                 kh3_steam_account_id=account_id,
             )
 
             self.assertEqual(game_discovery.detect_kh3_install_dir(settings), game_root.resolve())
-            with patch.dict(os.environ, {"USERPROFILE": str(root)}, clear=True):
-                self.assertEqual(
-                    save_discovery.resolve_kh3_save_dir_for_root(game_root, settings),
-                    shared_save_dir.resolve(),
-                )
+            with patch.object(save_discovery, "_candidate_documents_dirs", return_value=[root / "Documents"]):
+                self.assertEqual(resolve_kh3_save_dir_for_root(game_root, settings), account_save_dir.resolve())
 
     def test_client_detects_kh3_install_from_windows_steam_registry_and_legacy_library_vdf(self) -> None:
         with TemporaryDirectory() as temp_dir:
@@ -306,10 +277,11 @@ class TestKH3SettingsAndDiscovery(unittest.TestCase):
                     raise FileNotFoundError(value_name)
 
             settings = KH3ClientSettings()
-            with patch.object(game_discovery.os, "name", "nt"), \
+            with patch.object(game_discovery, "os", wraps=os) as windows, \
                     patch.object(game_discovery, "winreg", FakeWinreg), \
                     patch.object(game_discovery, "_epic_manifest_kh3_roots", return_value=[]), \
                     patch.object(game_discovery, "_default_epic_kh3_roots", return_value=[]):
+                windows.name = "nt"
                 self.assertEqual(game_discovery._windows_steam_registry_roots(), [steam_root.resolve()])
                 self.assertEqual(game_discovery.detect_kh3_install_dir(settings), game_root.resolve())
 
@@ -334,321 +306,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
-    def test_client_delete_save_files_archives_gameplay_saves_and_keeps_safe_files(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            nested_dir = save_dir / "kh3sv2" / "data"
-            nested_dir.mkdir(parents=True)
-            (save_dir / "KHIII_slot0.bin").write_text("slot", encoding="utf-8")
-            (save_dir / "steam_autocloud.vdf").write_text("safe", encoding="utf-8")
-            (nested_dir / "KHIII_slot1.bin").write_text("events", encoding="utf-8")
-
-            result = KH3Context.delete_save_files(save_dir, archive_label="AP_12345")
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["removed_files"], 0)
-            self.assertEqual(result["archived_files"], 2)
-            self.assertEqual(result["kept_files"], 1)
-            self.assertTrue(save_dir.exists())
-            self.assertFalse((save_dir / "KHIII_slot0.bin").exists())
-            self.assertTrue((save_dir / "steam_autocloud.vdf").exists())
-            self.assertFalse(nested_dir.exists())
-            archive_dir = Path(result["archive_dir"])
-            self.assertTrue(archive_dir.name.startswith("SaveGames-AP_12345-"))
-            self.assertEqual((archive_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "slot")
-            self.assertEqual((archive_dir / "kh3sv2" / "data" / "KHIII_slot1.bin").read_text(encoding="utf-8"), "events")
-
-    def test_client_delete_save_files_can_delete_without_backup(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            save_dir.mkdir()
-            (save_dir / "KHIII_slot0.bin").write_text("slot", encoding="utf-8")
-            (save_dir / "steam_autocloud.vdf").write_text("safe", encoding="utf-8")
-
-            result = KH3Context.delete_save_files(save_dir, backup_current_save=False)
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["removed_files"], 1)
-            self.assertEqual(result["archived_files"], 0)
-            self.assertIsNone(result["archive_dir"])
-            self.assertFalse((save_dir / "KHIII_slot0.bin").exists())
-            self.assertTrue((save_dir / "steam_autocloud.vdf").exists())
-
-    def test_client_delete_save_files_preserves_settings_even_when_root_removal_requested(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "Steam"
-            save_dir = steam_root / "76561198014076540" / "SaveGames"
-            save_dir.mkdir(parents=True)
-            (save_dir / "KHIII_slot0.bin").write_text("slot", encoding="utf-8")
-            (save_dir / "steam_autocloud.vdf").write_text("safe", encoding="utf-8")
-            (save_dir / "ModLoaderSaves.sav").write_bytes(b"mod-settings")
-
-            result = KH3Context.delete_save_files(
-                save_dir,
-                preserve_root=False,
-                backup_current_save=False,
-            )
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["removed_files"], 1)
-            self.assertEqual(result["kept_files"], 2)
-            self.assertTrue((save_dir / "ModLoaderSaves.sav").exists())
-            self.assertTrue((save_dir / "steam_autocloud.vdf").exists())
-            self.assertEqual((steam_root / "ModLoaderSaves.sav").read_bytes(), b"mod-settings")
-
-    def test_client_delete_save_files_archives_gameplay_but_keeps_unmanaged_files_and_root(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "Account" / "SaveGames"
-            save_dir.mkdir(parents=True)
-            (save_dir / "KHIII_slot0.bin").write_text("slot", encoding="utf-8")
-            (save_dir / "steam_autocloud.vdf").write_text("safe", encoding="utf-8")
-
-            result = KH3Context.delete_save_files(
-                save_dir,
-                preserve_root=False,
-                archive_label="AP_RemoveRoot",
-            )
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["archived_files"], 1)
-            self.assertEqual(result["removed_files"], 0)
-            self.assertEqual(result["kept_files"], 1)
-            self.assertTrue((save_dir / "steam_autocloud.vdf").exists())
-            archive_dir = Path(result["archive_dir"])
-            self.assertEqual((archive_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "slot")
-
-    def test_client_delete_save_files_keeps_root_when_modloader_settings_cannot_be_preserved(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "Steam"
-            save_dir = steam_root / "76561198014076540" / "SaveGames"
-            save_dir.mkdir(parents=True)
-            (save_dir / "KHIII_slot0.bin").write_text("slot", encoding="utf-8")
-            modloader_save = save_dir / "ModLoaderSaves.sav"
-            modloader_save.write_bytes(b"mod-settings")
-            (steam_root / "ModLoaderSaves.sav").mkdir()
-
-            result = KH3Context.delete_save_files(
-                save_dir,
-                preserve_root=False,
-                backup_current_save=False,
-            )
-
-            self.assertEqual(result["status"], "partial")
-            self.assertTrue(result["errors"])
-            self.assertTrue(save_dir.exists())
-            self.assertTrue(modloader_save.exists())
-            self.assertFalse((save_dir / "KHIII_slot0.bin").exists())
-
-    def test_client_delete_save_files_preserves_modloader_save_and_updates_shared_copy(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "Steam"
-            save_dir = steam_root / "7656119801407654" / "SaveGames"
-            save_dir.mkdir(parents=True)
-            modloader_save = save_dir / "ModLoaderSaves.sav"
-            shared_save = steam_root / "ModLoaderSaves.sav"
-            modloader_save.write_bytes(b"active-newer")
-            shared_save.write_bytes(b"shared-older")
-            (save_dir / "RandomizerEvents.sav").write_bytes(b"events")
-
-            result = KH3Context.delete_save_files(save_dir, archive_label="AP_ModLoader")
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["modloader_save"]["status"], "updated_shared")
-            self.assertEqual(result["removed_files"], 0)
-            self.assertEqual(result["archived_files"], 1)
-            self.assertEqual(result["kept_files"], 1)
-            self.assertEqual(modloader_save.read_bytes(), b"active-newer")
-            self.assertEqual(shared_save.read_bytes(), b"active-newer")
-            archive_dir = Path(result["archive_dir"])
-            self.assertEqual((archive_dir / "RandomizerEvents.sav").read_bytes(), b"events")
-            self.assertFalse((archive_dir / "ModLoaderSaves.sav").exists())
-
-    def test_client_delete_save_files_restores_shared_modloader_save_into_savegames(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "Steam"
-            save_dir = steam_root / "7656119801407654" / "SaveGames"
-            shared_save = steam_root / "ModLoaderSaves.sav"
-            shared_save.parent.mkdir(parents=True)
-            shared_save.write_bytes(b"shared-settings")
-
-            result = KH3Context.delete_save_files(save_dir, backup_current_save=False)
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["modloader_save"]["status"], "restored")
-            self.assertEqual(result["kept_files"], 1)
-            self.assertEqual((save_dir / "ModLoaderSaves.sav").read_bytes(), b"shared-settings")
-
-    def test_client_delete_save_files_migrates_modloader_save_from_latest_legacy_archive(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "Steam"
-            account_dir = steam_root / "7656119801407654"
-            save_dir = account_dir / "SaveGames"
-            older_archive = account_dir / "SaveGames-AP_Old-20260701-010101"
-            newer_archive = account_dir / "SaveGames-AP_New-20260702-010101"
-            older_archive.mkdir(parents=True)
-            newer_archive.mkdir(parents=True)
-            (older_archive / "ModLoaderSaves.sav").write_bytes(b"older")
-            newest_save = newer_archive / "ModLoaderSaves.sav"
-            newest_save.write_bytes(b"newer")
-            os.utime(older_archive / "ModLoaderSaves.sav", ns=(1, 1))
-            os.utime(newest_save, ns=(2, 2))
-
-            result = KH3Context.delete_save_files(save_dir, backup_current_save=False)
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["modloader_save"]["status"], "migrated")
-            self.assertEqual((save_dir / "ModLoaderSaves.sav").read_bytes(), b"newer")
-            self.assertEqual((steam_root / "ModLoaderSaves.sav").read_bytes(), b"newer")
-            self.assertTrue(newest_save.exists())
-
-    def test_save_cleanup_plan_is_explicit_and_does_not_mutate_files(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            nested_dir = save_dir / "kh3sv2" / "data"
-            nested_dir.mkdir(parents=True)
-            gameplay_save = save_dir / "KHIII_slot0.bin"
-            sidecar = nested_dir / "KHIII_slot1.bin"
-            safe_file = save_dir / "steam_autocloud.vdf"
-            gameplay_save.write_bytes(b"slot")
-            sidecar.write_bytes(b"events")
-            safe_file.write_text("safe", encoding="utf-8")
-
-            plan = save_management.plan_delete_save_files(
-                save_dir,
-                archive_label="AP_Test",
-                now=datetime(2026, 7, 9, 12, 34, 56),
-            )
-
-            self.assertEqual(plan.status, "ready")
-            self.assertEqual({move.source for move in plan.moves}, {gameplay_save, sidecar})
-            self.assertEqual(plan.archive_dir, save_dir.parent / "SaveGames-AP_Test-20260709-123456")
-            self.assertEqual(plan.kept_files, (safe_file,))
-            self.assertTrue(gameplay_save.exists())
-            self.assertTrue(sidecar.exists())
-            self.assertTrue(safe_file.exists())
-            self.assertFalse(plan.archive_dir.exists())
-
-    def test_save_backup_and_restore_plans_are_read_only(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            save_dir.mkdir()
-            vanilla_save = save_dir / "KHIII_slot0.bin"
-            vanilla_save.write_bytes(b"vanilla")
-
-            backup_plan = save_management.plan_backup_vanilla_save_files(save_dir)
-            self.assertEqual(backup_plan.status, "ready")
-            self.assertEqual(backup_plan.moves[0].source, vanilla_save)
-            self.assertTrue(vanilla_save.exists())
-            self.assertFalse(vanilla_save_backup_dir(save_dir).exists())
-
-            save_management.execute_vanilla_save_backup_plan(backup_plan)
-            ap_save = save_dir / "KHIII_slot0.bin"
-            ap_save.write_bytes(b"ap")
-            restore_plan = save_management.plan_restore_vanilla_save_files(
-                save_dir,
-                now=datetime(2026, 7, 9, 12, 34, 56),
-            )
-
-            self.assertEqual(restore_plan.status, "ready")
-            self.assertEqual(restore_plan.restores[0].destination, ap_save)
-            self.assertTrue(ap_save.exists())
-            self.assertTrue(restore_plan.restores[0].source.exists())
-
-    def test_backup_vanilla_save_files_moves_gameplay_saves_to_protected_backup(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            nested_dir = save_dir / "kh3sv2" / "data"
-            nested_dir.mkdir(parents=True)
-            (save_dir / "KHIII_slot0.bin").write_text("vanilla", encoding="utf-8")
-            (save_dir / "steam_autocloud.vdf").write_text("safe", encoding="utf-8")
-            (nested_dir / "KHIII_slot1.bin").write_text("events", encoding="utf-8")
-
-            result = backup_vanilla_save_files(save_dir)
-            backup_dir = vanilla_save_backup_dir(save_dir)
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["moved_files"], 2)
-            self.assertEqual(result["kept_files"], 1)
-            self.assertTrue(save_dir.exists())
-            self.assertFalse((save_dir / "KHIII_slot0.bin").exists())
-            self.assertTrue((save_dir / "steam_autocloud.vdf").exists())
-            self.assertFalse(nested_dir.exists())
-            self.assertEqual((backup_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "vanilla")
-            self.assertEqual((backup_dir / "kh3sv2" / "data" / "KHIII_slot1.bin").read_text(encoding="utf-8"), "events")
-
-    def test_backup_vanilla_save_files_keeps_modloader_save_out_of_backup(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            save_dir.mkdir()
-            modloader_save = save_dir / "ModLoaderSaves.sav"
-            modloader_save.write_bytes(b"settings")
-            (save_dir / "KHIII_slot0.bin").write_bytes(b"vanilla")
-
-            result = backup_vanilla_save_files(save_dir)
-            backup_dir = vanilla_save_backup_dir(save_dir)
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["moved_files"], 1)
-            self.assertEqual(result["kept_files"], 1)
-            self.assertEqual(modloader_save.read_bytes(), b"settings")
-            self.assertEqual((save_dir.parent / "ModLoaderSaves.sav").read_bytes(), b"settings")
-            self.assertFalse((backup_dir / "ModLoaderSaves.sav").exists())
-
-    def test_restore_vanilla_save_files_archives_ap_saves_and_restores_backup(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            backup_dir = vanilla_save_backup_dir(save_dir)
-            save_dir.mkdir()
-            backup_dir.mkdir()
-            (save_dir / "KHIII_slot0.bin").write_text("ap", encoding="utf-8")
-            (save_dir / "steam_autocloud.vdf").write_text("safe", encoding="utf-8")
-            (backup_dir / "KHIII_slot0.bin").write_text("vanilla", encoding="utf-8")
-
-            result = restore_vanilla_save_files(save_dir)
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["restored_files"], 1)
-            self.assertEqual(result["archived_current_files"], 1)
-            self.assertFalse(backup_dir.exists())
-            self.assertEqual((save_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "vanilla")
-            self.assertEqual((save_dir / "steam_autocloud.vdf").read_text(encoding="utf-8"), "safe")
-            archive_dir = Path(result["archive_dir"])
-            self.assertTrue(archive_dir.name.startswith("SaveGames-AP_Restore-"))
-            self.assertEqual((archive_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "ap")
-
-    def test_restore_vanilla_save_files_keeps_active_modloader_save_over_legacy_backup_copy(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            backup_dir = vanilla_save_backup_dir(save_dir)
-            save_dir.mkdir()
-            backup_dir.mkdir()
-            (save_dir / "ModLoaderSaves.sav").write_bytes(b"active-newer")
-            (save_dir / "KHIII_slot0.bin").write_bytes(b"ap")
-            (backup_dir / "ModLoaderSaves.sav").write_bytes(b"legacy-older")
-            (backup_dir / "KHIII_slot0.bin").write_bytes(b"vanilla")
-
-            result = restore_vanilla_save_files(save_dir)
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["restored_files"], 1)
-            self.assertEqual(result["removed_files"], 0)
-            self.assertEqual((save_dir / "ModLoaderSaves.sav").read_bytes(), b"active-newer")
-            self.assertEqual((save_dir.parent / "ModLoaderSaves.sav").read_bytes(), b"active-newer")
-            self.assertEqual((backup_dir / "ModLoaderSaves.sav").read_bytes(), b"legacy-older")
-
-    def test_restore_vanilla_save_files_removes_empty_backup_dir(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            save_dir = Path(temp_dir) / "SaveGames"
-            backup_dir = vanilla_save_backup_dir(save_dir)
-            nested_dir = backup_dir / "kh3sv2" / "data"
-            nested_dir.mkdir(parents=True)
-
-            result = restore_vanilla_save_files(save_dir)
-
-            self.assertEqual(result["status"], "empty")
-            self.assertGreaterEqual(result["removed_dirs"], 2)
-            self.assertFalse(backup_dir.exists())
-
     def test_install_update_ap_leaves_unverified_saves_in_place_before_first_install(self) -> None:
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -660,7 +317,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ctx = KH3Context.__new__(KH3Context)
             ctx.kh3_dir = root / "KINGDOM HEARTS III"
             ctx.kh3_mods_dir = mods_dir
-            ctx.bridge_save_dir = save_dir
+            ctx.config_save_dir = save_dir
             ctx.bridge_dir = None
             ctx.probe_config_path = None
 
@@ -675,7 +332,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ):
                 ctx.install_kh3_runtime_files()
 
-            backup_dir = vanilla_save_backup_dir(save_dir)
+            backup_dir = save_dir.with_name("SaveGames-vanilla-backup")
             self.assertFalse(backup_dir.exists())
             self.assertEqual((save_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "vanilla")
             mocked_download_goa.assert_called_once_with(
@@ -696,7 +353,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ctx = KH3Context.__new__(KH3Context)
             ctx.kh3_dir = root / "KINGDOM HEARTS III"
             ctx.kh3_mods_dir = mods_dir
-            ctx.bridge_save_dir = save_dir
+            ctx.config_save_dir = save_dir
             ctx.bridge_dir = None
             ctx.probe_config_path = None
 
@@ -711,7 +368,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ):
                 ctx.install_kh3_runtime_files()
 
-            backup_dir = vanilla_save_backup_dir(save_dir)
+            backup_dir = save_dir.with_name("SaveGames-vanilla-backup")
             self.assertFalse(backup_dir.exists())
             self.assertEqual((save_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "vanilla")
             mocked_download_goa.assert_called_once_with(
@@ -719,351 +376,34 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                 cache_path=self.goa_status_cache_path,
             )
 
-    def test_client_delete_save_files_and_backups_archives_active_saves_and_preserves_existing_backups(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_id_dir = Path(temp_dir) / "00000000000000000000000000000000"
-            save_dir = steam_id_dir / "SaveGames"
-            backup_dir = steam_id_dir / "SaveGames-backup-test"
-            save_dir.mkdir(parents=True)
-            backup_dir.mkdir(parents=True)
-            (save_dir / "KHIII_slot0.bin").write_text("slot", encoding="utf-8")
-            (backup_dir / "KHIII_slot0.bin").write_text("backup", encoding="utf-8")
-
-            result = KH3Context.delete_save_files_and_backups(save_dir)
-
-            self.assertEqual(result["status"], "ok")
-            self.assertEqual(result["removed_files"], 0)
-            self.assertEqual(result["archived_files"], 1)
-            self.assertEqual(result["removed_backup_dirs"], 0)
-            self.assertTrue(save_dir.exists())
-            self.assertFalse((save_dir / "KHIII_slot0.bin").exists())
-            self.assertTrue(backup_dir.exists())
-            self.assertEqual((backup_dir / "KHIII_slot0.bin").read_text(encoding="utf-8"), "backup")
-
     def test_default_save_directory_uses_env_override(self) -> None:
         with TemporaryDirectory() as temp_dir:
             override = Path(temp_dir) / "CustomSaveGames"
             with patch.dict(os.environ, {"KH3_SAVE_DIR": str(override)}, clear=False):
                 self.assertEqual(default_save_directory(), override.resolve())
 
-    def test_default_save_directory_normalizes_real_steam_account_override(self) -> None:
+    def test_external_reader_keeps_explicit_steam_account(self) -> None:
         with TemporaryDirectory() as temp_dir:
             steam_root = Path(temp_dir) / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
             real_save_dir = steam_root / "76561197982685695" / "SaveGames"
-            shared_save_dir = steam_root / STEAM_SHARED_SAVE_ACCOUNT_ID / "SaveGames"
             with patch.dict(os.environ, {"KH3_SAVE_DIR": str(real_save_dir)}, clear=False):
-                self.assertEqual(default_save_directory(), shared_save_dir.resolve())
+                self.assertEqual(default_save_directory(), real_save_dir.resolve())
 
-    def test_default_save_directory_uses_shared_account_when_real_account_is_newer(self) -> None:
+    def test_external_reader_has_no_vanilla_default(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertIsNone(default_save_directory())
+
+    def test_config_never_guesses_between_steam_accounts(self):
         with TemporaryDirectory() as temp_dir:
-            user_profile = Path(temp_dir)
-            steam_root = (
-                user_profile
-                / "Documents"
-                / "My Games"
-                / "KINGDOM HEARTS III"
-                / "Steam"
-            )
-            old_save_dir = steam_root / "00000000000000000000000000000000" / "SaveGames"
-            new_save_dir = steam_root / "76561197982685695" / "SaveGames"
-            old_save_dir.mkdir(parents=True)
-            new_save_dir.mkdir(parents=True)
-            os.utime(old_save_dir, (1, 1))
-            os.utime(new_save_dir, (2, 2))
-
-            with patch.dict(os.environ, {"USERPROFILE": str(user_profile)}, clear=False):
-                os.environ.pop("KH3_SAVE_DIR", None)
-                self.assertEqual(default_save_directory(), old_save_dir.resolve())
-
-    def test_default_save_directory_uses_shared_account_with_randomizer_activity(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            user_profile = Path(temp_dir)
-            steam_root = (
-                user_profile
-                / "Documents"
-                / "My Games"
-                / "KINGDOM HEARTS III"
-                / "Steam"
-            )
-            fallback_save_dir = steam_root / "00000000000000000000000000000000" / "SaveGames"
-            steam_id_save_dir = steam_root / "76561197982685695" / "SaveGames"
-            fallback_save_dir.mkdir(parents=True)
-            steam_id_save_dir.mkdir(parents=True)
-            fallback_events = fallback_save_dir / "RandomizerEvents.sav"
-            steam_id_events = steam_id_save_dir / "RandomizerEvents.sav"
-            fallback_events.write_text("active", encoding="utf-8")
-            steam_id_events.write_text("stale", encoding="utf-8")
-            os.utime(fallback_events, (20, 20))
-            os.utime(steam_id_events, (10, 10))
-            os.utime(fallback_save_dir, (1, 1))
-            os.utime(steam_id_save_dir, (30, 30))
-
-            with patch.dict(os.environ, {"USERPROFILE": str(user_profile)}, clear=False):
-                os.environ.pop("KH3_SAVE_DIR", None)
-                self.assertEqual(default_save_directory(), fallback_save_dir.resolve())
-
-    def test_default_save_directory_ignores_real_account_steam_metadata(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            user_profile = Path(temp_dir)
-            steam_root = (
-                user_profile
-                / "Documents"
-                / "My Games"
-                / "KINGDOM HEARTS III"
-                / "Steam"
-            )
-            fallback_save_dir = steam_root / "00000000000000000000000000000000" / "SaveGames"
-            steam_id_save_dir = steam_root / "76561197982685695" / "SaveGames"
-            fallback_save_dir.mkdir(parents=True)
-            steam_id_save_dir.mkdir(parents=True)
-            steam_autocloud = steam_id_save_dir / "steam_autocloud.vdf"
-            steam_autocloud.write_text("cloud", encoding="utf-8")
-            os.utime(steam_autocloud, (20, 20))
-            os.utime(fallback_save_dir, (30, 30))
-            os.utime(steam_id_save_dir, (1, 1))
-
-            with patch.dict(os.environ, {"USERPROFILE": str(user_profile)}, clear=False):
-                os.environ.pop("KH3_SAVE_DIR", None)
-                self.assertEqual(default_save_directory(), fallback_save_dir.resolve())
-
-    def test_client_default_kh3_save_dir_uses_persisted_override(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            override = Path(temp_dir) / "EpicUser" / "SaveGames"
-            with patch.dict(os.environ, {}, clear=True), patch(
-                "worlds.kh3.platform_support.save_discovery.Utils.persistent_load",
-                return_value={"kh3_client": {"save_dir": str(override)}},
-            ):
-                self.assertEqual(resolve_default_kh3_save_dir(), override.resolve())
-
-    def test_client_default_kh3_save_dir_ignores_persisted_auto_save_path(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            kh3_root = root / "Steam" / "steamapps" / "common" / "KINGDOM HEARTS III" / "KINGDOM HEARTS III"
-            (kh3_root / "Binaries" / "Win64").mkdir(parents=True)
-            steam_save_dir = (
-                root
-                / "Documents"
-                / "My Games"
-                / "KINGDOM HEARTS III"
-                / "Steam"
-                / "00000000000000000000000000000000"
-                / "SaveGames"
-            )
-            epic_save_dir = (
-                root
-                / "Documents"
-                / "KINGDOM HEARTS III"
-                / "Epic Games Store"
-                / "9131d98cbe0347d68444577310d4e7d1"
-                / "SaveGames"
-            )
-            steam_save_dir.mkdir(parents=True)
-            epic_save_dir.mkdir(parents=True)
-
-            with patch.dict(os.environ, {"USERPROFILE": str(root)}, clear=True), patch(
-                "worlds.kh3.platform_support.save_discovery.Utils.persistent_load",
-                return_value={"kh3_client": {"save_dir": str(epic_save_dir)}},
-            ):
-                self.assertTrue(is_kh3_auto_save_dir(epic_save_dir))
-                self.assertEqual(resolve_default_kh3_save_dir(kh3_root), steam_save_dir.resolve())
-
-    def test_client_default_kh3_save_dir_prefers_env_over_persisted_override(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            env_override = Path(temp_dir) / "EnvSaveGames"
-            persisted_override = Path(temp_dir) / "PersistedSaveGames"
-            with patch.dict(os.environ, {"KH3_SAVE_DIR": str(env_override)}, clear=True), patch(
-                "worlds.kh3.platform_support.save_discovery.Utils.persistent_load",
-                return_value={"kh3_client": {"save_dir": str(persisted_override)}},
-            ):
-                self.assertEqual(resolve_default_kh3_save_dir(), env_override.resolve())
-
-    def test_client_resolves_steam_save_dir_to_shared_account_when_real_account_is_newer(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            kh3_root = root / "Steam" / "steamapps" / "common" / "KINGDOM HEARTS III" / "KINGDOM HEARTS III"
-            (kh3_root / "Binaries" / "Win64").mkdir(parents=True)
-            steam_root = root / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            old_save_dir = steam_root / "00000000000000000000000000000000" / "SaveGames"
-            new_save_dir = steam_root / "76561197982685695" / "SaveGames"
-            old_save_dir.mkdir(parents=True)
-            new_save_dir.mkdir(parents=True)
-            os.utime(old_save_dir, (1, 1))
-            os.utime(new_save_dir, (2, 2))
-
-            with patch.dict(os.environ, {"USERPROFILE": str(root)}, clear=True):
-                self.assertEqual(resolve_kh3_save_dir_for_root(kh3_root), old_save_dir.resolve())
-
-    def test_client_resolves_steam_save_dir_to_shared_account_despite_real_account_activity(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            kh3_root = root / "Steam" / "steamapps" / "common" / "KINGDOM HEARTS III" / "KINGDOM HEARTS III"
-            (kh3_root / "Binaries" / "Win64").mkdir(parents=True)
-            steam_root = root / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            fallback_save_dir = steam_root / "00000000000000000000000000000000" / "SaveGames"
-            steam_id_save_dir = steam_root / "76561197982685695" / "SaveGames"
-            fallback_save_dir.mkdir(parents=True)
-            steam_id_save_dir.mkdir(parents=True)
-            fallback_vbonus = fallback_save_dir / "RandomizerVBonus.sav"
-            steam_id_vbonus = steam_id_save_dir / "RandomizerVBonus.sav"
-            fallback_vbonus.write_text("stale", encoding="utf-8")
-            steam_id_vbonus.write_text("active", encoding="utf-8")
-            os.utime(fallback_vbonus, (10, 10))
-            os.utime(steam_id_vbonus, (20, 20))
-            os.utime(fallback_save_dir, (30, 30))
-            os.utime(steam_id_save_dir, (1, 1))
-
-            with patch.dict(os.environ, {"USERPROFILE": str(root)}, clear=True):
-                self.assertEqual(resolve_kh3_save_dir_for_root(kh3_root), fallback_save_dir.resolve())
-
-    def test_client_save_dir_input_accepts_steam_parent_root(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            steam_root = root / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            fallback_save_dir = steam_root / "00000000000000000000000000000000" / "SaveGames"
-            steam_id_save_dir = steam_root / "76561197982685695" / "SaveGames"
-            fallback_save_dir.mkdir(parents=True)
-            steam_id_save_dir.mkdir(parents=True)
-            fallback_vbonus = fallback_save_dir / "RandomizerVBonus.sav"
-            fallback_vbonus.write_text("stale", encoding="utf-8")
-            active_vbonus = steam_id_save_dir / "RandomizerVBonus.sav"
-            active_vbonus.write_text("active", encoding="utf-8")
-            os.utime(fallback_vbonus, (10, 10))
-            os.utime(active_vbonus, (20, 20))
-
-            self.assertTrue(is_kh3_save_dir_dynamic_root(steam_root))
-            self.assertEqual(resolve_kh3_save_dir_input(steam_root), fallback_save_dir.resolve())
-
-    def test_client_save_dir_input_normalizes_real_steam_account_root(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            account_root = (
-                Path(temp_dir)
-                / "Documents"
-                / "My Games"
-                / "KINGDOM HEARTS III"
-                / "Steam"
-                / "76561197982685695"
-            )
-            real_save_dir = account_root / "SaveGames"
-            shared_save_dir = account_root.parent / STEAM_SHARED_SAVE_ACCOUNT_ID / "SaveGames"
-            real_save_dir.mkdir(parents=True)
-            shared_save_dir.mkdir(parents=True)
-
-            self.assertTrue(is_kh3_save_dir_dynamic_root(account_root))
-            self.assertEqual(resolve_kh3_save_dir_input(account_root), shared_save_dir.resolve())
-
-    def test_client_save_dir_input_normalizes_exact_real_steam_savegames_path(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            real_save_dir = steam_root / "76561197982685695" / "SaveGames"
-            shared_save_dir = steam_root / STEAM_SHARED_SAVE_ACCOUNT_ID / "SaveGames"
-            real_save_dir.mkdir(parents=True)
-            shared_save_dir.mkdir(parents=True)
-
-            self.assertEqual(resolve_kh3_save_dir_input(real_save_dir), shared_save_dir.resolve())
-
-    def test_client_steam_save_dir_always_uses_shared_account(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            steam_root = root / "Steam"
-            kh3_root = steam_root / "steamapps" / "common" / "KINGDOM HEARTS III" / "KINGDOM HEARTS III"
-            (kh3_root / "Binaries" / "Win64").mkdir(parents=True)
-            steam_config = steam_root / "config"
-            steam_config.mkdir(parents=True)
-            (steam_config / "loginusers.vdf").write_text(
-                '"users"\n'
-                "{\n"
-                '    "76561111111111111"\n'
-                "    {\n"
-                '        "MostRecent" "0"\n'
-                '        "Timestamp" "200"\n'
-                "    }\n"
-                '    "76561197982685695"\n'
-                "    {\n"
-                '        "MostRecent" "1"\n'
-                '        "Timestamp" "100"\n'
-                "    }\n"
-                "}\n",
-                encoding="utf-8",
-            )
-            save_root = root / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            fallback_save_dir = save_root / "00000000000000000000000000000000" / "SaveGames"
-            steam_id_save_dir = save_root / "76561197982685695" / "SaveGames"
-            fallback_save_dir.mkdir(parents=True)
-            steam_id_save_dir.mkdir(parents=True)
-            fallback_vbonus = fallback_save_dir / "RandomizerVBonus.sav"
-            fallback_vbonus.write_text("stale-but-newer", encoding="utf-8")
-            os.utime(fallback_vbonus, (999, 999))
-
-            with patch.dict(os.environ, {"USERPROFILE": str(root)}, clear=True):
-                self.assertEqual(resolve_kh3_save_dir_for_root(kh3_root), fallback_save_dir.resolve())
-
-    def test_client_steam_account_setting_does_not_override_shared_save_account(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            kh3_root = root / "Steam" / "steamapps" / "common" / "KINGDOM HEARTS III" / "KINGDOM HEARTS III"
-            (kh3_root / "Binaries" / "Win64").mkdir(parents=True)
-            save_root = root / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            real_account_save_dir = save_root / "76561197982685695" / "SaveGames"
-            expected_save_dir = save_root / "00000000000000000000000000000000" / "SaveGames"
-            real_account_save_dir.mkdir(parents=True)
-            expected_save_dir.mkdir(parents=True)
-
-            with patch.dict(
-                os.environ,
-                {"USERPROFILE": str(root), "KH3_STEAM_ACCOUNT_ID": "76561197982685695"},
-                clear=True,
-            ):
-                self.assertEqual(resolve_kh3_save_dir_for_root(kh3_root), expected_save_dir.resolve())
-
-    def test_client_resolves_existing_steam_save_dir_for_secondary_library(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            primary_steam = root / "PrimarySteam"
-            secondary_library = root / "SteamLibrary"
-            kh3_root = secondary_library / "steamapps" / "common" / "KINGDOM HEARTS III" / "KINGDOM HEARTS III"
-            (kh3_root / "Binaries" / "Win64").mkdir(parents=True)
-            primary_steamapps = primary_steam / "steamapps"
-            primary_steamapps.mkdir(parents=True)
-            secondary_library_vdf_path = str(secondary_library).replace("\\", "\\\\")
-            (primary_steamapps / "libraryfolders.vdf").write_text(
-                '"libraryfolders"\n'
-                "{\n"
-                '    "1"\n'
-                "    {\n"
-                f'        "path" "{secondary_library_vdf_path}"\n'
-                "    }\n"
-                "}\n",
-                encoding="utf-8",
-            )
-            steam_config = primary_steam / "config"
-            steam_config.mkdir(parents=True)
-            (steam_config / "loginusers.vdf").write_text(
-                '"users"\n'
-                "{\n"
-                '    "76561197982685695"\n'
-                "    {\n"
-                '        "MostRecent" "1"\n'
-                "    }\n"
-                "}\n",
-                encoding="utf-8",
-            )
-            expected_save_dir = (
-                root
-                / "Documents"
-                / "My Games"
-                / "KINGDOM HEARTS III"
-                / "Steam"
-                / "00000000000000000000000000000000"
-                / "SaveGames"
-            )
-            expected_save_dir.mkdir(parents=True)
-
-            with patch.dict(
-                os.environ,
-                {"USERPROFILE": str(root), "KH3_STEAMAPPS_DIR": str(primary_steamapps)},
-                clear=True,
-            ):
-                self.assertEqual(resolve_kh3_save_dir_for_root(kh3_root), expected_save_dir.resolve())
+            steam = Path(temp_dir) / "Steam"
+            account = steam / "76561197982685695"
+            account.mkdir(parents=True)
+            with (patch.object(save_discovery, "active_steam_account_id_for_kh3_root", return_value=None),
+                  patch.object(save_discovery, "is_epic_kh3_root_dir", return_value=False),
+                  patch.object(save_discovery, "_steam_save_root_candidates_for_kh3_root", return_value=[steam])):
+                self.assertEqual(resolve_kh3_save_dir_for_root(steam), account / "SaveGames")
+                (steam / "76561197982685696").mkdir()
+                self.assertEqual(resolve_kh3_save_dir_for_root(steam), steam / "SaveGames")
 
     def test_client_steam_save_dir_detection_skips_expensive_egs_signature_scan(self) -> None:
         with TemporaryDirectory() as temp_dir:
@@ -1080,348 +420,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             epic_manifest.assert_not_called()
             signature_scan.assert_not_called()
 
-    def test_client_detects_explicit_kh3_steam_cloud_state(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir) / "Steam"
-            steamapps = root / "steamapps"
-            kh3_root = steamapps / "common" / "KINGDOM HEARTS III" / "KINGDOM HEARTS III"
-            (kh3_root / "Binaries" / "Win64").mkdir(parents=True)
-            loginusers = root / "config" / "loginusers.vdf"
-            loginusers.parent.mkdir(parents=True)
-            loginusers.write_text(
-                '"users"\n{\n"76561197982685695"\n{\n"MostRecent" "1"\n"Timestamp" "10"\n}\n}\n',
-                encoding="utf-8",
-            )
-            sharedconfig = root / "userdata" / "22419967" / "7" / "remote" / "sharedconfig.vdf"
-            sharedconfig.parent.mkdir(parents=True)
-
-            def write_cloud_value(value: str | None) -> None:
-                setting = f'"cloudenabled" "{value}"' if value is not None else '"other" "1"'
-                sharedconfig.write_text(
-                    f'"UserRoamingConfigStore"\n{{\n"Software"\n{{\n"Valve"\n{{\n"Steam"\n{{\n'
-                    f'"apps"\n{{\n"2552450"\n{{\n{setting}\n}}\n}}\n}}\n}}\n}}\n}}\n',
-                    encoding="utf-8",
-                )
-
-            write_cloud_value("0")
-            self.assertEqual(detect_kh3_steam_cloud_state(kh3_root), SteamCloudState.DISABLED)
-            write_cloud_value("1")
-            self.assertEqual(detect_kh3_steam_cloud_state(kh3_root), SteamCloudState.ENABLED)
-            write_cloud_value(None)
-            self.assertEqual(detect_kh3_steam_cloud_state(kh3_root), SteamCloudState.UNKNOWN)
-
-    def test_client_disables_steam_cloud_through_remote_storage_api(self) -> None:
-        cloud_enabled = True
-        set_calls: list[bool] = []
-        shutdown_calls = 0
-
-        class FakeFunction:
-            def __init__(self, callback):
-                self.callback = callback
-                self.argtypes = None
-                self.restype = None
-
-            def __call__(self, *args):
-                return self.callback(*args)
-
-        def set_cloud_enabled(_remote_storage, enabled: bool) -> None:
-            nonlocal cloud_enabled
-            cloud_enabled = bool(enabled)
-            set_calls.append(bool(enabled))
-
-        def shutdown() -> None:
-            nonlocal shutdown_calls
-            shutdown_calls += 1
-
-        fake_api = type("FakeSteamApi", (), {})()
-        fake_api.SteamAPI_Init = FakeFunction(lambda: True)
-        fake_api.SteamAPI_Shutdown = FakeFunction(shutdown)
-        fake_api.SteamAPI_SteamRemoteStorage_v016 = FakeFunction(lambda: 0x1234)
-        fake_api.SteamAPI_ISteamRemoteStorage_IsCloudEnabledForApp = FakeFunction(
-            lambda _remote_storage: cloud_enabled
-        )
-        fake_api.SteamAPI_ISteamRemoteStorage_SetCloudEnabledForApp = FakeFunction(set_cloud_enabled)
-
-        changed = steam_cloud._disable_cloud_with_loaded_steam_api(fake_api)
-        already_disabled = steam_cloud._disable_cloud_with_loaded_steam_api(fake_api)
-
-        self.assertEqual(changed.status, SteamCloudDisableStatus.DISABLED)
-        self.assertTrue(changed.succeeded)
-        self.assertTrue(changed.changed)
-        self.assertEqual(already_disabled.status, SteamCloudDisableStatus.ALREADY_DISABLED)
-        self.assertTrue(already_disabled.succeeded)
-        self.assertFalse(already_disabled.changed)
-        self.assertFalse(cloud_enabled)
-        self.assertEqual(set_calls, [False, False])
-        self.assertEqual(shutdown_calls, 2)
-
-    def test_client_runs_steam_api_only_in_short_lived_helper_process(self) -> None:
-        events: list[str] = []
-
-        class FakeReceiver:
-            def poll(self, timeout_seconds: float) -> bool:
-                self.timeout_seconds = timeout_seconds
-                return True
-
-            @staticmethod
-            def recv() -> tuple[str, str]:
-                return SteamCloudDisableStatus.DISABLED.value, ""
-
-            def close(self) -> None:
-                events.append("receiver_closed")
-
-        class FakeSender:
-            def close(self) -> None:
-                events.append("sender_closed")
-
-        class FakeProcess:
-            def __init__(self, **kwargs) -> None:
-                self.kwargs = kwargs
-
-            def start(self) -> None:
-                events.append("started")
-
-            def join(self, timeout: float) -> None:
-                events.append(f"joined:{timeout}")
-
-            @staticmethod
-            def is_alive() -> bool:
-                return False
-
-            def close(self) -> None:
-                events.append("process_closed")
-
-        receiver = FakeReceiver()
-        sender = FakeSender()
-        process: FakeProcess | None = None
-
-        class FakeContext:
-            @staticmethod
-            def Pipe(*, duplex: bool):
-                self.assertFalse(duplex)
-                return receiver, sender
-
-            def Process(self, **kwargs):
-                nonlocal process
-                process = FakeProcess(**kwargs)
-                return process
-
-        with patch.object(
-            steam_cloud.multiprocessing,
-            "get_context",
-            return_value=FakeContext(),
-        ) as get_context, patch.object(steam_cloud, "_load_steam_api64") as load_steam_api:
-            result = steam_cloud._disable_cloud_in_helper_process(Path("steam_api64.dll"))
-
-        self.assertEqual(result.status, SteamCloudDisableStatus.DISABLED)
-        get_context.assert_called_once_with("spawn")
-        load_steam_api.assert_not_called()
-        self.assertIsNotNone(process)
-        self.assertIs(process.kwargs["target"], steam_cloud._steam_cloud_disable_worker)
-        self.assertEqual(process.kwargs["name"], "KH3SteamCloudHelper")
-        self.assertEqual(process.kwargs["args"], ("steam_api64.dll", sender))
-        self.assertEqual(events, ["started", "sender_closed", "receiver_closed", "joined:1.0", "process_closed"])
-
-    def test_client_uses_newest_bundled_steam_api(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            outer_root = Path(temp_dir) / "steamapps" / "common" / "KINGDOM HEARTS III"
-            kh3_root = outer_root / "KINGDOM HEARTS III"
-            older = (
-                kh3_root
-                / "Engine"
-                / "Binaries"
-                / "ThirdParty"
-                / "Steamworks"
-                / "Steamv150"
-                / "Win64"
-                / "steam_api64.dll"
-            )
-            newest = (
-                outer_root
-                / "Engine"
-                / "Binaries"
-                / "ThirdParty"
-                / "Steamworks"
-                / "Steamv153"
-                / "Win64"
-                / "steam_api64.dll"
-            )
-            older.parent.mkdir(parents=True)
-            newest.parent.mkdir(parents=True)
-            older.touch()
-            newest.touch()
-
-            self.assertEqual(steam_cloud._steam_api64_path_for_kh3_root(kh3_root), newest)
-
-    def test_client_parses_steam_cloud_config_and_userdata_account(self) -> None:
-        self.assertEqual(steam_userdata_account_id("76561197982685695"), "22419967")
-        self.assertIsNone(steam_userdata_account_id("not-a-steam-id"))
-        self.assertEqual(
-            steam_cloud_state_from_sharedconfig(
-                '"store" { "Apps" { "2552450" { "CloudEnabled" "false" } } }'
-            ),
-            SteamCloudState.DISABLED,
-        )
-
-    def test_client_warns_about_enabled_or_unknown_steam_cloud_in_yellow(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            steam_root = root / "SteamLibrary" / "steamapps" / "common" / "KINGDOM HEARTS III"
-            epic_root = root / "Epic Games" / "KINGDOM HEARTS III"
-            ctx = KH3Context.__new__(KH3Context)
-            messages: list[dict] = []
-            ctx.on_print_json = messages.append
-
-            ctx.kh3_dir = epic_root
-            self.assertFalse(ctx.warn_about_steam_cloud_if_needed())
-            self.assertEqual(messages, [])
-
-            ctx.kh3_dir = steam_root
-            with patch(
-                "worlds.kh3.Client.detect_kh3_steam_cloud_state",
-                return_value=SteamCloudState.DISABLED,
-            ):
-                self.assertFalse(ctx.warn_about_steam_cloud_if_needed())
-            self.assertEqual(messages, [])
-
-            with patch(
-                "worlds.kh3.Client.detect_kh3_steam_cloud_state",
-                return_value=SteamCloudState.ENABLED,
-            ):
-                self.assertTrue(ctx.warn_about_steam_cloud_if_needed())
-                self.assertFalse(ctx.warn_about_steam_cloud_if_needed())
-            self.assertEqual(messages[0]["data"][0]["color"], "yellow")
-            self.assertIn("disable Steam Cloud", messages[0]["data"][0]["text"])
-            self.assertEqual(len(messages), 1)
-
-            with patch(
-                "worlds.kh3.Client.detect_kh3_steam_cloud_state",
-                return_value=SteamCloudState.UNKNOWN,
-            ):
-                self.assertTrue(ctx.warn_about_steam_cloud_if_needed())
-            self.assertEqual(messages[1]["data"][0]["color"], "yellow")
-            self.assertIn("could not verify", messages[1]["data"][0]["text"])
-
-    def test_patch_game_disables_cloud_only_for_steam_and_remembers_success(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            steam_root = root / "SteamLibrary" / "steamapps" / "common" / "KINGDOM HEARTS III"
-            epic_root = root / "Epic Games" / "KINGDOM HEARTS III"
-            steam = KH3Context.__new__(KH3Context)
-            steam.kh3_dir = steam_root
-            steam._get_steam_cloud_service().warning_key = ("old", SteamCloudState.ENABLED)
-            steam.steam_cloud_disabled_acknowledged = False
-            epic = KH3Context.__new__(KH3Context)
-            epic.kh3_dir = epic_root
-
-            success = SteamCloudDisableResult(SteamCloudDisableStatus.DISABLED)
-            with patch("worlds.kh3.Client.disable_kh3_steam_cloud", return_value=success) as disable, patch(
-                "worlds.kh3.Client.Utils.persistent_store"
-            ) as store:
-                self.assertTrue(steam.disable_steam_cloud_during_patch_game())
-                self.assertTrue(epic.disable_steam_cloud_during_patch_game())
-
-            disable.assert_called_once_with(steam_root.resolve())
-            store.assert_called_once_with("kh3_client", KH3_STEAM_CLOUD_ACKNOWLEDGED_KEY, True)
-            self.assertTrue(steam.steam_cloud_disabled_acknowledged)
-            self.assertIsNone(steam._get_steam_cloud_service().warning_key)
-
-    def test_patch_game_continues_when_steam_cloud_disable_fails(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam = KH3Context.__new__(KH3Context)
-            steam.kh3_dir = (
-                Path(temp_dir) / "SteamLibrary" / "steamapps" / "common" / "KINGDOM HEARTS III"
-            )
-            steam._get_steam_cloud_service().warning_key = None
-            steam.steam_cloud_disabled_acknowledged = True
-            steam.warn_about_steam_cloud_if_needed = lambda: True
-
-            with patch(
-                "worlds.kh3.Client.disable_kh3_steam_cloud",
-                side_effect=RuntimeError("test failure"),
-            ), patch("worlds.kh3.Client.Utils.persistent_store") as store:
-                self.assertFalse(steam.disable_steam_cloud_during_patch_game())
-
-            store.assert_called_once_with("kh3_client", KH3_STEAM_CLOUD_ACKNOWLEDGED_KEY, False)
-            self.assertFalse(steam.steam_cloud_disabled_acknowledged)
-
-    def test_client_persists_one_global_steam_cloud_confirmation(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "SteamLibrary" / "steamapps" / "common" / "KINGDOM HEARTS III"
-            persisted: dict[str, bool] = {}
-            first_prompt = AsyncMock(return_value=True)
-            second_prompt = AsyncMock(return_value=True)
-
-            first = KH3Context.__new__(KH3Context)
-            first.kh3_dir = steam_root
-            first.ui = type("SteamCloudUI", (), {
-                "prompt_steam_cloud_disabled_confirmation": first_prompt,
-            })()
-            first.steam_cloud_disabled_acknowledged = False
-
-            second = KH3Context.__new__(KH3Context)
-            second.kh3_dir = steam_root
-            second.ui = type("SteamCloudUI", (), {
-                "prompt_steam_cloud_disabled_confirmation": second_prompt,
-            })()
-            second.steam_cloud_disabled_acknowledged = False
-
-            def persistent_load() -> dict[str, dict[str, bool]]:
-                return {"kh3_client": persisted}
-
-            def persistent_store(category: str, key: str, value: bool) -> None:
-                self.assertEqual(category, "kh3_client")
-                persisted[key] = value
-
-            async def run_case() -> tuple[bool, bool]:
-                return (
-                    await first.confirm_steam_cloud_disabled_before_connect(),
-                    await second.confirm_steam_cloud_disabled_before_connect(),
-                )
-
-            with patch("worlds.kh3.Client.Utils.persistent_load", side_effect=persistent_load), patch(
-                "worlds.kh3.Client.Utils.persistent_store",
-                side_effect=persistent_store,
-            ) as store:
-                first_result, second_result = asyncio.run(run_case())
-
-            self.assertTrue(first_result)
-            self.assertTrue(second_result)
-            first_prompt.assert_awaited_once_with()
-            second_prompt.assert_not_awaited()
-            store.assert_called_once_with("kh3_client", KH3_STEAM_CLOUD_ACKNOWLEDGED_KEY, True)
-            self.assertIs(persisted[KH3_STEAM_CLOUD_ACKNOWLEDGED_KEY], True)
-
-    def test_client_cancels_unacknowledged_steam_prompt_and_skips_it_for_epic(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            steam_prompt = AsyncMock(return_value=False)
-            steam = KH3Context.__new__(KH3Context)
-            steam.kh3_dir = root / "SteamLibrary" / "steamapps" / "common" / "KINGDOM HEARTS III"
-            steam.ui = type("SteamCloudUI", (), {
-                "prompt_steam_cloud_disabled_confirmation": steam_prompt,
-            })()
-            steam.steam_cloud_disabled_acknowledged = False
-
-            epic_prompt = AsyncMock(return_value=True)
-            epic = KH3Context.__new__(KH3Context)
-            epic.kh3_dir = root / "Epic Games" / "KINGDOM HEARTS III"
-            epic.ui = type("SteamCloudUI", (), {
-                "prompt_steam_cloud_disabled_confirmation": epic_prompt,
-            })()
-
-            with patch("worlds.kh3.Client.Utils.persistent_load", return_value={"kh3_client": {}}), patch(
-                "worlds.kh3.Client.Utils.persistent_store"
-            ) as store:
-                steam_result = asyncio.run(steam.confirm_steam_cloud_disabled_before_connect())
-                epic_result = asyncio.run(epic.confirm_steam_cloud_disabled_before_connect())
-
-            self.assertFalse(steam_result)
-            self.assertTrue(epic_result)
-            steam_prompt.assert_awaited_once_with()
-            epic_prompt.assert_not_awaited()
-            store.assert_not_called()
-
     def test_client_resolves_epic_save_dir_from_kh3_root(self) -> None:
         with TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
@@ -1436,211 +434,42 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             save_dir = epic_root / "9131d98cbe0347d68444577310d4e7d1" / "SaveGames"
             save_dir.mkdir(parents=True)
 
-            with patch.dict(os.environ, {"USERPROFILE": str(root)}, clear=True):
+            with patch.object(save_discovery, "_candidate_documents_dirs", return_value=[root / "Documents"]):
                 self.assertEqual(resolve_kh3_save_dir_for_root(kh3_root), save_dir.resolve())
 
-    def test_client_set_kh3_dir_updates_auto_save_dir_without_clobbering_override(self) -> None:
+    def test_epic_configuration_ignores_old_randomizer_activity(self):
         with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            auto_save_dir = root / "Auto" / "SaveGames"
-            manual_save_dir = root / "Manual" / "SaveGames"
-            kh3_root = root / "KINGDOM HEARTS III"
+            store = Path(temp_dir) / "Epic Games Store"
+            account = store / ("a" * 32)
+            (account / "Config").mkdir(parents=True)
+            old = store / ("b" * 32) / "SaveGames"
+            old.mkdir(parents=True)
+            (old / "ChoicesMade.sav").touch()
+            self.assertEqual(save_discovery._epic_config_save_dir(store), account / "SaveGames")
+            (old.parent / "Config").mkdir()
+            self.assertEqual(save_discovery._epic_config_save_dir(store), store / "SaveGames")
+
+    def test_game_selection_refreshes_only_the_account_config_and_never_persists_a_save_override(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
             ctx = KH3Context.__new__(KH3Context)
-            ctx.ue4ss_log_override = False
-            ctx.probe_config_override = False
-            ctx.kh3_mods_dir_override = False
-            ctx.save_dir_override = False
-            ctx.bridge_save_dir = manual_save_dir
+            ctx.ue4ss_log_override = ctx.probe_config_override = ctx.kh3_mods_dir_override = False
             ctx.bridge_dir = Path("bridge")
+            with patch("worlds.kh3.Client.resolve_kh3_save_dir_for_root", return_value=root / "account"), \
+                    patch("worlds.kh3.Client.Utils.persistent_store") as store:
+                ctx.set_kh3_dir(root, persist=True)
+            self.assertEqual(ctx.config_save_dir, root / "account")
+            self.assertIsNone(ctx.seed_save_dir)
+            store.assert_called_once_with("kh3_client", "kh3_dir", str(ctx.kh3_dir))
 
-            with patch("worlds.kh3.Client.resolve_kh3_save_dir_for_root", return_value=auto_save_dir.resolve()):
-                ctx.set_kh3_dir(kh3_root, persist=False)
-
-            self.assertEqual(ctx.bridge_save_dir, auto_save_dir.resolve())
-
-            ctx.save_dir_override = True
-            ctx.bridge_save_dir = manual_save_dir.resolve()
-            with patch("worlds.kh3.Client.resolve_kh3_save_dir_for_root", return_value=auto_save_dir.resolve()):
-                ctx.set_kh3_dir(kh3_root, persist=False)
-
-            self.assertEqual(ctx.bridge_save_dir, manual_save_dir.resolve())
-
-    def test_client_set_kh3_dir_clears_persisted_auto_save_override(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            old_auto_save_dir = (
-                root
-                / "Documents"
-                / "KINGDOM HEARTS III"
-                / "Epic Games Store"
-                / "9131d98cbe0347d68444577310d4e7d1"
-                / "SaveGames"
-            )
-            new_auto_save_dir = root / "SteamSave" / "SaveGames"
-            old_auto_save_dir.mkdir(parents=True)
-            kh3_root = root / "KINGDOM HEARTS III"
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.ue4ss_log_override = False
-            ctx.probe_config_override = False
-            ctx.kh3_mods_dir_override = False
-            ctx.save_dir_override = True
-            ctx.bridge_save_dir = old_auto_save_dir.resolve()
-            ctx.bridge_dir = Path("bridge")
-
-            with patch.dict(os.environ, {"USERPROFILE": str(root)}, clear=True), \
-                    patch("worlds.kh3.Client.resolve_kh3_save_dir_for_root", return_value=new_auto_save_dir.resolve()), \
-                    patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
-                ctx.set_kh3_dir(kh3_root, persist=True)
-
-            self.assertEqual(ctx.bridge_save_dir, new_auto_save_dir.resolve())
-            self.assertFalse(ctx.save_dir_override)
-            persistent_store.assert_any_call("kh3_client", "save_dir", "")
-
-    def test_client_save_dir_override_can_be_set_and_cleared(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            manual_save_dir = Path(temp_dir) / "Manual" / "SaveGames"
-            auto_save_dir = Path(temp_dir) / "Auto" / "SaveGames"
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.integrated_bridge_enabled = False
-            ctx.bridge_dir = None
-
-            with patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
-                ctx.set_kh3_save_dir(manual_save_dir, persist=True)
-
-            self.assertEqual(ctx.bridge_save_dir, manual_save_dir.resolve())
-            self.assertTrue(ctx.save_dir_override)
-            persistent_store.assert_called_once_with("kh3_client", "save_dir", str(manual_save_dir.resolve()))
-
-            ctx.kh3_dir = Path(temp_dir) / "KINGDOM HEARTS III"
-            with patch("worlds.kh3.Client.resolve_kh3_save_dir_for_root", return_value=auto_save_dir.resolve()), patch(
-                "worlds.kh3.Client.Utils.persistent_store"
-            ) as persistent_store:
-                ctx.clear_kh3_save_dir_override(persist=True)
-
-            self.assertEqual(ctx.bridge_save_dir, auto_save_dir.resolve())
-            self.assertFalse(ctx.save_dir_override)
-            persistent_store.assert_called_once_with("kh3_client", "save_dir", "")
-
-    def test_client_save_directory_change_restarts_bridge_after_orderly_shutdown(self) -> None:
-        async def run_case() -> tuple[list[str], bool]:
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.integrated_bridge_enabled = True
-            ctx.bridge_dir = Path("synthetic-bridge")
-            ctx.bridge_save_dir = Path("new-save-context")
-            ctx._lifecycle_state().save_directory_restart_pending = False
-            order: list[str] = []
-
-            async def wait_for_shutdown() -> None:
-                order.append("stop")
-                await asyncio.sleep(0)
-
-            def start_bridge() -> None:
-                order.append(f"start:{ctx.bridge_save_dir}")
-
-            ctx.wait_for_integrated_bridge_shutdown = wait_for_shutdown
-            ctx.kh3_run_action_running = False
-            ctx.restore_installed_backup_if_empty = lambda: order.append("restore") or True
-            ctx.start_integrated_bridge = start_bridge
-            with patch("worlds.kh3.Client.is_process_running", return_value=False):
-                ctx._schedule_integrated_bridge_restart_for_save_directory_change()
-                while ctx._lifecycle_state().save_directory_restart_pending:
-                    await asyncio.sleep(0)
-            return order, ctx._lifecycle_state().save_directory_restart_pending
-
-        order, pending = asyncio.run(run_case())
-
-        self.assertEqual(order, ["stop", "restore", "start:new-save-context"])
-        self.assertFalse(pending)
-
-    def test_client_save_directory_change_does_not_restart_bridge_while_kh3_runs(self) -> None:
+    def test_display_save_dir_never_falls_back_to_the_account_folder(self):
         ctx = KH3Context.__new__(KH3Context)
-        ctx.integrated_bridge_enabled = True
-        ctx.bridge_dir = Path("synthetic-bridge")
-        ctx.bridge_save_dir = Path("new-save-context")
-        ctx._lifecycle_state().save_directory_restart_pending = False
-
-        with patch("worlds.kh3.Client.is_process_running", return_value=True), patch(
-            "worlds.kh3.Client.Utils.async_start"
-        ) as async_start:
-            with self.assertLogs("Client", level="WARNING"):
-                ctx._schedule_integrated_bridge_restart_for_save_directory_change()
-
-        async_start.assert_not_called()
-        self.assertFalse(ctx._lifecycle_state().save_directory_restart_pending)
-
-    def test_client_save_dir_override_parent_root_tracks_dynamic_root(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            fallback_save_dir = steam_root / "00000000000000000000000000000000" / "SaveGames"
-            steam_id_save_dir = steam_root / "76561197982685695" / "SaveGames"
-            fallback_save_dir.mkdir(parents=True)
-            steam_id_save_dir.mkdir(parents=True)
-            active_vbonus = steam_id_save_dir / "RandomizerVBonus.sav"
-            active_vbonus.write_text("active", encoding="utf-8")
-            os.utime(active_vbonus, (20, 20))
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.integrated_bridge_enabled = False
-            ctx.bridge_dir = None
-
-            with patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
-                ctx.set_kh3_save_dir(steam_root, persist=True)
-
-            self.assertEqual(ctx.bridge_save_dir, fallback_save_dir.resolve())
-            self.assertTrue(ctx.save_dir_override)
-            self.assertTrue(ctx.save_dir_dynamic_root_override)
-            persistent_store.assert_called_once_with("kh3_client", "save_dir", str(steam_root.resolve()))
-
-    def test_client_display_save_dir_hides_steam_account_for_auto_detect(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            save_dir = steam_root / "76561197982685695" / "SaveGames"
-            save_dir.mkdir(parents=True)
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_save_dir = save_dir
-            ctx.save_dir_override = False
-            ctx.save_dir_dynamic_root_override = False
-
-            self.assertEqual(ctx.display_kh3_save_dir(), steam_root.resolve())
-
-    def test_client_display_save_dir_keeps_exact_savegames_override(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            save_dir = steam_root / "76561197982685695" / "SaveGames"
-            save_dir.mkdir(parents=True)
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_save_dir = save_dir
-            ctx.save_dir_override = True
-            ctx.save_dir_dynamic_root_override = False
-
-            self.assertEqual(ctx.display_kh3_save_dir(), save_dir.resolve())
-
-    def test_client_display_save_dir_hides_steam_account_for_dynamic_override(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            steam_root = Path(temp_dir) / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            save_dir = steam_root / "76561197982685695" / "SaveGames"
-            save_dir.mkdir(parents=True)
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_save_dir = save_dir
-            ctx.save_dir_override = True
-            ctx.save_dir_dynamic_root_override = True
-
-            self.assertEqual(ctx.display_kh3_save_dir(), steam_root.resolve())
-
-    def test_client_display_save_dir_keeps_epic_account_for_auto_detect(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            epic_root = Path(temp_dir) / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Epic Games Store"
-            save_dir = epic_root / "9131d98cbe0347d68444577310d4e7d1" / "SaveGames"
-            save_dir.mkdir(parents=True)
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_save_dir = save_dir
-            ctx.save_dir_override = False
-            ctx.save_dir_dynamic_root_override = False
-
-            self.assertEqual(ctx.display_kh3_save_dir(), save_dir.resolve())
+        for store in ("Steam", "Epic Games Store"):
+            ctx.config_save_dir = Path("Documents", "My Games", "KINGDOM HEARTS III", store, "account", "SaveGames")
+            self.assertIsNone(ctx.seed_save_dir)
+            ctx._apply_client_facade_plan = Mock()
+            ctx.open_kh3_save_dir()
+            ctx._apply_client_facade_plan.assert_not_called()
 
     def test_client_default_kh3_mods_dir_uses_content_paks_mods(self) -> None:
         with TemporaryDirectory() as temp_dir:
@@ -2221,7 +1050,7 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             ctx = KH3Context.__new__(KH3Context)
             ctx.kh3_dir = kh3_root
             ctx.kh3_mods_dir = mods_dir
-            ctx.bridge_save_dir = root / "SaveGames"
+            ctx.config_save_dir = root / "SaveGames"
 
             ctx.uninstall_kh3_ap_files()
 
@@ -2286,108 +1115,6 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             self.assertTrue(goa_pak.exists())
             self.assertTrue(unrelated_pak.exists())
             self.assertTrue(probe_file.exists())
-
-    def test_client_preserves_active_saves_on_new_seed_across_steam_accounts(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            bridge_dir = root / "bridge"
-            steam_root = root / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            save_dir_a = steam_root / "00000000000000000000000000000000" / "SaveGames"
-            save_dir_b = steam_root / "76561198250377274" / "SaveGames"
-            bridge_dir.mkdir()
-            save_dir_a.mkdir(parents=True)
-            save_dir_b.mkdir(parents=True)
-            (save_dir_a / "RandomizerEvents.sav").write_bytes(b"old-a")
-            (save_dir_b / "RandomizerVBonus.sav").write_bytes(b"old-b")
-            (save_dir_b / "steam_autocloud.vdf").write_text("safe", encoding="utf-8")
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_dir = bridge_dir
-            ctx.bridge_save_dir = save_dir_a
-            ctx.save_dir_override = False
-            ctx.save_dir_dynamic_root_override = False
-            ctx.seed_name = "AP_85269139745991038903"
-            ctx.offline_seed_name = None
-            ctx.kh3_restart_required_seed_id = None
-            ctx.auto_remove_saves_on_new_seed = True
-            ctx.last_processed_game_state_seq = -1
-            ctx.last_processed_bridge_notification_seq = 0
-            ctx.last_processed_client_command_seq = 0
-            ctx.goal_status_sent = False
-            ctx.write_bridge_files = lambda: None
-            save_key_a = KH3Context.save_seed_scope_key(save_dir_a)
-            save_key_b = KH3Context.save_seed_scope_key(save_dir_b)
-
-            with patch("worlds.kh3.Client.is_process_running", return_value=False), \
-                    patch("worlds.kh3.Client.Utils.persistent_load", return_value={
-                        "kh3_client": {
-                            KH3_SAVE_SEED_ASSOCIATIONS_KEY: {
-                                save_key_a: {
-                                    "seed_id": "11111111111111111111",
-                                    "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                                },
-                                save_key_b: {
-                                    "seed_id": "11111111111111111111",
-                                    "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                                },
-                            },
-                            "last_save_seed_id": "11111111111111111111",
-                            "last_save_seed_guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                        }
-                    }), patch("worlds.kh3.Client.Utils.persistent_store") as persistent_store:
-                self.assertFalse(ctx.refresh_save_seed_guard())
-
-            self.assertTrue((save_dir_a / "RandomizerEvents.sav").exists())
-            self.assertTrue((save_dir_b / "RandomizerVBonus.sav").exists())
-            self.assertTrue((save_dir_b / "steam_autocloud.vdf").exists())
-            persistent_store.assert_not_called()
-
-    def test_client_legacy_auto_remove_exact_save_override_does_not_clean_steam_siblings(self) -> None:
-        with TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            bridge_dir = root / "bridge"
-            steam_root = root / "Documents" / "My Games" / "KINGDOM HEARTS III" / "Steam"
-            save_dir_a = steam_root / "00000000000000000000000000000000" / "SaveGames"
-            save_dir_b = steam_root / "76561198250377274" / "SaveGames"
-            bridge_dir.mkdir()
-            save_dir_a.mkdir(parents=True)
-            save_dir_b.mkdir(parents=True)
-            (save_dir_a / "RandomizerEvents.sav").write_bytes(b"old-a")
-            (save_dir_b / "RandomizerVBonus.sav").write_bytes(b"old-b")
-
-            ctx = KH3Context.__new__(KH3Context)
-            ctx.bridge_dir = bridge_dir
-            ctx.bridge_save_dir = save_dir_a
-            ctx.save_dir_override = True
-            ctx.save_dir_dynamic_root_override = False
-            ctx.seed_name = "AP_85269139745991038903"
-            ctx.offline_seed_name = None
-            ctx.kh3_restart_required_seed_id = None
-            ctx.auto_remove_saves_on_new_seed = True
-            ctx.last_processed_game_state_seq = -1
-            ctx.last_processed_bridge_notification_seq = 0
-            ctx.last_processed_client_command_seq = 0
-            ctx.goal_status_sent = False
-            ctx.write_bridge_files = lambda: None
-            save_key_a = KH3Context.save_seed_scope_key(save_dir_a)
-
-            with patch("worlds.kh3.Client.is_process_running", return_value=False), \
-                    patch("worlds.kh3.Client.Utils.persistent_load", return_value={
-                        "kh3_client": {
-                            KH3_SAVE_SEED_ASSOCIATIONS_KEY: {
-                                save_key_a: {
-                                    "seed_id": "11111111111111111111",
-                                    "guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                                }
-                            },
-                            "last_save_seed_id": "11111111111111111111",
-                            "last_save_seed_guard_version": KH3_SAVE_SEED_GUARD_VERSION,
-                        }
-                    }), patch("worlds.kh3.Client.Utils.persistent_store"):
-                self.assertFalse(ctx.refresh_save_seed_guard())
-
-            self.assertTrue((save_dir_a / "RandomizerEvents.sav").exists())
-            self.assertTrue((save_dir_b / "RandomizerVBonus.sav").exists())
 
     def test_client_kh3_root_dir_accepts_win64_directory(self) -> None:
         with TemporaryDirectory() as temp_dir:
@@ -2542,11 +1269,12 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            with patch("worlds.kh3.platform_support.game_launch.os.startfile", create=True) as startfile, \
+            with patch.object(game_launch, "os") as windows, \
                     patch("worlds.kh3.platform_support.game_launch.subprocess.Popen") as popen:
+                windows.name = "nt"
                 launch_kh3_game_config(steam_folder)
 
-            startfile.assert_called_once_with("steam://run/2552450")
+            windows.startfile.assert_called_once_with("steam://run/2552450")
             popen.assert_not_called()
 
     def test_client_launch_kh3_game_uses_steam_exe_without_user_id_override(self) -> None:
@@ -2570,12 +1298,13 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             )
 
             with patch.dict(os.environ, {}, clear=True), \
-                    patch("worlds.kh3.platform_support.game_launch.os.startfile", create=True) as startfile, \
+                    patch.object(game_launch, "os") as windows, \
                     patch("worlds.kh3.platform_support.game_launch.subprocess.Popen") as popen:
+                windows.name = "nt"
                 launch_kh3_game_config(steam_folder)
 
             popen.assert_called_once()
-            startfile.assert_not_called()
+            windows.startfile.assert_not_called()
             self.assertEqual(
                 popen.call_args.args[0],
                 [
@@ -2681,11 +1410,12 @@ class TestKH3ItemConsumerPlan(unittest.TestCase):
             }), encoding="utf-8")
 
             with patch.dict(os.environ, {"KH3_EPIC_MANIFEST_DIR": str(manifest_dir)}), \
-                    patch("worlds.kh3.platform_support.game_launch.os.startfile", create=True) as startfile, \
+                    patch.object(game_launch, "os") as windows, \
                     patch("worlds.kh3.platform_support.game_launch.subprocess.Popen") as popen:
+                windows.name = "nt"
                 launch_kh3_game_config(game_root)
 
-            startfile.assert_called_once_with(
+            windows.startfile.assert_called_once_with(
                 "com.epicgames.launcher://apps/fd711544a06543e0ab1b0808de334120?action=launch&silent=true"
             )
             popen.assert_not_called()

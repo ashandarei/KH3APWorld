@@ -60,6 +60,15 @@ def test_directory_commands_use_their_current_path_and_existing_open_policy(
     )
 
 
+def test_open_save_folder_does_nothing_if_seed_was_cleared(commands, monkeypatch):
+    executor, callbacks = commands
+    callbacks.saves.return_value = None
+    opener = Mock()
+    monkeypatch.setattr(execution, "open_path", opener)
+    executor.apply(Action(Kind.OPEN_KH3_SAVE_DIRECTORY))
+    opener.assert_not_called()
+
+
 def test_launch_reads_the_root_after_prior_plan_effects(commands, monkeypatch):
     executor, callbacks = commands
     callbacks.install_runtime.side_effect = lambda: setattr(callbacks.root, "return_value", Path("changed-egs-root"))

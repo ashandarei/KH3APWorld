@@ -99,7 +99,7 @@ class KH3SeedImportServiceTest(unittest.TestCase):
             run_root=root / "user" / "kh3" / "runs",
             bridge_root=root / "user" / "kh3" / "bridge",
             mods_dir=root / "game" / "~mods",
-            save_dir=root / "saves" / "SaveGames",
+            seed_save_root=lambda: root / "Saves",
             process_running=(running if callable(running) else lambda: bool(running)),
             now_utc=lambda: "2026-08-08T12:00:00Z",
         )
@@ -467,7 +467,7 @@ class KH3SeedImportServiceTest(unittest.TestCase):
                 },
             }
             progress: list[str] = []
-            selected_save_dir = root / "selected-profile" / "SaveGames"
+            selected_save_dir = root / "Saves" / "AP_11111111111111111111-1" / "SaveGames"
 
             with self.assertLogs("Client", level="INFO") as captured_logs:
                 result = service.prepare_server_slot_data(
@@ -476,14 +476,13 @@ class KH3SeedImportServiceTest(unittest.TestCase):
                     expected_slot=1,
                     expected_slot_name="sora",
                     expected_seed_name="AP_11111111111111111111",
-                    save_dir_override=selected_save_dir,
                     progress=progress.append,
                 )
 
             self.assertEqual(result.status, "installed")
             self.assertEqual(result.installed_run.slot_name, "Sora")
             self.assertEqual(result.installed_run.server_address, "archipelago.gg:38281")
-            self.assertEqual(result.activated_save_dir, selected_save_dir.resolve())
+            self.assertEqual(result.installed_run.seed_save_dir, selected_save_dir.resolve())
             self.assertEqual(len(writes), 1)
             self.assertEqual(writes[0][1]["format"], "kh3_ap_seed")
             self.assertEqual(decode_slot_data(writes[0][1]["slot_data"]), slot_data)
@@ -603,7 +602,7 @@ class KH3SeedImportServiceTest(unittest.TestCase):
                 player=1,
                 slot_name="Sora",
             )
-            live_save = manager.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
+            live_save = (root / "saves" / "SaveGames") / "kh3sv2" / "data" / "KHIII_slot1.bin"
             live_save.parent.mkdir(parents=True)
             live_save.write_bytes(b"unidentified")
             service = self._service(root, manager=manager)
@@ -616,7 +615,7 @@ class KH3SeedImportServiceTest(unittest.TestCase):
 
             self.assertTrue(result.installed_run.installed)
             self.assertEqual(live_save.read_bytes(), b"unidentified")
-            self.assertFalse((manager.save_dir.parent / "SaveGames-vanilla-backup").exists())
+            self.assertFalse(((root / "saves") / "SaveGames-vanilla-backup").exists())
 
     def test_prepare_hosted_pak_preserves_saves_with_stale_seed_association(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -628,7 +627,7 @@ class KH3SeedImportServiceTest(unittest.TestCase):
                 player=1,
                 slot_name="Sora",
             )
-            live_save = manager.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
+            live_save = (root / "saves" / "SaveGames") / "kh3sv2" / "data" / "KHIII_slot1.bin"
             live_save.parent.mkdir(parents=True)
             live_save.write_bytes(b"stale association")
             service = self._service(root, manager=manager)
@@ -637,97 +636,12 @@ class KH3SeedImportServiceTest(unittest.TestCase):
                 expected_slot=1,
                 expected_slot_name="Sora",
                 expected_seed_name="11111111111111111111",
-                active_save_seed_id="99999999999999999999",
-            )
-
-            [archive] = manager.save_dir.parent.glob("SaveGames-Recovered-99999999999999999999-*")
-            self.assertEqual((archive / live_save.relative_to(manager.save_dir)).read_bytes(), b"stale association")
-            self.assertTrue(result.installed_run.installed)
-            self.assertEqual(len(result.warnings), 1)
-            self.assertFalse(live_save.exists())
-
-    def test_prepare_hosted_pak_uses_valid_managed_run_association(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            manager = self._run_manager(root)
-            previous_pak = _write_generated_pak(
-                root / "previous",
-                seed="22222222222222222222",
-                player=2,
-                slot_name="Riku",
-            )
-            previous_run = manager.import_pak(previous_pak)
-            source = _write_generated_pak(
-                root / "downloads",
-                seed="11111111111111111111",
-                player=1,
-                slot_name="Sora",
-            )
-            live_save = manager.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            live_save.parent.mkdir(parents=True)
-            live_save.write_bytes(b"managed Riku save")
-            service = self._service(
-                root,
-                manager=manager,
-            )
-
-            result = service.prepare_player_artifact(
-                source,
-                expected_slot=1,
-                expected_slot_name="Sora",
-                expected_seed_name="11111111111111111111",
-                active_save_seed_id=previous_run.seed_id,
-                active_save_run_id=previous_run.run_id,
             )
 
             self.assertTrue(result.installed_run.installed)
-            previous_snapshot = manager.get_run(previous_run.run_id).save_snapshot_dir
-            self.assertIsNotNone(previous_snapshot)
-            self.assertEqual(
-                (previous_snapshot / live_save.relative_to(manager.save_dir)).read_bytes(),
-                b"managed Riku save",
-            )
-
-    def test_prepare_hosted_pak_resolves_unique_seed_only_association(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            manager = self._run_manager(root)
-            previous_pak = _write_generated_pak(
-                root / "previous",
-                seed="22222222222222222222",
-                player=2,
-                slot_name="Riku",
-            )
-            previous_run = manager.import_pak(previous_pak)
-            source = _write_generated_pak(
-                root / "downloads",
-                seed="11111111111111111111",
-                player=1,
-                slot_name="Sora",
-            )
-            live_save = manager.save_dir / "kh3sv2" / "data" / "KHIII_slot1.bin"
-            live_save.parent.mkdir(parents=True)
-            live_save.write_bytes(b"managed seed-only save")
-            service = self._service(
-                root,
-                manager=manager,
-            )
-
-            result = service.prepare_player_artifact(
-                source,
-                expected_slot=1,
-                expected_slot_name="Sora",
-                expected_seed_name="11111111111111111111",
-                active_save_seed_id=previous_run.seed_id,
-            )
-
-            self.assertTrue(result.installed_run.installed)
-            previous_snapshot = manager.get_run(previous_run.run_id).save_snapshot_dir
-            self.assertIsNotNone(previous_snapshot)
-            self.assertEqual(
-                (previous_snapshot / live_save.relative_to(manager.save_dir)).read_bytes(),
-                b"managed seed-only save",
-            )
+            self.assertEqual(live_save.read_bytes(), b"stale association")
+            self.assertFalse(list((root / "saves").glob("SaveGames-Recovered-*")))
+            self.assertFalse((result.installed_run.seed_save_dir / live_save.name).exists())
 
     def test_prepare_hosted_apkh3_generates_only_the_authenticated_player_pak(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

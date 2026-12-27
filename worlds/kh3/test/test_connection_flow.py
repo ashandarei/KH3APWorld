@@ -23,7 +23,6 @@ def flow():
     effects = {field.name: Mock() for field in fields(ConnectionFlowCallbacks)}
     effects.update(
         state=lambda: ConnectionState(**vars(state)),
-        confirm_cloud=AsyncMock(return_value=True),
         disconnect=AsyncMock(),
         prepare_seed=AsyncMock(return_value=SimpleNamespace(status="ready")),
         has_installed_pak=Mock(return_value=True),
@@ -44,16 +43,6 @@ def flow():
         setattr(state, "managed_slot_name", ""),
     )
     return ConnectionFlowService(callbacks), callbacks, state
-
-
-def test_cloud_admission_failure_stops_before_disconnect_and_preparation(flow):
-    service, callbacks, _ = flow
-    callbacks.confirm_cloud.return_value = False
-    asyncio.run(service.connect("host:38281"))
-    callbacks.disconnect.assert_not_awaited()
-    callbacks.reset_attempt.assert_not_called()
-    callbacks.prepare_seed.assert_not_awaited()
-    callbacks.start_server.assert_not_called()
 
 
 @pytest.mark.parametrize("outcome", ["running", "cancelled", "accepted"])

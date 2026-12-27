@@ -14,7 +14,6 @@ from ..client_support.connected_run import (
     ConnectedRunCallbacks,
     ConnectedRunService,
 )
-from ..client_support.run_actions import ActiveRunSaves
 from ..client_support.run_manager import KH3RunManagerError
 from ..client_support.seed_import_service import KH3SeedPreparationResult
 
@@ -39,14 +38,12 @@ def activation():
         "host:38281",
         "Sora",
         None,
-        ActiveRunSaves(Path("configured-saves"), "old-seed", "old-run"),
     )
     callbacks = AutoActivationCallbacks(
         still_connected=lambda: state.connected,
         disable_checks=Mock(),
         wait_bridge=AsyncMock(),
         request=Mock(return_value=request),
-        remember_save_owner=Mock(),
         apply=Mock(),
         disconnect_guard=Mock(),
         clear_pending=lambda: setattr(state, "pending", False),
@@ -71,7 +68,6 @@ def test_action_releases_before_setup_but_pending_stays_set_through_the_guard(ac
     def finish_setup(args):
         client.finish.assert_called_once()
         callbacks.apply.assert_called_once_with(run)
-        callbacks.remember_save_owner.assert_called_once_with(run, request.saves.directory)
         assert state.pending
 
     client.finish_setup.side_effect = finish_setup
@@ -84,14 +80,11 @@ def test_action_releases_before_setup_but_pending_stays_set_through_the_guard(ac
         server_address="host:38281",
         connection_slot_name="Sora",
         room_url=None,
-        save_dir_override=Path("configured-saves"),
-        active_save_seed_id="old-seed",
-        active_save_run_id="old-run",
     )
 
 
 @pytest.mark.parametrize("stage", ["wait", "worker"])
-def test_connection_changes_stop_setup_but_completed_transactions_keep_the_save_owner(activation, stage):
+def test_connection_changes_stop_setup_after_file_work(activation, stage):
     _, importer, client, callbacks, state, run, request = activation
     if stage == "wait":
         callbacks.wait_bridge.side_effect = lambda: setattr(state, "connected", False)
@@ -104,9 +97,8 @@ def test_connection_changes_stop_setup_but_completed_transactions_keep_the_save_
     callbacks.apply.assert_not_called()
     if stage == "wait":
         importer.activate_installed_run_for_connection.assert_not_called()
-        callbacks.remember_save_owner.assert_not_called()
     else:
-        callbacks.remember_save_owner.assert_called_once_with(run, request.saves.directory)
+        importer.activate_installed_run_for_connection.assert_called_once()
     client.finish.assert_called_once()
     assert not state.pending
 
@@ -153,13 +145,11 @@ def test_cancelled_activation_propagates_and_releases_its_action(activation, sta
 
 def test_automatic_activation_uses_configured_saves_instead_of_runtime_inspection(tmp_path):
     ctx = KH3Context.__new__(KH3Context)
-    ctx.bridge_save_dir = tmp_path / "configured"
+    ctx.seed_save_dir = tmp_path / "configured"
     ctx.slot, ctx.auth, ctx.server_address = 1, "Sora", "host:38281"
     ctx.connected_kh3_seed_pak_path = Mock(return_value=(tmp_path / "seed.pak", "seed"))
-    ctx.save_seed_association_for_dir = Mock(return_value=("old-seed", 2))
-    ctx.save_run_association_for_dir = Mock(return_value="old-run")
     ctx.kh3_room_page_url = Mock(return_value=None)
     ctx._get_client_status_presenter = Mock(side_effect=AssertionError("runtime selection is a different workflow"))
     request = ctx._connected_auto_activation_request()
-    assert request.saves == ActiveRunSaves(ctx.bridge_save_dir.resolve(), "old-seed", "old-run")
+    assert not hasattr(request, "saves")
     ctx._get_client_status_presenter.assert_not_called()

@@ -19,7 +19,7 @@ def context():
     ctx._keep_kh3_run_selection_disconnected = Mock()
     ctx._apply_kh3_run_server_address = Mock()
     ctx._get_client_transport_service = Mock(return_value=Mock())
-    ctx.store_save_seed_associations_for_targets = Mock()
+    ctx.seed_save_dir = Path("old-saves")
     ctx.reset_bridge_observation_state = Mock()
     ctx.locations_checked, ctx.locations_scouted = {1}, {2}
     ctx.checked_locations, ctx.missing_locations = {3}, {4}
@@ -54,22 +54,19 @@ def run():
 def test_activation_and_deletion_share_resets_without_erasing_their_distinct_profile_rules(context, run, deleted):
     checked = context.checked_locations
     if deleted:
-        context._apply_deleted_active_kh3_run()
+        context._clear_deleted_kh3_run()
         assert context.auth is None
         assert context.kh3_active_connection_profile_run_id is None
         assert context.kh3_run_connection_slot_name == ""
         assert not context.kh3_auth_inferred_from_installed_pak
-        context.store_save_seed_associations_for_targets.assert_not_called()
+        assert context.seed_save_dir is None
         context._keep_kh3_run_selection_disconnected.assert_called_once()
     else:
-        context._apply_kh3_run_activation(SimpleNamespace(run=run), Path("configured-saves"))
+        context._apply_kh3_run_activation(SimpleNamespace(run=run))
         assert context.auth == "Custom"
         assert context.kh3_active_connection_profile_run_id == "new-run"
         assert context.kh3_run_connection_slot_name == "Custom"
         assert context.kh3_auth_inferred_from_installed_pak
-        context.store_save_seed_associations_for_targets.assert_called_once_with(
-            [Path("configured-saves")], "new", run_id="new-run"
-        )
     assert context.checked_locations is checked and not checked
     assert not any(
         (context.locations_checked, context.locations_scouted, context.missing_locations, context.items_received)
@@ -102,7 +99,6 @@ def test_prepared_seed_reapplies_its_login_after_offline_initialization(context,
     )
     prepared = SimpleNamespace(
         installed_run=run,
-        activated_save_dir=None,
         source_path=Path("seed.apkh3"),
         archived_source_path=None,
         warnings=(),

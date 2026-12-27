@@ -54,11 +54,10 @@ def test_client_gui_import_does_not_require_gui_dependencies() -> None:
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Native Windows client UI smoke test")
-def test_client_save_cleanup_confirmation_and_junction_guard() -> None:
+def test_save_directory_only_offers_the_selected_seed_folder() -> None:
     result = run_isolated_python(
         """
         import asyncio
-        import _winapi
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
@@ -66,20 +65,11 @@ def test_client_save_cleanup_confirmation_and_junction_guard() -> None:
         from worlds.kh3.Client import KH3Context
         from worlds.kh3.gui.manager import KH3Manager
 
-        def descendants(widget):
-            for child in widget.winfo_children():
-                yield child
-                yield from descendants(child)
-
         async def smoke(root):
-            from worlds.kh3.platform_support import steam_local_saves as local
             import os
             os.environ["LOCALAPPDATA"] = str(root / "Local")
             game = root / "steamapps" / "common" / "game"
-            dll = game / "Binaries/Win64/Mods/KH3APProbeCpp/dlls/main.dll"
-            dll.parent.mkdir(parents=True)
-            dll.write_bytes(local.MARKER.encode("utf-16-le"))
-            saves = root / "SaveGames"
+            saves = root / "Local/KH3AP/Saves/steam/AP_123456789-1/SaveGames"
             native = saves / "kh3sv2/data/KHIII_slot0.bin"
             native.parent.mkdir(parents=True)
             native.write_bytes(b"synthetic native")
@@ -94,78 +84,37 @@ def test_client_save_cleanup_confirmation_and_junction_guard() -> None:
             # Use the actual context and Tk frontend, with every filesystem path
             # isolated and no server, game launch, or background bridge/status loop.
             ctx = KH3Context(None, None, bridge_root=str(root / "bridge"), integrated_bridge=False,
-                kh3_dir=str(game), save_dir=str(saves),
+                kh3_dir=str(game),
                 ue4ss_log=str(root / "UE4SS.log"), probe_config=str(root / "probe.json"),
                 kh3_mods_dir=str(root / "mods"))
             app = KH3Manager(ctx)
             ctx.ui = app
             view = app.views["KH3 Config"]
 
-            async def until(predicate):
-                for _ in range(500):
-                    app.root.update()
-                    if predicate():
-                        return
-                    await asyncio.sleep(.01)
-                raise AssertionError("Client UI action timed out")
-
-            def dialog_text():
-                dialog = next(iter(app.dialogs))
-                return "\\n".join(str(w.cget("text")) for w in descendants(dialog) if "text" in w.keys())
-
-            def click(text):
-                dialog = next(iter(app.dialogs))
-                next(w for w in descendants(dialog)
-                    if w.winfo_class() == "TButton" and w.cget("text") == text).invoke()
-
             try:
-                assert view.paths["Save Dir"].get() == str(saves)
-                assert not view.local_saves.get()
-                with patch("worlds.kh3.Client.is_process_running", return_value=False):
-                    view.local_switch.invoke()
-                    await until(lambda: not app.tasks)
-                    assert view.paths["Save Dir"].get() == str(local.local_directory())
-                    assert all(control.instate(["disabled"]) for control in view.save_controls)
-                    assert ctx._get_run_manager_service().save_dir == local.local_directory()
-                    view.local_switch.invoke()
-                    await until(lambda: not app.tasks)
-                    assert view.paths["Save Dir"].get() == str(saves)
-                    assert all(control.instate(["!disabled"]) for control in view.save_controls)
-                view.delete_saves_button.invoke()
-                await until(lambda: bool(app.dialogs))
-                assert str(saves) in dialog_text()
-                assert "Unrecognized files and folders" in dialog_text()
-                click("Cancel")
-                await until(lambda: not app.tasks)
-                assert native.exists() and sidecar.exists()
-
-                view.delete_saves_button.invoke()
-                await until(lambda: bool(app.dialogs))
-                click("Delete Save Files")
-                await until(lambda: bool(app.dialogs) and "Deleted 2 save files" in dialog_text())
-                assert not native.exists() and not sidecar.exists()
-                assert all(path.read_bytes() == b"keep" for path in kept)
-                click("OK")
-                await until(lambda: not app.tasks)
-
-                # Redirect the configured root after startup: the UI must not
-                # resolve away the junction before applying the shared guard.
-                saves.rename(root / "retained")
-                outside = root / "outside"
-                outside.mkdir()
-                external = outside / "KHIII_slot0.bin"
-                external.write_bytes(b"outside")
-                _winapi.CreateJunction(str(outside), str(saves))
-                try:
-                    view.delete_saves_button.invoke()
-                    await until(lambda: bool(app.dialogs))
-                    assert "Could Not Delete Save Files" in dialog_text()
-                    assert "redirected" in dialog_text()
-                    assert external.read_bytes() == b"outside"
-                    click("OK")
-                    await until(lambda: not app.tasks)
-                finally:
-                    saves.rmdir()
+                assert "Save Dir" not in view.paths and "Save Dir" not in view.detect_buttons
+                assert not hasattr(view, "local_switch")
+                view.busy = True
+                ctx._select_seed_saves("123456789", 2)
+                await view.refresh()
+                assert view.labels["save"].cget("text") == str(saves.parents[1] / "AP_123456789-2/SaveGames")
+                ctx._select_seed_saves("123456789", 1)
+                await view.refresh()
+                assert view.labels["save"].cget("text") == str(saves)
+                assert ctx.seed_save_dir == saves
+                assert not view.open_save_button.instate(["disabled"])
+                assert not hasattr(view, "delete_saves_button")
+                assert not hasattr(view, "junction")
+                ctx.seed_save_dir = None
+                await view.refresh()
+                assert view.labels["save"].cget("text") == "No active seed"
+                assert view.open_save_button.instate(["disabled"])
+                with patch.object(ctx, "_apply_client_facade_plan") as launch:
+                    view.open_save_button.invoke()
+                    ctx.open_kh3_save_dir()
+                    launch.assert_not_called()
+                assert native.read_bytes() == b"synthetic native"
+                assert sidecar.read_bytes() == b"synthetic sidecar"
             finally:
                 app.stop()
                 ctx.keep_alive_task.cancel()
@@ -174,7 +123,6 @@ def test_client_save_cleanup_confirmation_and_junction_guard() -> None:
         with TemporaryDirectory() as temporary, \\
              patch("Utils.persistent_load", return_value={}), \\
              patch("Utils.persistent_store"), \\
-             patch.object(KH3Context, "warn_about_steam_cloud_if_needed"), \\
              patch("worlds.kh3.platform_support.process_status.is_process_running", return_value=False):
             asyncio.run(smoke(Path(temporary).resolve()))
         print("KH3_CLIENT_SAVE_CLEANUP_UI_OK")

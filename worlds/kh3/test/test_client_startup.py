@@ -44,9 +44,10 @@ def test_client_and_save_manager_messages_reach_debug_zip(tmp_path, entry):
 
             async def export(*args, **kwargs):
                 Client.logger.info("Test client session password=private-test-value")
-                run = SimpleNamespace(slot_name="Sora", seed_id="11111111111111111111", player=1)
-                RunActionService._log_activation(SimpleNamespace(
-                    run=run, saved_current_files=4, restored_target_files=2))
+                run = SimpleNamespace(
+                    slot_name="Sora", seed_id="11111111111111111111", player=1, seed_save_dir=root / "saves",
+                )
+                RunActionService._log_activation(run)
                 debug_bundle.export_kh3_debug_bundle(
                     kh3_dir=root / "game", kh3_mods_dir=root / "mods", bridge_dir=None,
                     save_dir=root / "saves", ue4ss_log=None, output_dir=root)
@@ -67,7 +68,7 @@ def test_client_and_save_manager_messages_reach_debug_zip(tmp_path, entry):
     assert log.count("Test client session") == 1
     assert "private-test-value" not in log
     assert "Activated KH3 run Sora" in log
-    assert "stored 4 current save file(s), restored 2 selected save file(s)" in log
+    assert "player 1)" in log
 
 
 def test_direct_entrypoint_loads_the_registered_kh3_client() -> None:

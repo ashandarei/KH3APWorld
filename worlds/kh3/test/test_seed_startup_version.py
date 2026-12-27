@@ -109,6 +109,7 @@ def test_main_checks_compatibility_before_gui_and_offline_metadata_read(tmp_path
     async def run():
         events = []
         ctx = SimpleNamespace(kh3_mods_dir=tmp_path, auth=None, exit_event=asyncio.Event(),
+                              _refresh_seed_save_storage=lambda: events.append("saves"),
                               initialize_offline_bridge_after_startup=AsyncMock())
         ctx.exit_event.set()
         ctx.lifecycle_service = SimpleNamespace(
@@ -122,6 +123,6 @@ def test_main_checks_compatibility_before_gui_and_offline_metadata_read(tmp_path
         with patch.object(Client, "KH3Context", return_value=ctx), patch.object(Client, "gui_enabled", True), \
                 patch.object(Client, "deactivate_incompatible_seed_paks", side_effect=check):
             await Client.main()
-        assert events == ["compatibility", "gui"]
+        assert events == ["compatibility", "saves", "gui"]
         assert ctx.initialize_offline_bridge_after_startup.await_count == int(safe)
     asyncio.run(run())

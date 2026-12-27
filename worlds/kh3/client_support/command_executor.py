@@ -23,7 +23,7 @@ class CommandExecutionCallbacks:
     bridge: Callable[[], Path | None]
     root: Callable[[], Path]
     mods: Callable[[], Path]
-    saves: Callable[[], Path]
+    saves: Callable[[], Path | None]
     probe_directory: Callable[[], Path]
     delete_sidecar: Callable[[str], None]
     install_runtime: Callable[[], bool]
@@ -77,7 +77,9 @@ class ClientCommandExecutor:
         }
         if kind in directories:
             path, description = directories[kind]
-            open_path(path(), description=description, create_directory=True)
+            target = path()
+            if target is not None:
+                open_path(target, description=description, create_directory=True)
             return
         callback = {
             Kind.EXPORT_DEBUG_BUNDLE: self._client.export_debug,

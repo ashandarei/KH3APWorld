@@ -32,7 +32,7 @@ def worker(ui, *, observe_seconds=0, kh3_dir=None):
         with TemporaryDirectory() as directory, patch("Utils.persistent_load", return_value={}):
             root = Path(directory)
             ctx = KH3Context(None, None, str(root / "bridge"), integrated_bridge=False,
-                             kh3_dir=kh3_dir or str(root / "game"), save_dir=str(root / "saves"))
+                             kh3_dir=kh3_dir or str(root / "game"))
             from worlds.kh3.gui.manager import KH3Manager
             app = KH3Manager(ctx)
             ctx.ui = app

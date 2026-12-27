@@ -134,6 +134,25 @@ def test_restart_coalesces_changes_and_uses_the_latest_save_context():
     asyncio.run(run_case())
 
 
+def test_clearing_seed_during_shutdown_cancels_pending_bridge_restart():
+    async def run_case():
+        selection = SimpleNamespace(path=Path("selected"))
+
+        async def wait():
+            selection.path = None
+
+        service, callbacks, scheduled, info, _ = lifecycle_fixture(
+            wait_shutdown=wait, save_dir=lambda: selection.path,
+        )
+        service.request_save_directory_restart(callbacks)
+        await scheduled[0]
+        callbacks.start_bridge.assert_not_called()
+        info.assert_not_called()
+        assert not service.state.save_directory_restart_pending
+
+    asyncio.run(run_case())
+
+
 def test_game_start_during_shutdown_prevents_restart_and_releases_pending_state():
     async def run_case():
         running = False

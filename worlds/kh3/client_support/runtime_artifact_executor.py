@@ -6,7 +6,6 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from ..kh02.host_runtime import provision_host
 from ..platform_support.game_discovery import kh3_win64_dir_from_root
@@ -31,8 +30,7 @@ class RuntimeArtifactCallbacks:
     saves: Callable[[], Path]
     invalidate_runtime: Callable[[], None]
     invalidate_goa: Callable[[], None]
-    restore_vanilla: Callable[[], dict[str, Any]]
-    disconnect_after_restore: Callable[[], None]
+    disconnect_after_uninstall: Callable[[], None]
     ensure_goa: Callable[[], bool]
     configure_probe: Callable[[], None]
 
@@ -85,13 +83,10 @@ class RuntimeArtifactExecutor:
             self._write_probe(action)
         elif kind is RuntimeArtifactActionKind.UNINSTALL_RUNTIME_ARTIFACTS:
             self._uninstall()
-        elif kind is RuntimeArtifactActionKind.RESTORE_VANILLA_SAVES:
-            result = self._client.restore_vanilla()
-            self.apply_plan(self._planner.plan_restore_report(self._planner.normalize_restore_result(result)))
         elif kind is RuntimeArtifactActionKind.ENSURE_GOA_MOD:
             return self._client.ensure_goa()
-        elif kind is RuntimeArtifactActionKind.DISCONNECT_AFTER_RESTORE:
-            self._client.disconnect_after_restore()
+        elif kind is RuntimeArtifactActionKind.DISCONNECT_AFTER_UNINSTALL:
+            self._client.disconnect_after_uninstall()
         return None
 
     def _write_probe(self, action: RuntimeArtifactAction) -> None:

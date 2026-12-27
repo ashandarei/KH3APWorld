@@ -59,7 +59,7 @@ def test_setting_persists_without_deleting_anything():
 def test_switch_cleanup_waits_for_successful_new_run(tmp_path, outcome):
     fixture = fixtures.KH3RunManagerContextTest()
     run = fixture._run(tmp_path)
-    result = KH3RunActivationResult(run, "old", outcome != "unchanged", 1, 0, tmp_path / "saves")
+    result = KH3RunActivationResult(run, "old", outcome != "unchanged")
     ctx, service = fixture._context(tmp_path, result)
     ctx.auto_delete_old_kh3_runs = True
     service.list_runs.return_value = [run, SimpleNamespace(run_id="old", managed=True, active=False)]

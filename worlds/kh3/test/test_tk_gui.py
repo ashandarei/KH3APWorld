@@ -62,7 +62,7 @@ def test_native_window_tabs_dialogs_and_shutdown():
                 with TemporaryDirectory() as directory, patch("Utils.persistent_load", return_value={}):
                     root = Path(directory)
                     ctx = KH3Context(None, None, str(root / "bridge"), integrated_bridge=False,
-                                     kh3_dir=str(root / "game"), save_dir=str(root / "saves"))
+                                     kh3_dir=str(root / "game"))
                     run_kh3_gui(ctx)
                     app = ctx.ui
                     callback_errors = []
@@ -172,8 +172,7 @@ def test_native_window_tabs_dialogs_and_shutdown():
                                 else:
                                     apply.assert_not_awaited()
                                     export_debug.assert_not_called()
-                        await config.refresh_vanilla_button()
-                        assert config.vanilla_button.cget("text") == "Back Up Vanilla Saves"
+                        assert config.vanilla_button.cget("text") == "Restore Vanilla KH3"
                         assert not config.vanilla_button.instate(["disabled"])
                         with patch.object(config, "vanilla_action", new=AsyncMock()) as action:
                             config.vanilla_button.invoke()
@@ -181,32 +180,6 @@ def test_native_window_tabs_dialogs_and_shutdown():
                             action.assert_awaited_once_with()
                         assert not config.vanilla_button.bind("<Button-3>")
                         assert not config.vanilla_button.bind("<Shift-F10>")
-                        files = (root / "saves" / "KHIII_slot1.bin",)
-                        with patch.object(ctx, "vanilla_backup_candidates", return_value=files), patch.object(
-                            ctx, "backup_vanilla_save_files",
-                            return_value={"status": "ok", "moved_files": 1, "backup_dir": "test", "errors": []},
-                        ) as backup:
-                            for action in ("No", "Escape", "Return", "Yes"):
-                                prompt = app.spawn(config.offer_vanilla_backup())
-                                async with asyncio.timeout(3):
-                                    while not app.dialogs:
-                                        await asyncio.sleep(.01)
-                                app.root.update()
-                                modal = next(iter(app.dialogs))
-                                assert app.root.grab_current() == modal
-                                buttons = {b.cget("text"): b for b in modal.body.winfo_children()[-1].winfo_children()}
-                                assert set(buttons) == {"Yes", "No"}
-                                assert app.root.focus_get() == buttons["No"]
-                                if action in buttons:
-                                    buttons[action].invoke()
-                                else:
-                                    buttons["No"].event_generate("<" + action + ">")
-                                await asyncio.wait_for(prompt, 3)
-                                assert not app.dialogs
-                                if action == "Yes":
-                                    backup.assert_called_once_with(confirmed_files=files)
-                                else:
-                                    backup.assert_not_called()
                         from worlds.kh3.client_support import custom_music
                         music = root / "My Music 音楽"
                         music.mkdir()
@@ -515,7 +488,7 @@ def test_native_connection_errors_stay_in_client_and_dismiss_cleanly():
                 with TemporaryDirectory() as directory, patch("Utils.persistent_load", return_value={}):
                     root = Path(directory)
                     ctx = KH3Context(None, None, str(root / "bridge"), integrated_bridge=False,
-                                     kh3_dir=str(root / "game"), save_dir=str(root / "saves"))
+                                     kh3_dir=str(root / "game"))
                     ctx.connection_closed = AsyncMock()
                     assert ctx.gui_error("Error", "headless") is None
                     run_kh3_gui(ctx)
@@ -621,18 +594,18 @@ def test_connect_and_game_launch_use_context_and_busy_guard():
     ctx.launch_kh3_game.assert_called_once()
 
 
-def test_activate_rechecks_empty_folder_for_installed_run_with_backup():
+def test_active_run_opens_seed_folder():
     from worlds.kh3.gui.save_manager import SaveManagerView
 
     view = SaveManagerView.__new__(SaveManagerView)
-    run = SimpleNamespace(run_id="installed", active=True, managed=True, pak_available=True, has_save=True)
+    run = SimpleNamespace(run_id="installed", active=True, managed=True, pak_available=True, seed_save_dir="seed/SaveGames")
     view.runs = {run.run_id: run}
     view.app = SimpleNamespace(action_running=False)
     view.ctx = SimpleNamespace(kh3_run_action_running=False, save_seed_mismatch_active=False,
-                               restore_installed_backup_if_empty=Mock())
+                               open_kh3_save_dir=Mock())
     assert view.activation_menu_options(run, False)["state"] == "normal"
     view.activate(run.run_id)
-    view.ctx.restore_installed_backup_if_empty.assert_called_once_with(expected_run_id=run.run_id)
+    view.ctx.open_kh3_save_dir.assert_called_once_with()
 
 
 @pytest.mark.parametrize("active", [False, True])
@@ -1176,7 +1149,7 @@ def test_patch_does_not_reenable_button_owned_by_another_action():
 
 
 @pytest.mark.parametrize("source", ["steam", "egs"])
-def test_native_detect_uses_selected_store_and_updates_both_paths(monkeypatch, tmp_path, source):
+def test_native_detect_uses_selected_store(monkeypatch, tmp_path, source):
     from worlds.kh3.client_support import mom_installation
     from worlds.kh3.gui.config import ConfigView
     from worlds.kh3.platform_support import game_discovery
@@ -1190,22 +1163,17 @@ def test_native_detect_uses_selected_store_and_updates_both_paths(monkeypatch, t
             self.value = value
 
     game = tmp_path / source
-    saves = game / "derived-test-saves"
     detect = Mock(return_value=game)
     monkeypatch.setattr(game_discovery, "detect_kh3_install_dir", detect)
     monkeypatch.setattr(mom_installation, "discover_installs", Mock(side_effect=AssertionError("MoM must not auto-detect")))
-    ctx = SimpleNamespace(kh3_run_action_running=False, set_kh3_dir=Mock(), kh3_dir=game, steam_local_save_dir=None,
-                          clear_kh3_save_dir_override=Mock(), configure_probe_for_current_bridge=Mock(),
-                          display_kh3_save_dir=Mock(return_value=saves))
+    ctx = SimpleNamespace(kh3_run_action_running=False, set_kh3_dir=Mock(), kh3_dir=game,
+                          configure_probe_for_current_bridge=Mock())
     view = ConfigView.__new__(ConfigView)
     view.ctx, view.busy = ctx, False
-    view.local_saves, view.local_switch, view.save_controls = Value(), Mock(), []
     view.app = SimpleNamespace(action_running=False, prompt_patch_game_confirmation=AsyncMock(return_value=False))
-    view.paths = {name: Value() for name in ("KH3 Dir", "Save Dir", "MoM Dir")}
+    view.paths = {name: Value() for name in ("KH3 Dir", "MoM Dir")}
     asyncio.run(view.detect("KH3 Dir", source))
     detect.assert_called_once_with(source=source)
     ctx.set_kh3_dir.assert_called_once_with(str(game), persist=True)
-    ctx.clear_kh3_save_dir_override.assert_called_once_with(persist=True)
     assert view.paths["KH3 Dir"].get() == str(game)
-    assert view.paths["Save Dir"].get() == str(saves)
     assert view.paths["MoM Dir"].get() == ""

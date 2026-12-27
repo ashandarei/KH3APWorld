@@ -164,7 +164,9 @@ class KH3RuntimeSavepointReader:
         pid: int | None = None,
         max_region_size: int = 4_000_000,
     ):
-        self.save_dir = normalize_save_directory(save_dir) if save_dir else default_save_directory().resolve()
+        self.save_dir = normalize_save_directory(save_dir) if save_dir else default_save_directory()
+        if self.save_dir is None:
+            raise ValueError("A seed SaveGames directory is required.")
         self.process_name = process_name
         self.pid = pid
         self.max_region_size = max_region_size
@@ -250,9 +252,11 @@ class KH3RuntimeSavepointReader:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Resolve KH3 active savepoint metadata from live runtime memory.")
+    configured = default_save_directory()
     parser.add_argument(
         "--save-dir",
-        default=str(default_save_directory()),
+        default=str(configured) if configured else None,
+        required=configured is None,
         help="KH3 save directory containing PlayerStart.sav and SavePoint*.sav",
     )
     parser.add_argument(
