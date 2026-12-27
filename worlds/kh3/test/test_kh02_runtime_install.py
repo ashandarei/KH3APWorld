@@ -258,7 +258,6 @@ def test_packaged_payload_downloads_companion_and_reuses_verified_loader(tmp_pat
         assert active_lines(files[name]) == active_lines(expected_layouts[name])
     assert "UE4SS.dll" not in files and "dwmapi.dll" not in files
     assert [call.args[0] for call in RuntimeDownload._read_url.call_args_list] == [
-        RuntimeDownload.release_url(json.loads((verified_release / RuntimeDownload.RELEASE_CONFIG_NAME).read_bytes())),
         "https://github.com/ashandarei/ue4ss-goa/releases/download/v3.0.4/KH3AP-Licenses-v3.0.4.zip"]
 
 
@@ -305,7 +304,7 @@ def test_payload_verifies_both_loaders_and_only_stages_mismatches(tmp_path, veri
     for name in expected_downloads:
         assert files[name] == b"test-release-" + name.encode()
     assert {path.name: path.read_bytes() for path in root.iterdir()} == original
-    download_urls = [call.args[0] for call in RuntimeDownload._read_url.call_args_list][1:]
+    download_urls = [call.args[0] for call in RuntimeDownload._read_url.call_args_list]
     assert [url.rsplit("/", 1)[-1] for url in download_urls if url.endswith(".dll")] == expected_downloads
 
 

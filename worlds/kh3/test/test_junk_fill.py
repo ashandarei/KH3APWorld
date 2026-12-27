@@ -8,6 +8,7 @@ from worlds.AutoWorld import call_all
 from worlds.generic.Rules import exclusion_rules
 
 from .. import KH3World
+from ..Data import FILLER_ITEM_NAMES, MUNNY_POUCH_ITEM_NAMES
 from ..MelodyOfMemory import music_chest_bonus_name
 from ..Options import KH3LocationPoolMode
 from ..Regions import KEYBLADE_GRAVEYARD_REMIND_SHARED_REGION_NAME
@@ -240,22 +241,35 @@ class TestJunkFill(TestCase):
             self.assertTrue(is_junk_item(location.item), location.name)
         self.assertTrue(multiworld.fulfills_accessibility())
 
-    def test_all_junk_needs_enough_eligible_checks_in_the_room(self):
+    def test_all_junk_requires_space_in_each_slot(self):
         options = {
             name: "junk" for name, kind in KH3World.options_dataclass.type_hints.items()
             if issubclass(kind, KH3LocationPoolMode) and "junk" in kind.options
         }
-        multiworld = setup_multiworld(KH3World, seed=20261124, options=options)
-        with self.assertRaisesRegex(OptionError, r"room has \d+ unfilled junk-only checks.*Free up at least \d+.*_pool"):
-            distribute_items_restrictive(multiworld, panic_method="swap")
+        for worlds, settings in ((KH3World, options), ([KH3World, KH3World], [options, {}])):
+            with self.assertRaisesRegex(OptionError, r"Tester1.*checks remain.*Free up at least \d+.*_pool"):
+                setup_multiworld(worlds, seed=20261124, options=settings)
 
-        multiworld = setup_multiworld([KH3World, KH3World], seed=20261124, options=[options, {}])
-        distribute_items_restrictive(multiworld, panic_method="swap")
-        self.assertTrue(multiworld.fulfills_accessibility())
-        self.assertTrue(any(
-            location.item.player == 1 and not is_junk_item(location.item)
-            for location in multiworld.get_filled_locations(2)
-        ))
+    def test_local_junk_never_enters_ap_even_with_all_traps(self):
+        mw = setup_multiworld([KH3World, KH3World], seed=42, options=[
+            {"olympus_pool": "junk", "trap_percentage": 100}, {},
+        ])
+        self.assertEqual(len(mw.get_unfilled_locations()), len(mw.itempool))
+        distribute_items_restrictive(mw)
+        self.assertTrue(mw.fulfills_accessibility())
+        for player in mw.player_ids:
+            local = [loc for loc in mw.get_locations(player) if loc.filler_only]
+            self.assertTrue(local)
+            for loc in local:
+                self.assertTrue(loc.locked)
+                self.assertIsNone(loc.address)
+                self.assertIsNone(loc.item.code)
+                self.assertFalse(loc.show_in_spoiler)
+                self.assertEqual(loc.item.player, player)
+                self.assertIn(loc.item.name, FILLER_ITEM_NAMES)
+                self.assertNotIn(loc.item.name, MUNNY_POUCH_ITEM_NAMES)
+                self.assertFalse(loc.item.trap)
+            self.assertGreater(len({loc.item.name for loc in local}), 1)
 
     def test_only_fixed_ultima_weapon_is_exempt_from_unreality_junk(self):
         for mode in ("yozora", "shards"):

@@ -14,8 +14,8 @@ from ..runtime_artifact_service import RuntimeArtifactPlan
 class ClientRuntimeMixin:
     """Runtime installation, launch preparation, GoA, MoM, and diagnostic export."""
 
-    def download_goa_mod(self) -> None:
-        self._apply_client_facade_plan(
+    def download_goa_mod(self) -> bool:
+        return self._apply_client_facade_plan(
             self._get_client_command_service().plan_facade_command(
                 self._client_api.ClientCommandKind.DOWNLOAD_GOA_MOD,
             )
@@ -35,9 +35,9 @@ class ClientRuntimeMixin:
             allow_hash=True,
         )
 
-    def ensure_goa_mod_installed(self) -> None:
+    def ensure_goa_mod_installed(self) -> bool:
         self._client_api.logger.info("Checking Garden of Assemblage mod before/with KH3 runtime install.")
-        self.download_goa_mod()
+        return self.download_goa_mod()
 
     def open_kh3_save_dir(self) -> None:
         self._apply_client_facade_plan(

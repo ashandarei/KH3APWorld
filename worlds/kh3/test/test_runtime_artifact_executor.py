@@ -230,3 +230,10 @@ def test_host_download_failure_propagates_without_configuring_probe(execution):
     callbacks.invalidate_runtime.assert_called_once()
     callbacks.configure_probe.assert_not_called()
     pool.assert_not_called()
+
+
+def test_failed_goa_verification_stops_patch_before_runtime_install(execution):
+    executor, callbacks, _, install, *_ = execution
+    callbacks.ensure_goa.return_value = False
+    assert not executor.apply_plan(RuntimeArtifactService.plan_runtime_install())
+    install.assert_not_called()

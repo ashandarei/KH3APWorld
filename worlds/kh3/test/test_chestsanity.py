@@ -37,13 +37,13 @@ class TestChestsanitySelection(TestCase):
         self.assertEqual(candidates(), rows)
         self.assertEqual(state, rng.getstate())
 
-    def test_keyblade_doors_use_only_the_three_non_door_chest_keys(self):
+    def test_keyblade_doors_use_only_non_world_door_chest_keys(self):
         rows, other = candidates(), candidates()
         assign_keyblade_chests(random.Random(3), rows, options())
         assign_keyblade_chests(random.Random(3), other, options())
         self.assertEqual(rows, other)
         self.assertTrue(all("keyblade_chest_keyblade" in row for row in rows))
-        self.assertEqual({"Classic Tone", "Grand Chef", "Hunny Spout"},
+        self.assertEqual({"Classic Tone", "Grand Chef", "Hunny Spout", "Oathkeeper"},
                          {row["keyblade_chest_keyblade"] for row in rows})
         self.assertFalse(any(row["keyblade_chest_native"] for row in rows))
 

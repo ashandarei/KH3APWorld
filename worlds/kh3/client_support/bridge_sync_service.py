@@ -181,8 +181,9 @@ class BridgeSyncService:
         bridge_dir = source.bridge_root / slot_name
         bridge_dir.mkdir(parents=True, exist_ok=True)
         self.configure_profiler(bridge_dir)
-        key_to_id = {location["bridge_key"]: location["ap_location_id"] for location in bridge_data["locations"]}
-        id_to_key = {location["ap_location_id"]: location["bridge_key"] for location in bridge_data["locations"]}
+        key_to_id = {row["bridge_key"]: row["ap_location_id"] for row in bridge_data["locations"]
+                     if not row.get("local_junk")}
+        id_to_key = {location_id: key for key, location_id in key_to_id.items()}
         observation = self.load_observation_snapshot(bridge_dir, key_to_id)
         preserved_keys, preserved_goal = observation if observation is not None else (set(), False)
         preserved_ids = {key_to_id[key] for key in preserved_keys}

@@ -23,6 +23,7 @@ from ..Locations import BASE_LOCATION_ID, location_name_to_id
 from ..Logic import require_all_locations, require_any_location
 from ..LogicData import LOCATION_LOGIC_DEPENDENCIES
 from ..Options import Ingredients
+from ..PakGenerator import auto_map_checks
 from ..SlotData import decode_slot_data, encode_slot_data
 from . import KH3TestBase
 from .test_helpers import KH3WorldIntegrityMixin
@@ -70,7 +71,7 @@ class TestIngredientChecks(KH3WorldIntegrityMixin, KH3TestBase):
         lemon = self.get_location_by_source("Ingredient", "FST_ITEM35")
         self.assertFalse(lemon.can_reach(state))
         state.collect(self.world.create_item("Happy Gear"))
-        self.assertTrue(lemon.can_reach(state))
+        self.assertEqual(lemon.can_reach(state), self.world.options.monstropolis_pool == "randomize")
         self.assertFalse(any(row["source_table"] == "IngredientSpot" for row in self.world.active_locations))
 
     def test_standard_ingredient_inherits_reviewed_hidden_spot_route(self):
@@ -458,9 +459,11 @@ class TestIngredientChestAreaAccess(KH3WorldIntegrityMixin, KH3TestBase):
 class TestIngredientDependenciesWithJunkWorld(KH3WorldIntegrityMixin, KH3TestBase):
     options = {"ingredients": "ingredientsanity_plus", "monstropolis_pool": "junk"}
 
-    def test_junk_anchor_keeps_logic_and_ap_reward(self):
+    def test_junk_anchor_keeps_logic_and_local_reward(self):
         state = self._state_without_precollected_items()
         spot = self.get_location_by_source("IngredientSpot", "MI_01_PF_001")
+        self.assertIsNone(spot.address)
+        self.assertTrue(spot.filler_only and spot.locked)
         self.assertFalse(spot.can_reach(state))
         state.collect(self.world.create_item("Happy Gear"))
         self.assertTrue(spot.can_reach(state))
@@ -485,3 +488,67 @@ class TestIngredientDependenciesWithJunkWorld(KH3WorldIntegrityMixin, KH3TestBas
 
 class TestIngredientTypesWithJunkWorld(TestIngredientChecks):
     options = {"ingredients": "ingredientsanity", "monstropolis_pool": "junk"}
+
+
+class TestIngredientWorldPools(KH3TestBase):
+    auto_construct = False
+
+    def test_shared_apple_uses_only_randomized_world_then_becomes_local_junk(self):
+        from .test_universal_tracker import build_yamlless_tracker_multiworld
+
+        for twilight in ("randomize", "junk"):
+            with self.subTest(twilight=twilight):
+                self.options = {"ingredients": "ingredientsanity", "olympus_pool": "junk",
+                                "twilight_town_pool": twilight}
+                self.world_setup(seed=192)
+                slot = decode_slot_data(encode_slot_data(self.world.build_runtime_slot_data()))
+                apple = self.get_location_by_source("Ingredient", "FST_ITEM40")
+                tracker = build_yamlless_tracker_multiworld(slot)
+                tracked = tracker.get_location(apple.name, self.player)
+                markers = auto_map_checks(slot)["ingredients"]
+                self.assertFalse(any(spot["id"].startswith("HE_") for spot in markers))
+                apples = {spot["id"] for spot in markers if "FST_ITEM40" in spot["drops"]}
+                if twilight == "randomize":
+                    self.assertEqual(slot["ingredient_junk_worlds"], ["HE"])
+                    self.assertNotIn("FST_ITEM40", slot["ingredient_junk_types"])
+                    self.assertIsNotNone(apple.address)
+                    self.assertEqual(apple.address, tracked.address)
+                    self.assertEqual(apples, {"TT_01_PF_004", "TT_01_PF_006"})
+                    for world in (self.world, tracker.worlds[self.player]):
+                        routes = world.location_logic_dependencies["Ingredient", "FST_ITEM40"]
+                        self.assertEqual({key[1] for key in routes.source_keys}, apples)
+                else:
+                    self.assertEqual(slot["ingredient_junk_worlds"], ["HE", "TT"])
+                    self.assertIn("FST_ITEM40", slot["ingredient_junk_types"])
+                    self.assertFalse(apples)
+                    for location in (apple, tracked):
+                        self.assertIsNone(location.address)
+                        self.assertTrue(location.locked and location.filler_only)
+                        self.assertFalse(location.item.advancement or location.item.useful)
+                self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations()))
+
+    def test_exclusion_and_junk_leave_cloves_optional_but_remove_crab(self):
+        self.options = {"ingredients": "ingredientsanity", "toy_box_pool": "junk",
+                        "exclude_caribbean_ingredients": 1}
+        self.world_setup(seed=193)
+        slot = self.world.build_runtime_slot_data()
+        self.assertIn("FST_ITEM25", slot["ingredient_junk_types"])
+        self.assertIsNone(self.get_location_by_source("Ingredient", "FST_ITEM25").address)
+        self.assertFalse(any(row["source_id"] == "FST_ITEM01" for row in self.world.active_locations))
+        self.assertFalse(any(spot["id"].startswith(("CA_", "TS_"))
+                             for spot in auto_map_checks(slot)["ingredients"]))
+
+    def test_plus_junks_every_toy_box_pickup_and_preserves_other_worlds(self):
+        self.options = {"ingredients": "ingredientsanity_plus", "toy_box_pool": "junk"}
+        self.world_setup(seed=194)
+        slot = self.world.build_runtime_slot_data()
+        markers = {spot["id"] for spot in auto_map_checks(slot)["ingredients"]}
+        rows = {row["source_id"]: row for row in slot["bridge"]["locations"]
+                if row["source_table"] == "IngredientSpot"}
+        for spot in INGREDIENT_SPOTS:
+            key = spot["id"]
+            junk = spot["world"] == "Toy Box" or key in INGREDIENT_JUNK_SPOTS
+            self.assertEqual("local_junk" in rows[key], junk, key)
+            self.assertEqual(self.get_location_by_source("IngredientSpot", key).address is None, junk, key)
+            self.assertEqual(key in markers, not junk, key)
+        self.assertEqual(len(self.multiworld.itempool), len(self.multiworld.get_unfilled_locations()))

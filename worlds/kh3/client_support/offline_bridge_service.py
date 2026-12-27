@@ -201,8 +201,9 @@ class OfflineBridgeService:
         )
         self.create_directory(bridge_dir)
         bridge_data = slot_data.get("bridge", {})
-        key_to_id = {entry["bridge_key"]: entry["ap_location_id"] for entry in bridge_data["locations"]}
-        id_to_key = {entry["ap_location_id"]: entry["bridge_key"] for entry in bridge_data["locations"]}
+        key_to_id = {row["bridge_key"]: row["ap_location_id"] for row in bridge_data["locations"]
+                     if not row.get("local_junk")}
+        id_to_key = {location_id: key for key, location_id in key_to_id.items()}
         return OfflineBridgeInitializationResult(
             bridge_dir=bridge_dir,
             offline_seed_name=seed_name,

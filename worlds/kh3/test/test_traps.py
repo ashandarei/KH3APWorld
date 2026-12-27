@@ -136,6 +136,7 @@ class TestKH3TrapGenerationFull(KH3TestBase):
         active_locations = [
             self.multiworld.get_location(row["name"], self.player)
             for row in self.world.active_locations
+            if not self.multiworld.get_location(row["name"], self.player).filler_only
         ]
         locked_rewards = {
             location.name: location.item.name

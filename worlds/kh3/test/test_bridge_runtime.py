@@ -204,7 +204,7 @@ def test_backend_dispatches_only_changed_channels_and_new_binding(monkeypatch, t
     )
     for name in handlers:
         monkeypatch.setattr(backend, name, Mock())
-    monkeypatch.setattr(backend, "_should_stop", lambda: state["cycles"] == 4)
+    monkeypatch.setattr(backend, "_should_stop", lambda: state["cycles"] == 5)
 
     def wait(_):
         state["cycles"] += 1
@@ -214,11 +214,15 @@ def test_backend_dispatches_only_changed_channels_and_new_binding(monkeypatch, t
             assert backend._sync_native_checks.call_count == 1
             state.update(checks=2, items=2)
         if state["cycles"] == 3:
+            # A local reward must wake delivery without new AP items.
+            session.local_junk_receipts = ({"index": 999999},)
+        if state["cycles"] == 4:
+            assert session.sync_native_receipt_catalog.call_count == 3
             state["native_pid"] = 360
 
     monkeypatch.setattr(backend, "_wait_for_next_poll", wait)
-    session = Mock(bridge_dir=tmp_path)
+    session = Mock(bridge_dir=tmp_path, local_junk_receipts=())
     assert backend.run(session) == 0
     assert backend._sync_native_checks.call_count == 3
-    assert session.sync_native_receipt_catalog.call_count == 3
+    assert session.sync_native_receipt_catalog.call_count == 4
     assert backend._apply_runtime_item_apply_event_if_present.call_count == 2

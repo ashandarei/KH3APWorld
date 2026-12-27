@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 from ..installer_support import resources, probe_release, release_archive
-from ..platform_support import download_tls
+from ..platform_support import download_tls, patch_download
 from .runtime_download_fixture import probe_release_payload
 
 
@@ -22,6 +22,7 @@ def test_resource_owner_imports_and_reads_from_packaged_world(tmp_path):
         bundle.write(Path(release_archive.__file__), "fixture/installer_support/release_archive.py")
         bundle.write(Path(probe_release.__file__), "fixture/installer_support/probe_release.py")
         bundle.writestr("fixture/platform_support/__init__.py", "")
+        bundle.write(Path(patch_download.__file__), "fixture/platform_support/patch_download.py")
         bundle.write(Path(download_tls.__file__), "fixture/platform_support/download_tls.py")
         bundle.writestr("fixture/runtime/Mods/KH3APProbeCpp/runtime-release.json", json.dumps(config))
         bundle.writestr("fixture/test-release.zip", payload)

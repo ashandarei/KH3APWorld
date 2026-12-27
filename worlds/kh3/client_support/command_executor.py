@@ -61,7 +61,7 @@ class ClientCommandExecutor:
             launch_kh3_game(self._client.root())
         elif kind is Kind.DOWNLOAD_GOA_MOD:
             try:
-                download_goa_mod(self._client.mods(), cache_path=goa_mod_status_cache_path())
+                return download_goa_mod(self._client.mods(), cache_path=goa_mod_status_cache_path())
             finally:
                 self._client.invalidate_goa()
         else:

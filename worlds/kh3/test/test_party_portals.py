@@ -4,7 +4,7 @@ from BaseClasses import CollectionState, ItemClassification
 
 from ..Data import (
     LEVEL_UP_XP_SOURCE_REGION_NAMES, PORTAL_KEYBLADE_ITEM_NAMES, PORTAL_KEYBLADE_REGION_LOCKS, PORTAL_PARTY_ITEM_NAMES,
-    PORTAL_PARTY_REGION_LOCKS, STARTING_PORTAL_KEYBLADE_ITEM_NAMES, WORLD_DIFFICULTY_TIERS,
+    PORTAL_PARTY_REGION_LOCKS, STARTING_PORTAL_KEYBLADE_ITEM_NAMES,
 )
 from . import KH3TestBase
 
@@ -14,14 +14,13 @@ class TestMixedPortalMask(TestCase):
         from ..SlotData import _decode_portal_mask, _encode_portal_mask
 
         regions = ("Re Mind", "Keyblade Graveyard", "Olympus", "The Caribbean", "Arendelle", "Kingdom of Corona",
-                   "Dark World", "Radiant Garden", "San Fransokyo", "Monstropolis", "Toy Box", "Twilight Town")
-        self.assertEqual(set(regions) | {"Data Battles"}, set(PORTAL_KEYBLADE_REGION_LOCKS))
+                   "Dark World", "San Fransokyo", "Monstropolis", "Toy Box", "Twilight Town")
+        self.assertEqual(set(regions), set(PORTAL_KEYBLADE_REGION_LOCKS))
         for mask in range(1 << len(regions)):
             expected = PORTAL_KEYBLADE_REGION_LOCKS.copy()
             for bit, region in enumerate(regions):
                 if mask & (1 << bit):
                     expected[region], = PORTAL_PARTY_REGION_LOCKS[region]
-            expected["Data Battles"] = expected["Radiant Garden"]
             self.assertEqual(_decode_portal_mask(mask), expected, mask)
             self.assertEqual(_encode_portal_mask(expected), mask)
 
@@ -29,7 +28,7 @@ class TestMixedPortalMask(TestCase):
         from ..Bridge import BridgeProtocolError
         from ..SlotData import _decode_portal_mask
 
-        for value in (None, False, True, -1, 4096, "255", 1.0, {}):
+        for value in (None, False, True, -1, 2048, 4096, "255", 1.0, {}):
             with self.subTest(value=value), self.assertRaises(BridgeProtocolError):
                 _decode_portal_mask(value)
 
@@ -59,17 +58,6 @@ class TestPartyPortals(KH3TestBase):
                 state.collect(self.world.create_item("Party Member: " + required))
                 self.assertTrue(entrance.access_rule(state))
                 self.assertEqual(PORTAL_PARTY_REGION_LOCKS[region], ("Party Member: " + required,))
-
-    def test_tier_count_counts_worlds_instead_of_characters(self):
-        state = self.empty_state()
-        for name in ("Woody", "Buzz Lightyear", "Hercules", "Riku"):
-            state.collect(self.world.create_item("Party Member: " + name))
-        entrance = self.multiworld.get_entrance("To Data Battles", self.player)
-        self.assertFalse(entrance.access_rule(state))
-        state.collect(self.world.create_item("Party Member: Mike"))
-        self.assertFalse(entrance.access_rule(state))
-        state.collect(self.world.create_item("Party Member: Sulley"))
-        self.assertTrue(entrance.access_rule(state))
 
     def test_tier_two_story_worlds_require_designated_party_member_and_entrance_unlocks(self):
         for region_name, member in (("Keyblade Graveyard", "Ventus"),
@@ -139,18 +127,8 @@ class TestPartyPortals(KH3TestBase):
         state.collect(self.world.create_item("Party Member: Roxas"))
         self.assertTrue(entrance.access_rule(state))
 
-    def test_data_battles_requires_riku_instead_of_mickey(self):
-        entrance = self.multiworld.get_entrance("To Data Battles", self.player)
-        state = self.empty_state()
-        state.collect(self.world.create_item("Party Member: Riku"))
-        self.assertFalse(entrance.access_rule(state))
-        state = self.empty_state()
-        for name in ("Hercules", "Woody", "Sulley"):
-            state.collect(self.world.create_item("Party Member: " + name))
-        state.add_item("Party Member: Mickey", self.player)
-        self.assertFalse(entrance.access_rule(state))
-        state.collect(self.world.create_item("Party Member: Riku"))
-        self.assertTrue(entrance.access_rule(state))
+    def test_data_garden_is_open_without_party_members(self):
+        self.assertTrue(self.empty_state().can_reach_region("Data Battles", self.player))
 
     def test_unreality_is_open_without_party_or_tier_unlocks(self):
         entrance = self.multiworld.get_entrance("To Unreality", self.player)
@@ -167,11 +145,11 @@ class TestMixedPortals(KH3TestBase):
         unlocks = self.world.portal_unlock_items
         self.assertTrue(PORTAL_KEYBLADE_ITEM_NAMES.intersection(unlocks.values()))
         self.assertTrue(PORTAL_PARTY_ITEM_NAMES.intersection(unlocks.values()))
-        self.assertEqual(unlocks["Data Battles"], unlocks["Radiant Garden"])
-        tier_one = [unlocks[name] for name in sorted(WORLD_DIFFICULTY_TIERS[1]) if name in unlocks]
+        self.assertNotIn("Data Battles", unlocks)
+        self.assertTrue(self.multiworld.get_entrance("To Data Battles", self.player).access_rule(
+            CollectionState(self.multiworld)))
+        self.assertNotIn("Radiant Garden", unlocks)
         for region, selected in {**unlocks, "Kingdom Hearts 0.2": unlocks["Dark World"]}.items():
-            if region == "Radiant Garden":
-                continue  # Data Battles is the AP entrance for this physical portal.
             with self.subTest(region=region):
                 state = CollectionState(self.multiworld)
                 for item in self.multiworld.precollected_items[self.player]:
@@ -184,13 +162,6 @@ class TestMixedPortals(KH3TestBase):
                 self.assertIn(selected, (blade, friend))
                 state.add_item(friend if selected == blade else blade, self.player)
                 entrance = self.multiworld.get_entrance("To " + region, self.player)
-                if region == "Data Battles":
-                    for item in tier_one[:2]:
-                        state.add_item(item, self.player)
-                    state.add_item(selected, self.player)
-                    self.assertFalse(entrance.access_rule(state))
-                    state.remove_item(selected, self.player)
-                    state.add_item(tier_one[2], self.player)
                 self.assertFalse(entrance.access_rule(state))
                 state.add_item(selected, self.player)
                 self.assertTrue(entrance.access_rule(state))
@@ -237,7 +208,8 @@ class TestMixedPortals(KH3TestBase):
         unlocks = slot["mixed_portal_unlocks"]
         self.assertEqual(unlocks, self.world.portal_unlock_items)
         hints = set(slot["kh3_randomizer"]["hint"]["checks"])
-        self.assertEqual(hints & (PORTAL_KEYBLADE_ITEM_NAMES | PORTAL_PARTY_ITEM_NAMES), set(unlocks.values()))
+        self.assertEqual(hints & (PORTAL_KEYBLADE_ITEM_NAMES | PORTAL_PARTY_ITEM_NAMES),
+                         set(unlocks.values()) | {"Oathkeeper", "Oblivion"})
         chest_keys = {r["keyblade_chest_keyblade"] for r in slot["bridge"]["locations"] if "keyblade_chest_keyblade" in r}
         self.assertEqual(chest_keys, {"Classic Tone", "Grand Chef", "Hunny Spout"}
                          | PORTAL_KEYBLADE_ITEM_NAMES.difference(unlocks.values()))

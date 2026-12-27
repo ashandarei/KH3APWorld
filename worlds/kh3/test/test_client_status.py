@@ -620,7 +620,10 @@ class TestOfflineBridgeService(unittest.TestCase):
         pak_path = Path("mods") / "seed.pak"
         slot_data = {
             "bridge": {
-                "locations": [{"bridge_key": "Treasure:001", "ap_location_id": 1001}],
+                "locations": [
+                    {"bridge_key": "Treasure:001", "ap_location_id": 1001},
+                    {"bridge_key": "LevelUp:99", "ap_location_id": 1002, "local_junk": "Potion"},
+                ],
             },
         }
         metadata = {
@@ -1014,7 +1017,7 @@ class TestBridgeSyncService(unittest.TestCase):
                 slot_data={"bridge": {"locations": [{
                     "bridge_key": "Treasure:001",
                     "ap_location_id": 10,
-                }]}},
+                }, {"bridge_key": "LevelUp:99", "ap_location_id": 11, "local_junk": "Potion"}]}},
                 bridge_root=bridge_root,
                 seed_name="seed",
                 player_name="Player",

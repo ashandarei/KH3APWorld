@@ -124,6 +124,10 @@ def test_native_window_tabs_dialogs_and_shutdown():
                         assert save_manager.tree.set("Sora", "checks") == "12/20"
                         assert save_manager.tree.set("Riku", "checks") == "0/40"
                         assert save_manager.tree.set("Aqua", "checks") == "—"
+                        # Remapping the tab invalidates its controls. Wait for the current revision.
+                        app.tabs.select(app.pages["KH3 Config"])
+                        app.root.update()
+                        await config.refresh()
                         for key in ("KH0.2 Dir", "MoM Dir"):
                             row = config.detect_buttons[key].master
                             buttons = widget_texts(row, "TButton")
