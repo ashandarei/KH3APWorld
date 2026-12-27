@@ -119,7 +119,9 @@ def _windows_epic_installs(manifest_root: Path | None) -> Iterator[tuple[Path, s
 def discover_installs(manifest_root: Path | None = None) -> list[tuple[Path, str]]:
     if os.name != "nt" and manifest_root is None:
         from .mom_linux_setup import discover
-        return [(Path(row["game_dir"]), "kh3ap-linux-mom") for row in discover()]
+        rows = discover()
+        native = [row for row in rows if row.get("launcher") == "epic"]
+        return [(Path(row["game_dir"]), "kh3ap-linux-mom") for row in native or rows]
     found = {str(game).casefold(): (game, uri) for game, uri in _windows_epic_installs(manifest_root)}
     if not found:
         logger.info("No launchable MoM registration found in Epic Games Launcher data%s",
@@ -382,6 +384,9 @@ def uninstall(root: Path, progress=lambda message: None) -> str:
             state.update(files=remaining, status="modified_files_preserved")
             atomic_write_json(journal, state)
             return "Integration removed where unchanged. Preserved externally modified files: " + ", ".join(remaining)
+        if os.name != "nt" and not preserve_loader:
+            from .mom_linux_epic import restore_loader
+            restore_loader(root, state)
         journal.unlink()
         return ("Previous MoM setup restored. Existing loader/mods and saves were preserved." if preserve_loader
                 else "MoM integration uninstalled. Saves, results, and other user data were preserved.")

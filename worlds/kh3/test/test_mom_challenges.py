@@ -5,7 +5,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
 from ..Bridge import build_bridge_slot_data
@@ -13,6 +14,12 @@ from ..Client import KH3Context
 from ..client_support import mom_challenges as mom
 from ..client_support.mom_settings import read_launch_settings
 from ..MelodyOfMemory import MOM_LOCATION_ID_BASE, song_location
+
+
+def windows_dispatch(**kwargs):
+    # Scope Windows launch mocks to this module so Linux tests never read
+    # the user's actual launcher configuration or contact a live KH3 probe.
+    return patch.object(mom, "os", SimpleNamespace(name="nt", startfile=Mock(**kwargs)))
 
 
 class TestMoMChallenges(unittest.TestCase):
@@ -103,7 +110,7 @@ class TestMoMChallenges(unittest.TestCase):
             self.assertEqual(0, saved["requests"][request["RequestId"]]["difficulty"])
             self.assertEqual("com.epicgames.launcher://apps/test?action=launch", uri)
         with patch.object(mom, "discover_mom_install", return_value=(self.game, "com.epicgames.launcher://apps/test?action=launch")), \
-                patch.object(mom, "stop_mom"), patch.object(mom.os, "startfile", side_effect=dispatch, create=True):
+                patch.object(mom, "stop_mom"), windows_dispatch(side_effect=dispatch):
             self.service.launch(MOM_LOCATION_ID_BASE)
 
     def test_fresh_launch_replaces_foreign_or_invalid_pending_requests(self):
@@ -112,7 +119,7 @@ class TestMoMChallenges(unittest.TestCase):
             with self.subTest(payload=payload):
                 path.write_text(payload)
                 with patch.object(mom, "discover_mom_install", return_value=(self.game, "epic")), \
-                        patch.object(mom, "stop_mom") as stop, patch.object(mom.os, "startfile", create=True):
+                        patch.object(mom, "stop_mom") as stop, windows_dispatch():
                     self.service.launch(MOM_LOCATION_ID_BASE)
                 stop.assert_called_once_with(self.game)
                 request = json.loads(path.read_text())
@@ -124,7 +131,7 @@ class TestMoMChallenges(unittest.TestCase):
         path = self.game / mom.SONG_REQUEST
         with patch.object(mom, "discover_mom_install", return_value=(self.game, "epic")), \
                 patch.object(mom, "stop_mom"), \
-                patch.object(mom.os, "startfile", side_effect=OSError("Epic dispatch failed"), create=True):
+                windows_dispatch(side_effect=OSError("Epic dispatch failed")):
             with self.assertRaisesRegex(OSError, "Epic dispatch failed"):
                 self.service.launch(MOM_LOCATION_ID_BASE)
         self.assertFalse(path.exists())
@@ -161,7 +168,7 @@ class TestMoMChallenges(unittest.TestCase):
         settings_path.write_text(json.dumps({"schema_version": 1, "play_style": 2,
                                             "starting_item": 3, "party": 1, "difficulty": 3}))
         with patch.object(mom, "discover_mom_install", return_value=(self.game, "epic")), \
-                patch.object(mom, "stop_mom"), patch.object(mom.os, "startfile", create=True):
+                patch.object(mom, "stop_mom"), windows_dispatch():
             self.service.launch(MOM_LOCATION_ID_BASE)
         request = json.loads((self.game / "UserData/MoMSongLaunch-request.json").read_text())
         self.assertEqual(("Performer", "SummoningStar"), (request["PlayStyle"], request["StartingItem"]))
@@ -184,7 +191,7 @@ class TestMoMChallenges(unittest.TestCase):
                          melody_of_memory_starting_item=3)
         self.service = mom.MoMChallengeService(self.root / "bridge", self.slot)
         with patch.object(mom, "discover_mom_install", return_value=(self.game, "epic")), \
-                patch.object(mom, "stop_mom"), patch.object(mom.os, "startfile", create=True):
+                patch.object(mom, "stop_mom"), windows_dispatch():
             self.service.launch(MOM_LOCATION_ID_BASE)
         request = json.loads((self.game / "UserData/MoMSongLaunch-request.json").read_text())
         self.assertEqual(("BBS", "Performer", "SummoningStar"),
@@ -239,7 +246,7 @@ class TestMoMChallenges(unittest.TestCase):
         path = self.root / "bridge/mom_settings.json"
         path.write_text(json.dumps({"schema_version": 1, "difficulty": 1, "party": 2}))
         with patch.object(mom, "discover_mom_install", return_value=(self.game, "epic")), \
-                patch.object(mom, "stop_mom"), patch.object(mom.os, "startfile", create=True):
+                patch.object(mom, "stop_mom"), windows_dispatch():
             service.launch(MOM_LOCATION_ID_BASE)
         request = json.loads((self.game / "UserData/MoMSongLaunch-request.json").read_text())
         self.assertEqual((0, "3D"), (request["Difficulty"], request["Party"]))

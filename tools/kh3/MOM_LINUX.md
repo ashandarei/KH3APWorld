@@ -5,10 +5,25 @@
 In the native Linux KH3 client, select the correct KH3 installation in
 **KH3 Config**, use the detect button beside **MoM Dir**, then click the
 **Install MoM Mod** button. The client detects Linux and configures launching
-as part of the installation. If more than one MoM folder is registered, use
-the `...` button to select one. Setup reads Heroic/Legendary metadata,
-reuses the configured runner/prefix, validates Legendary's JSON launch recipe
-without starting a game, and installs/repairs the existing MoM integration.
+as part of the installation. Detect prefers the native Epic Games Launcher.
+Use the `...` button to select a separate Heroic installation or choose
+between multiple registered folders.
+
+For native Epic, start MoM from Epic once and close it before setup. Setup
+matches the executable in Epic's installation index to its Proton prefix.
+It sets a Wine `version.dll` override for MoM in that prefix and hides
+MelonLoader's console to prevent Wine from blocking first-run setup.
+File logging stays enabled. When removing the loader, Uninstall reverts
+the settings the client added if they are unchanged. Keep Epic signed in
+and make its AppImage available
+as `EpicGamesLauncher` on PATH or register the launcher URI handler.
+
+Epic handles authentication and starts the game separately. During the
+first 60 seconds after dispatch, the client looks for the matching Wine
+process. It then waits for the kernel to report game exit using a Linux
+process descriptor (pidfd). The launcher can exit without releasing KH3's
+controller suppression. This requires pidfd support in Linux and Python
+or libc.
 
 Setup saves its launch recipe in `$XDG_CONFIG_HOME/kh3ap/mom-linux.json`
 (default `~/.config/kh3ap/mom-linux.json`) and a matching connection configuration
@@ -19,7 +34,8 @@ checks a per-setup greeting before launching MoM to detect a mismatched listener
 The automatically selected port can still be occupied by another application
 later; listener failure is logged and connection failure prevents launching.
 
-Supported automatic recipes: native or Flatpak Heroic with a configured Wine runner,
+Heroic setup reads Heroic/Legendary metadata and validates the launch
+configuration without starting a game. It supports native or Flatpak Heroic with a configured Wine runner,
 Proton through an installed UMU launcher, or traditional Proton with UMU
 explicitly disabled and an existing Steam runtime. UMU discovery follows Heroic:
 `umu-run` on PATH, then `heroic/tools/runtimes/umu/umu_run.py`. Setup keeps the
@@ -37,8 +53,8 @@ the manual fallback below. Discovery reports these cases instead of silently
 discarding their launch requirements. For native Heroic, Legendary must be available on PATH or
 in a recognized native Heroic installation. No tools are installed automatically.
 
-Run setup again after changing runner/prefix settings. Discovery runs only on
-Auto-detect/setup; fresh authenticated launch arguments are obtained from
+Run setup again after changing runner/prefix settings. For Heroic,
+fresh authenticated launch arguments are obtained from
 Legendary on each chest/dome launch. Authentication output is neither saved nor
 included in errors. The launch command itself is never a detached Heroic URI.
 Setup does not launch either game. The manual Test Launch UI was removed.
