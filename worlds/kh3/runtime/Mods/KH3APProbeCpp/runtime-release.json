@@ -1,10 +1,10 @@
 {
   "repository": "ashandarei/KH3Runtime",
-  "release_tag": "2.3.3",
-  "version": "2.3.3",
-  "asset": "KH3Runtime-2.3.3-2df5d7739a23.zip",
-  "archive_sha256": "5f4fb5a667a6dfed3ba537bbb8f3376c3a0ebfc0e596801ec6cb2c0046ca44b9",
-  "archive_size": 3756623,
-  "sha256": "2df5d7739a23a90fad5f92161ef9b9eeb478d1fb697e2aaebf7640113145ca14",
-  "size": 10329600
+  "release_tag": "2.3.4",
+  "version": "2.3.4",
+  "asset": "KH3Runtime-2.3.4-59af2b5d25dd.zip",
+  "archive_sha256": "2dcecf2c2cc8f0f75d6a393a23ee165c04e322e7f6bb7c56c54f2f891b55d99d",
+  "archive_size": 3759117,
+  "sha256": "59af2b5d25dd5722221ef8d31c7e269d51b401c440c36ac3492396e61cd979fd",
+  "size": 10338304
 }

@@ -184,7 +184,10 @@ class TestKH02World(KH3TestBase):
 
     def test_magic_checks_require_magic_unlock_in_both_portal_modes(self):
         from BaseClasses import CollectionState
-        from ...kh02.locations import KH02_MAGIC_REQUIRED_SOURCE_IDS
+        magic_sources = (
+            "Treasure:DW_BOX018", "Treasure:DW_BOX019", "Treasure:DW_BOX020",
+            "Objective:016", "Objective:044",
+        )
         for mode in (0, 1):
             for starting_magic in (0, 1):
                 with self.subTest(portal_unlocks=mode, start_with_magic=starting_magic):
@@ -192,8 +195,7 @@ class TestKH02World(KH3TestBase):
                     self.world_setup(seed=355)
                     state = CollectionState(self.multiworld)
                     checks = [self.multiworld.get_location(row["name"], self.player) for row in ALL_KH02_LOCATIONS]
-                    gated = [self.get_location_by_source("KH02", source)
-                             for source in KH02_MAGIC_REQUIRED_SOURCE_IDS]
+                    gated = [self.get_location_by_source("KH02", source) for source in magic_sources]
                     self.assertTrue(all(not location.can_reach(state) for location in checks))
                     wrong_unlock, required_unlock = (("Oblivion", "Party Member: Aqua") if mode
                                                      else ("Party Member: Aqua", "Oblivion"))
@@ -203,9 +205,12 @@ class TestKH02World(KH3TestBase):
                     state.remove(wrong_item)
                     state.collect(self.world.create_item(required_unlock))
                     self.assertTrue(all(location.can_reach(state) for location in checks if location not in gated))
+                    for location in gated:
+                        self.assertEqual(location.can_reach(state), bool(starting_magic), location.name)
+                    fire = self.world.create_item("Magic: Fire")
+                    state.collect(fire)
                     self.assertTrue(all(location.can_reach(state) == bool(starting_magic) for location in gated))
-                    state.collect(self.world.create_item("Magic: Fire"))
-                    self.assertTrue(all(location.can_reach(state) == bool(starting_magic) for location in gated))
+                    state.remove(fire)
                     unlock = self.world.create_item("Unlock: Magic")
                     state.collect(unlock)
                     self.assertTrue(all(location.can_reach(state) for location in checks))
