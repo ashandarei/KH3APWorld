@@ -50,13 +50,25 @@ class TestGoAPins(TestCase):
             mod.download_goa_mod(self.mods, cache_path=self.cache)
         self.assertEqual(self.target.read_bytes(), self.payload)
 
-    def test_verified_hash_cache_skips_network_and_rehashing(self):
+    def test_status_uses_cached_hash_but_explicit_patch_rechecks_pak(self):
         self.seed_cache()
         with patch.object(mod.urllib.request, "urlopen", side_effect=AssertionError("network used")), \
-                patch.object(mod, "_sha256_file", side_effect=AssertionError("cached hash expected")):
-            mod.download_goa_mod(self.mods, cache_path=self.cache)
+                patch.object(mod, "_sha256_file", wraps=mod._sha256_file) as hash_file:
             self.assertEqual(mod.goa_mod_install_status(self.mods, cache_path=self.cache,
                                                        allow_hash=False)["status"], "current")
+            hash_file.assert_not_called()
+            self.assertTrue(mod.download_goa_mod(self.mods, cache_path=self.cache))
+            hash_file.assert_called_once_with(self.target)
+
+    def test_patch_replaces_same_size_pak_despite_matching_cache_metadata(self):
+        cache = self.seed_cache()
+        self.target.write_bytes(b"X" * len(self.payload))
+        mod._store_goa_file_sha256(self.target, mod.KH3_GOA_MOD_SHA256, cache)
+        mod._write_goa_status_cache(self.cache, cache)
+        with patch.object(mod.urllib.request, "urlopen", return_value=BytesIO(self.payload)) as fetch:
+            self.assertTrue(mod.download_goa_mod(self.mods, cache_path=self.cache))
+            fetch.assert_called_once()
+        self.assertEqual(self.target.read_bytes(), self.payload)
 
     def test_old_cache_or_changed_pin_requires_rehashing(self):
         for field, value in (("version", 2), ("release_tag", "0.17.21"),

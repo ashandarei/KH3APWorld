@@ -108,22 +108,41 @@ class TestRuntimeDownload(unittest.TestCase):
                         RuntimeDownload.pinned_release(self.config)
                 asset[field] = original
 
-    def test_offline_patch_and_status_reuse_cached_hashes(self):
+    def test_status_reuses_cached_hashes_but_offline_patch_verifies_files(self):
         with TemporaryDirectory() as temp:
             win64 = Path(temp)
             for name, data in self.payloads.items():
                 (win64 / name).write_bytes(data)
             with patch.object(RuntimeDownload, "_read_url", side_effect=self.read_url):
                 RuntimeDownload.stage_runtime(self.config, win64, win64 / "unused")
-            # These operations may read the small JSON cache, never DLL bytes.
+            # Idle status may read the small JSON cache, never DLL bytes.
             with patch.object(RuntimeDownload, "_read_url", side_effect=OSError("offline")) as fetch, \
                     patch.object(Path, "read_bytes", side_effect=AssertionError("unexpected DLL hash")):
                 states = RuntimeDownload.cached_file_states(self.config, win64)
                 fetch.assert_not_called()
                 self.assertEqual(set(states.values()), {"installed"})
+            with patch.object(RuntimeDownload, "_read_url", side_effect=OSError("offline")) as fetch:
                 result = RuntimeDownload.stage_runtime(self.config, win64, win64 / "unused")
                 self.assertEqual(result["downloaded"], [])
                 fetch.assert_not_called()
+
+    def test_patch_rechecks_same_size_dll_despite_matching_cache_metadata(self):
+        with TemporaryDirectory() as temp:
+            win64 = Path(temp)
+            stage = win64 / "stage"
+            stage.mkdir()
+            cache = RuntimeDownload._load_cache(self.config)
+            for name, data in self.payloads.items():
+                target = win64 / name
+                target.write_bytes(b"X" * len(data))
+                RuntimeDownload._store_hash(target, hashlib.sha256(data).hexdigest(), cache)
+            RuntimeDownload._write_cache(cache)
+            with patch.object(RuntimeDownload, "_read_url", side_effect=self.read_url):
+                release = RuntimeDownload.stage_runtime(self.config, win64, stage)
+            self.assertEqual(set(release["downloaded"]), set(self.payloads))
+            with self.assertRaisesRegex(ValueError, "Installed DLL"):
+                RuntimeDownload.record_installed(self.config, win64, release)
+            self.assertEqual(set(RuntimeDownload.cached_file_states(self.config, win64).values()), {"different"})
 
     def test_bundled_pins_match_frozen_runtime_manifest(self):
         runtime = Path(__file__).resolve().parents[1] / "runtime/Win64"

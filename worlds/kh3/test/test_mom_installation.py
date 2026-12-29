@@ -311,6 +311,13 @@ class TestMoMInstallation(TestCase):
                 archive.writestr(name, payload)
         return data.getvalue()
 
+    def test_loader_extracts_only_verified_bytes_if_cache_changes(self):
+        data = self.loader_archive()
+        with patch.object(mom, "LOADER_SHA256", mom.digest(data)), \
+                patch.object(PakGenerator, "_download_file", side_effect=lambda url, path: path.write_bytes(data)), \
+                patch.object(mom, "atomic_bytes", side_effect=lambda path, payload: path.write_bytes(b"changed")):
+            self.assertEqual(mom.loader_files(cache=self.root / "cache"), self.loader)
+
     def test_loader_download_uses_verified_https_and_reuses_cache(self):
         data = self.loader_archive()
         context = PakGenerator._tool_download_ssl_context()

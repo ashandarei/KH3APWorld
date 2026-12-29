@@ -104,11 +104,22 @@ def cached_file_states(config: dict[str, Any], win64: Path) -> dict[str, str]:
     return states
 
 
+def _installed_digest(path: Path, size: int) -> str | None:
+    if not path.is_file() or path.stat().st_size != size:
+        return None
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def record_installed(config: dict[str, Any], win64: Path, release: dict[str, Any]) -> None:
+    # Skipped DLLs were hashed in stage_runtime. Verify copies before caching them.
+    for name in release["downloaded"]:
+        asset = release["files"][name]
+        if _installed_digest(win64 / name, asset["size"]) != asset["sha256"]:
+            raise ValueError(f"Installed DLL failed size/SHA-256 verification: {name}")
     with _CACHE_LOCK:
         cache = _load_cache(config)
-        for name, asset in release["files"].items():
-            _store_hash(win64 / name, asset["sha256"], cache)
+        for name in release["downloaded"]:
+            _store_hash(win64 / name, release["files"][name]["sha256"], cache)
         _write_cache(cache)
 
 
@@ -208,11 +219,11 @@ def stage_runtime(config: dict[str, Any], win64: Path, staging: Path) -> dict[st
     logger.info("UE4SS: checking release %s from %s.", release["tag"], REPOSITORY)
     for name, asset in release["files"].items():
         target = win64 / name
-        digest = _cached_hash(target, cache)
-        if target.is_file() and digest is None:
-            digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        # Metadata is only a status hint. Explicit repair must check the bytes.
+        digest = _installed_digest(target, asset["size"])
+        if digest is not None:
             _store_hash(target, digest, cache)
-        if target.is_file() and target.stat().st_size == asset["size"] and digest == asset["sha256"]:
+        if digest == asset["sha256"]:
             skipped.append(name)
             continue
         logger.info("UE4SS: staging %s (%s bytes).", name, asset["size"])

@@ -188,13 +188,14 @@ def _goa_mod_path_matches_pins(
     try:
         if path.stat().st_size != KH3_GOA_MOD_SIZE:
             return False
-        actual_sha256 = _cached_goa_file_sha256(path, cache) if cache is not None else None
-        if actual_sha256 is None:
-            if not allow_hash:
-                return None
+        if allow_hash:
             actual_sha256 = _sha256_file(path)
             if cache is not None:
                 _store_goa_file_sha256(path, actual_sha256, cache)
+        else:
+            actual_sha256 = _cached_goa_file_sha256(path, cache) if cache is not None else None
+            if actual_sha256 is None:
+                return None
         return actual_sha256 == KH3_GOA_MOD_SHA256
     except OSError as exc:
         logger.warning("Could not hash installed Garden of Assemblage mod %s: %s", path, exc)
