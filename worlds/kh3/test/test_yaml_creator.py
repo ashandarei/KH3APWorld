@@ -36,17 +36,22 @@ def test_boosted_plus_stat_choices_round_trip():
 
     model = PlayerOptions()
     model.name = "Sora"
-    keys = ("base_sora_stats_pool", "level_up_stats_pool", "keyblade_enhance_stats_pool",
-            "equipment_stats_pool", "food_effect_stats_pool")
-    for key in keys:
+    descriptions = {
+        "base_sora_stats_pool": "Boosted+ is for if you just want to chill",
+        "level_up_stats_pool": "Boosted+ adds 0-6 per stat starting at level 1",
+        "keyblade_enhance_stats_pool": "Boosted+ adds 0-2 with equal odds",
+        "equipment_stats_pool": "Boosted+ adds 0-5 to bonuses and uses the original resistance rolls",
+        "food_effect_stats_pool": "Boosted+ adds 0-5",
+    }
+    for key, description in descriptions.items():
         option = model.types[key]
         assert ("boosted_plus", "Boosted+") in choice_labels(option)
-        assert "boosted+ is for if you just want to chill and not worry too much about combat" in option_description(option)
+        assert description in option_description(option)
         model.values[key] = "Boosted+"
     exported = model.export_text()
     loaded = PlayerOptions.from_text(exported)
     rolled = roll_settings(yaml.safe_load(exported))
-    for key in keys:
+    for key in descriptions:
         assert loaded.values[key] == "boosted_plus"
         assert getattr(rolled, key).value == 6
 

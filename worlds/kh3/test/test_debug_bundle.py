@@ -454,6 +454,8 @@ def test_client_logs_include_active_and_recent_restart_context(tmp_path, monkeyp
     (log_dir / "unrelated.txt").write_text("unrelated")
     active = tmp_path / "KH3Client_active.txt"
     handler = logging.FileHandler(active)
+    # The CLI tests may have configured an additional active log on the root logger.
+    monkeypatch.setattr(logging.getLogger(), "handlers", [])
     monkeypatch.setattr(bundle.logger, "handlers", [handler])
     try:
         handler.emit(logging.LogRecord("Client", logging.INFO, "", 1, "delivery retained", (), None))
